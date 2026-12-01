@@ -1,3 +1,13 @@
+Here is the fully updated code implementing the complete team creation, joining, and host matchup system.
+
+### Major Changes Included:
+1. **Clear Action Modal:** When entering a room (if you don't already have a team), a modal asks: **Watch**, **Create Team**, or **Join Team**.
+2. **Solo Team Creation:** Teams are now created with only one name. They start in a "Looking for Teammate" state and do not appear in the active bracket until someone joins.
+3. **Join Requests & Accept/Decline:** Players can request to join teams that need teammates. The captain gets a notification bell and can Accept or Decline the request.
+4. **One Team per Device:** Enforced via `localStorage`. You cannot create or join multiple teams on the same device.
+5. **Host Matchup Editor:** Hosts can now open the Edit panel and switch to the **Matchups** tab to manually change which teams play against each other in Round 1.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -281,6 +291,102 @@
     </div>
   </div>
 
+  <!-- ACTION MODAL (Watch / Create / Join) -->
+  <div id="action-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
+      <h3 class="font-display font-extrabold text-xl text-white mb-2">Join the Action</h3>
+      <p class="text-xs text-slate-400 mb-5">How would you like to participate tonight?</p>
+      
+      <div class="flex flex-col gap-2.5">
+        <button onclick="chooseAction('watch')" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition active:scale-95 flex items-center justify-center gap-2">
+          <span>👀</span> Watch Tournament
+        </button>
+        <button onclick="chooseAction('create')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-bold transition active:scale-95 flex items-center justify-center gap-2">
+          <span>➕</span> Create a Team
+        </button>
+        <button onclick="chooseAction('join')" class="w-full py-3.5 rounded-xl bg-[#FFD166] hover:bg-amber-400 text-[#07090F] font-bold transition active:scale-95 flex items-center justify-center gap-2">
+          <span>🤝</span> Join a Team
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE TEAM DRAWER -->
+  <div id="create-team-drawer" class="fixed inset-0 z-40 hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeCreateDrawer()"></div>
+    <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
+      <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-white">Create a Team</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Start a solo team and wait for a teammate.</p>
+        </div>
+        <button onclick="closeCreateDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="handleCreateTeam(event)" class="space-y-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="emblem-cycle-btn" onclick="cycleEmblem()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-2xl shrink-0 active:scale-95 transition">🎱</button>
+          <div class="flex-1">
+            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Team Name</label>
+            <input type="text" id="create-team-name" maxlength="24" placeholder="e.g. Chalk Dirty" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
+          <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
+        </div>
+        
+        <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-amber-400 text-sm">🔔</span>
+            <span class="text-xs font-bold text-amber-300">I need a teammate</span>
+          </div>
+          <p class="text-[11px] text-slate-300">Your team will be placed on the waitlist until someone requests to join.</p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create & Look for Teammate</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- JOIN TEAM DRAWER -->
+  <div id="join-drawer" class="fixed inset-0 z-40 hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
+    <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
+      <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-white">Join a Team</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Find a team looking for a teammate.</p>
+        </div>
+        <button onclick="closeJoinDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="join-team-list" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MY TEAM MODAL -->
+  <div id="my-team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
+      <h3 class="font-display font-extrabold text-xl text-white mb-2" id="my-team-title">My Team</h3>
+      <div id="my-team-details" class="text-sm text-slate-300 mb-5"></div>
+      <button onclick="closeMyTeamModal()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition">Close</button>
+    </div>
+  </div>
+
+  <!-- REQUESTS MODAL -->
+  <div id="requests-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-extrabold text-xl text-white">Join Requests</h3>
+        <button onclick="closeRequestsModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="requests-list" class="space-y-2"></div>
+    </div>
+  </div>
+
   <!-- FULL-BLEED UNRESTRICTED 2D SPATIAL CANVAS -->
   <div id="stage">
     <div id="spatial-grid"></div>
@@ -343,15 +449,6 @@
       <p class="text-slate-400 text-xs sm:text-sm mb-6 leading-relaxed">
         No doubles teams racked yet in room <span id="empty-room-code" class="font-mono font-bold text-[#00F5D4] px-1.5 py-0.5 rounded bg-[#00F5D4]/10">POOL</span>. Tap below to enter your duo!
       </p>
-
-      <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full justify-center">
-        <button onclick="openJoinDrawer()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_24px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95">
-          Create Team
-        </button>
-        <button id="empty-demo-btn" onclick="populateDemoTournament()" class="hidden w-full sm:w-auto px-4 py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-slate-200 font-semibold text-sm transition active:scale-95">
-          ⚡ Demo 8
-        </button>
-      </div>
     </div>
   </div>
 
@@ -382,6 +479,12 @@
     </div>
 
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <!-- Host Requests Bell -->
+      <button id="requests-btn" onclick="openRequestsModal()" class="hidden relative items-center justify-center w-8 h-8 rounded-xl bg-[#FFD166]/15 border border-[#FFD166]/45 text-[#FFD166] transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span id="requests-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+      </button>
+
       <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
         <div class="text-left">
           <div class="text-[8px] font-mono uppercase tracking-wider text-slate-400 leading-none">CODE</div>
@@ -473,50 +576,16 @@
 
   <!-- BOTTOM FLOATING ACTION DOCK -->
   <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-    <button onclick="openJoinDrawer()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
-      <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-      <span>Create Team</span>
+    <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+      <span>Play Tournament</span>
+    </button>
+    <button id="dock-my-team-btn" onclick="openMyTeamModal()" class="hidden flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition active:scale-95 whitespace-nowrap">
+      <span>My Team</span>
     </button>
 
     <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap" title="Load 8 Demo Teams">
       ⚡ Demo 8
     </button>
-  </div>
-
-  <!-- SLIDE-UP TEAM REGISTRATION DRAWER -->
-  <div id="join-drawer" class="fixed inset-0 z-40 hidden">
-    <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
-    <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
-      <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <h3 class="font-display font-extrabold text-xl text-white">Create a Team</h3>
-          <p class="text-xs text-slate-400 mt-0.5">Enter your doubles team — takes 10 seconds</p>
-        </div>
-        <button onclick="closeJoinDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
-      </div>
-
-      <form onsubmit="handleTeamRegistration(event)" class="space-y-3">
-        <div class="flex items-center gap-3">
-          <button type="button" id="emblem-cycle-btn" onclick="cycleEmblem()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-2xl shrink-0 active:scale-95 transition">🎱</button>
-          <div class="flex-1">
-            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Team Name</label>
-            <input type="text" id="input-team-name" maxlength="24" placeholder="e.g. Chalk Dirty" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Player 1</label>
-            <input type="text" id="input-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
-          </div>
-          <div>
-            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Player 2</label>
-            <input type="text" id="input-p2" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
-          </div>
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create Team</button>
-      </form>
-    </div>
   </div>
 
   <!-- HOST PIN MODAL -->
@@ -543,14 +612,15 @@
           <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
             ⚙️ Bracket Management
           </h3>
-          <p class="text-xs text-slate-400 mt-1">Edit teams, DQ, or force match winners.</p>
+          <p class="text-xs text-slate-400 mt-1">Edit teams, DQ, or override matchups.</p>
         </div>
         <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <div class="flex gap-2 mb-4 border-b border-white/10 pb-2">
-        <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs">Manage Teams</button>
-        <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Override Matches</button>
+      <div class="flex gap-2 mb-4 border-b border-white/10 pb-2 overflow-x-auto no-scrollbar">
+        <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap">Manage Teams</button>
+        <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Override Matches</button>
+        <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups (Round 1)</button>
       </div>
 
       <!-- Teams Tab -->
@@ -580,6 +650,12 @@
       <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
         <p class="text-xs text-slate-400 mb-2">Manually force a winner for any match. (Note: This auto-updates the bracket).</p>
         <div id="edit-matches-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Matchups Tab -->
+      <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
+        <p class="text-xs text-slate-400 mb-2">Change which teams face each other in Round 1.</p>
+        <div id="edit-matchups-list" class="space-y-3"></div>
       </div>
 
     </div>
@@ -717,17 +793,26 @@
       results: {},
       history: [],
       matchTimers: {},
-      hostPin: '1234', // Default Host PIN
+      hostPin: '1234',
+      matchups: {},
       updatedAt: 0
     };
 
     let isAdminMode = false;
-    let isHost = false; // Tracks if this device created/has access to the room
+    let isHost = false;
     let isQueueExpanded = false;
     let activeTierFilter = -1;
     let celebratedChampionId = null;
     let lastBracketSize = 0;
     let currentEditTab = 'teams';
+
+    function getMyTeamId() {
+      return localStorage.getItem('rackup_myteam_' + state.roomCode);
+    }
+    function setMyTeamId(id) {
+      if (id) localStorage.setItem('rackup_myteam_' + state.roomCode, id);
+      else localStorage.removeItem('rackup_myteam_' + state.roomCode);
+    }
 
     // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE ---
     const MIN_ZOOM = 0.15;
@@ -1196,6 +1281,7 @@
                 history: Array.isArray(incoming.history) ? incoming.history : [],
                 matchTimers: incoming.matchTimers || {},
                 hostPin: incoming.hostPin || '1234',
+                matchups: incoming.matchups || {},
                 updatedAt: incoming.updatedAt || Date.now()
               };
               saveCachedRoom(state);
@@ -1222,13 +1308,18 @@
         isHost = localHostFlag;
       }
 
+      // Clear watch flag if switching rooms
+      if (prevTopic !== activeTopic) {
+        localStorage.removeItem('rackup_watch_' + code);
+      }
+
       updateRoomCodeUI(code);
       celebratedChampionId = null;
       lastBracketSize = 0;
 
       const cached = loadCachedRoom(code);
       if (isFreshHost) {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', updatedAt: Date.now() };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', matchups: {}, updatedAt: Date.now() };
         saveCachedRoom(state);
       } else if (cached) {
         state = {
@@ -1240,10 +1331,11 @@
           history: Array.isArray(cached.history) ? cached.history : [],
           matchTimers: cached.matchTimers || {},
           hostPin: cached.hostPin || '1234',
+          matchups: cached.matchups || {},
           updatedAt: cached.updatedAt || 0
         };
       } else {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', updatedAt: 0 };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', matchups: {}, updatedAt: 0 };
       }
 
       if (mqttClient && mqttClient.connected) {
@@ -1327,7 +1419,7 @@
 
     function buildPyramidModel() {
       // Only count active teams for bracket sizing
-      const activeTeams = state.teams.filter(t => !t.dq);
+      const activeTeams = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== "");
       const count = activeTeams.length;
       
       if (count === 0) return { rounds: [], bracketSize: 4, champion: null, activeTeams };
@@ -1345,7 +1437,19 @@
       const round0 = [];
       for (let m = 0; m < bracketSize / 2; m++) {
         const matchId = `r0_m${m}`;
-        round0.push({ id: matchId, roundIdx: 0, matchIdx: m, teamA: slots[m * 2], teamB: slots[m * 2 + 1], winnerId: state.results[matchId] || null });
+        let teamA = slots[m * 2];
+        let teamB = slots[m * 2 + 1];
+        
+        if (state.matchups && state.matchups[matchId]) {
+          const mData = state.matchups[matchId];
+          teamA = activeTeams.find(t => t.id === mData[0]) || null;
+          teamB = activeTeams.find(t => t.id === mData[1]) || null;
+        }
+
+        let winnerId = state.results[matchId] || null;
+        if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
+
+        round0.push({ id: matchId, roundIdx: 0, matchIdx: m, teamA, teamB, winnerId });
       }
       rounds.push(round0);
 
@@ -1463,7 +1567,7 @@
       } else if (state.teams.length === 1) {
         summaryEl.textContent = `1 team racked — waiting for 2nd team to start!`;
       } else {
-        summaryEl.textContent = `Tap "Create Team" to enter tonight's bracket`;
+        summaryEl.textContent = `Tap "Play Tournament" to enter tonight's bracket`;
       }
 
       if (playingNow.length === 0) {
@@ -1506,13 +1610,20 @@
       const teamCountEl = document.getElementById('team-panel-count');
       const teamListEl = document.getElementById('team-panel-body');
       
-      if (teamCountEl) teamCountEl.textContent = activeTeams.length;
+      if (teamCountEl) teamCountEl.textContent = state.teams.length;
       
       if (teamListEl) {
         teamListEl.innerHTML = state.teams.map(t => {
           let statusDot = 'bg-slate-500';
-          if (t.dq) statusDot = 'bg-rose-500';
-          else {
+          let statusText = '';
+          
+          if (t.dq) {
+            statusDot = 'bg-rose-500';
+            statusText = ' (DQ)';
+          } else if (t.needsTeammate) {
+            statusDot = 'bg-amber-400';
+            statusText = ' (Needs Teammate)';
+          } else {
             const isPlaying = playingNow.some(p => p.match.teamA?.id === t.id || p.match.teamB?.id === t.id);
             if (isPlaying) statusDot = 'bg-emerald-400 animate-pulse';
           }
@@ -1521,7 +1632,7 @@
             <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/[0.03] border border-white/5 ${t.dq ? 'opacity-50' : ''}">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="w-1.5 h-1.5 rounded-full ${statusDot} shrink-0"></span>
-                <span class="text-xs text-white truncate ${t.dq ? 'line-through' : ''}">${escapeHtml(t.name)}</span>
+                <span class="text-xs text-white truncate ${t.dq ? 'line-through' : ''}">${escapeHtml(t.name)}<span class="text-[9px] text-slate-400 ml-1">${statusText}</span></span>
               </div>
               <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(t.emblem)}</span>
             </div>
@@ -1566,6 +1677,65 @@
     }
 
     function renderApp() {
+      const myTeamId = getMyTeamId();
+      const myTeam = state.teams.find(t => t.id === myTeamId);
+      
+      // If team was deleted, clear local state
+      if (myTeamId && !myTeam) {
+        setMyTeamId(null);
+      }
+      
+      // Auto-join if accepted
+      if (!myTeamId) {
+        const joinedTeam = state.teams.find(t => t.p2DeviceId === clientInstanceId);
+        if (joinedTeam) {
+          setMyTeamId(joinedTeam.id);
+          document.getElementById('action-modal').classList.add('hidden');
+          showToast(`You joined ${joinedTeam.name}!`, "success");
+        }
+      }
+
+      // Handle pending requests UI
+      const pendingTeamId = localStorage.getItem('rackup_pending_' + state.roomCode);
+      if (pendingTeamId) {
+        const pTeam = state.teams.find(t => t.id === pendingTeamId);
+        if (!pTeam || !pTeam.requests || !pTeam.requests.some(r => r.deviceId === clientInstanceId)) {
+          localStorage.removeItem('rackup_pending_' + state.roomCode);
+        } else {
+          document.getElementById('action-modal').classList.add('hidden');
+        }
+      }
+
+      // Update Dock Buttons
+      if (myTeam) {
+        document.getElementById('dock-play-btn').classList.add('hidden');
+        document.getElementById('dock-my-team-btn').classList.remove('hidden');
+      } else {
+        document.getElementById('dock-play-btn').classList.remove('hidden');
+        document.getElementById('dock-my-team-btn').classList.add('hidden');
+      }
+
+      // Update Requests Bell
+      const reqBtn = document.getElementById('requests-btn');
+      if (myTeam && myTeam.requests && myTeam.requests.length > 0) {
+        reqBtn.classList.remove('hidden');
+        reqBtn.classList.add('flex');
+        document.getElementById('requests-badge').textContent = myTeam.requests.length;
+      } else {
+        reqBtn.classList.add('hidden');
+        reqBtn.classList.remove('flex');
+      }
+
+      // Show Action Modal if not watching/playing
+      if (!myTeam && !isAdminMode && !pendingTeamId && localStorage.getItem('rackup_watch_' + state.roomCode) !== 'true' && document.getElementById('action-modal').classList.contains('hidden')) {
+        setTimeout(() => {
+          if (!getMyTeamId() && !isAdminMode && localStorage.getItem('rackup_watch_' + state.roomCode) !== 'true') {
+            document.getElementById('action-modal').classList.remove('hidden');
+            document.getElementById('action-modal').classList.add('flex');
+          }
+        }, 500);
+      }
+
       document.getElementById('tournament-subtitle').textContent = state.title;
       document.getElementById('undo-match-btn').disabled = state.history.length === 0;
 
@@ -1695,7 +1865,6 @@
         isGrandFinal ? 'border-[#FFD166]/45' : ''
       } ${isPlaying ? 'match-active' : ''}`;
 
-      // Timer Logic
       const timerInfo = state.matchTimers ? state.matchTimers[match.id] : null;
       let timerHtml = '';
       
@@ -1860,131 +2029,206 @@
       }
     }
 
-    // --- 10. TOURNAMENT ACTIONS ---
+    // --- 10. TEAM & TOURNAMENT ACTIONS ---
     window.cycleEmblem = function () {
       selectedEmblemIdx = (selectedEmblemIdx + 1) % EMBLEMS.length;
       document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
     };
 
-    window.handleTeamRegistration = function (e) {
+    window.chooseAction = function(action) {
+      document.getElementById('action-modal').classList.add('hidden');
+      document.getElementById('action-modal').classList.remove('flex');
+      
+      if (action === 'watch') {
+        localStorage.setItem('rackup_watch_' + state.roomCode, 'true');
+        showToast("Watching tournament", "info");
+      } else if (action === 'create') {
+        openCreateDrawer();
+      } else if (action === 'join') {
+        openJoinDrawer();
+      }
+    };
+
+    window.openCreateDrawer = function () {
+      const drawer = document.getElementById('create-team-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+      setTimeout(() => document.getElementById('create-team-name').focus(), 200);
+    };
+
+    window.closeCreateDrawer = function () {
+      const drawer = document.getElementById('create-team-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => drawer.classList.add('hidden'), 300);
+    };
+
+    window.handleCreateTeam = function (e) {
       e.preventDefault();
-      const nameInput = document.getElementById('input-team-name');
-      const p1Input = document.getElementById('input-p1');
-      const p2Input = document.getElementById('input-p2');
-
-      const name = nameInput.value.trim();
-      const p1 = p1Input.value.trim();
-      const p2 = p2Input.value.trim();
-      if (!name || !p1 || !p2) {
-        showToast("Fill in team name and both players", "error");
+      if (getMyTeamId()) {
+        showToast("You already have a team on this device", "error");
         return;
       }
-      if (state.teams.length >= 16) {
-        showToast("Tournament is full (16 teams max)", "error");
-        return;
-      }
-
+      const name = document.getElementById('create-team-name').value.trim();
+      const p1 = document.getElementById('create-p1').value.trim();
+      if (!name || !p1) return showToast("Fill all fields", "error");
+      
       const newTeam = {
         id: 't_' + Math.random().toString(36).substring(2, 9),
-        name, p1, p2,
-        emblem: EMBLEMS[selectedEmblemIdx],
-        joinedAt: Date.now()
+        name, p1, p2: "", emblem: EMBLEMS[selectedEmblemIdx],
+        needsTeammate: true, requests: []
       };
-
-      nameInput.value = '';
-      p1Input.value = '';
-      p2Input.value = '';
-      closeJoinDrawer();
-
-      publishState({ ...state, teams: [...state.teams, newTeam] });
-      showToast(`${newTeam.emblem} ${newTeam.name} racked up!`, "success");
-    };
-
-    window.declareMatchWinner = function (matchId, winningTeamId) {
-      if (!isAdminMode) {
-        showToast("Enable Host Mode in header to declare winners", "error");
-        return;
-      }
-
-      const prevResults = { ...state.results };
-      const nextResults = { ...state.results, [matchId]: winningTeamId };
-
-      // Freeze the timer
-      const nextTimers = { ...(state.matchTimers || {}) };
-      if (nextTimers[matchId] && !nextTimers[matchId].end) {
-        nextTimers[matchId].end = Date.now();
-      }
-
-      const team = state.teams.find(t => t.id === winningTeamId);
       
-      const { rounds } = buildPyramidModel();
-      const totalRounds = rounds.length;
-      const matchRound = rounds.findIndex(rd => rd.some(m => m.id === matchId));
-      const fromTop = totalRounds - 1 - matchRound;
-
-      publishState({ 
-        ...state, 
-        results: nextResults, 
-        history: [...state.history, prevResults],
-        matchTimers: nextTimers 
-      });
-
-      if (team) {
-        if (fromTop === 0) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
-        else if (fromTop === 1) showToast(`🍺 ${team.name} advance to the Final! Free Beers earned!`, "success");
-        else showToast(`🎱 ${team.name} advance to the next round!`, "success");
-      }
+      setMyTeamId(newTeam.id);
+      publishState({ ...state, teams: [...state.teams, newTeam] });
+      closeCreateDrawer();
+      showToast("Team created! Waiting for teammate.", "success");
     };
 
-    window.undoLastMatch = function () {
-      if (!isAdminMode || state.history.length === 0) return;
-      const previousResults = state.history[state.history.length - 1];
-      const nextHistory = state.history.slice(0, -1);
-      celebratedChampionId = null;
+    window.openJoinDrawer = function () {
+      const list = document.getElementById('join-team-list');
+      const lookingTeams = state.teams.filter(t => !t.dq && t.needsTeammate);
+      
+      if (lookingTeams.length === 0) {
+        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-4">No teams currently looking for a teammate.</div>`;
+      } else {
+        list.innerHTML = lookingTeams.map(t => `
+          <div class="flex flex-col gap-2 p-3 rounded-xl bg-[#07090F] border border-white/10 mb-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold text-white">${escapeHtml(t.name)}</div>
+                <div class="text-xs text-slate-400">Captain: ${escapeHtml(t.p1)}</div>
+              </div>
+              <span class="text-2xl">${escapeHtml(t.emblem)}</span>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="join-name-${t.id}" placeholder="Your Name" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+              <button onclick="requestJoinTeam('${t.id}')" class="px-3 py-1.5 rounded-lg bg-[#FFD166] text-[#07090F] font-bold text-xs">Request</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      const drawer = document.getElementById('join-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    };
 
-      // Clear timer for undone match
-      const nextTimers = { ...(state.matchTimers || {}) };
-      Object.keys(state.results).forEach(mid => {
-        if (!previousResults[mid]) {
-          delete nextTimers[mid];
+    window.closeJoinDrawer = function () {
+      const drawer = document.getElementById('join-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => drawer.classList.add('hidden'), 300);
+    };
+
+    window.requestJoinTeam = function(teamId) {
+      if (getMyTeamId()) return showToast("You already have a team", "error");
+      const nameInput = document.getElementById(`join-name-${teamId}`);
+      const playerName = nameInput.value.trim();
+      if (!playerName) return showToast("Enter your name", "error");
+      
+      const nextTeams = state.teams.map(t => {
+        if (t.id === teamId) {
+          return { ...t, requests: [...(t.requests || []), { playerName, deviceId: clientInstanceId }] };
         }
+        return t;
       });
-
-      publishState({ ...state, results: previousResults, history: nextHistory, matchTimers: nextTimers });
-      showToast("Reverted last match result", "info");
+      publishState({ ...state, teams: nextTeams });
+      localStorage.setItem('rackup_pending_' + state.roomCode, teamId);
+      showToast("Request sent to captain!", "success");
+      closeJoinDrawer();
     };
 
-    window.populateDemoTournament = function () {
-      if (!isAdminMode) {
-        showToast("Enable Host Mode in header to load demo", "error");
-        return;
-      }
+    window.openRequestsModal = function() {
+      const myTeam = state.teams.find(t => t.id === getMyTeamId());
+      if (!myTeam || !myTeam.requests || myTeam.requests.length === 0) return;
+      
+      const list = document.getElementById('requests-list');
+      list.innerHTML = myTeam.requests.map((req, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#07090F] border border-white/10 mb-2">
+          <div class="text-sm text-white">${escapeHtml(req.playerName)}</div>
+          <div class="flex gap-2">
+            <button onclick="acceptRequest('${myTeam.id}', ${idx})" class="px-3 py-1 rounded-lg bg-[#00F5D4] text-[#07090F] font-bold text-xs">Accept</button>
+            <button onclick="declineRequest('${myTeam.id}', ${idx})" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-xs">Decline</button>
+          </div>
+        </div>
+      `).join('');
+      
+      document.getElementById('requests-modal').classList.remove('hidden');
+      document.getElementById('requests-modal').classList.add('flex');
+    };
 
-      const demoTeams = [
-        { id: 'demo_1', name: 'Chalk Dirty', p1: 'Alex', p2: 'Mia', emblem: '🎱', joinedAt: 1 },
-        { id: 'demo_2', name: 'Cue Tang Clan', p1: 'Marcus', p2: 'Devon', emblem: '🥢', joinedAt: 2 },
-        { id: 'demo_3', name: '8-Ballers', p1: 'Liam', p2: 'Chloe', emblem: '⚡', joinedAt: 3 },
-        { id: 'demo_4', name: 'Felt Up', p1: 'Noah', p2: 'Zoe', emblem: '🔥', joinedAt: 4 },
-        { id: 'demo_5', name: 'Bank Rollers', p1: 'Ethan', p2: 'Maya', emblem: '👑', joinedAt: 5 },
-        { id: 'demo_6', name: 'Scratch That', p1: 'Lucas', p2: 'Ava', emblem: '💀', joinedAt: 6 },
-        { id: 'demo_7', name: 'Rail Sharks', p1: 'Leo', p2: 'Ruby', emblem: '🦈', joinedAt: 7 },
-        { id: 'demo_8', name: 'Break & Run', p1: 'Owen', p2: 'Nora', emblem: '🎯', joinedAt: 8 },
-      ];
+    window.closeRequestsModal = function() {
+      document.getElementById('requests-modal').classList.add('hidden');
+      document.getElementById('requests-modal').classList.remove('flex');
+    };
 
-      celebratedChampionId = null;
-      lastBracketSize = 0;
-
-      publishState({
-        ...state,
-        title: '1he One Hostel Pool Tournament',
-        teams: demoTeams,
-        results: { 'r0_m0': 'demo_1' },
-        history: [{}],
-        matchTimers: {}
+    window.acceptRequest = function(teamId, reqIdx) {
+      const team = state.teams.find(t => t.id === teamId);
+      const req = team.requests[reqIdx];
+      
+      const nextTeams = state.teams.map(t => {
+        if (t.id === teamId) {
+          return { ...t, p2: req.playerName, p2DeviceId: req.deviceId, needsTeammate: false, requests: [] };
+        }
+        return t;
       });
+      publishState({ ...state, teams: nextTeams });
+      closeRequestsModal();
+      showToast("Teammate accepted!", "success");
+    };
 
-      showToast("⚡ Loaded 8-Team Demo!", "success");
-      setTimeout(() => fitAllToViewport(true), 120);
+    window.declineRequest = function(teamId, reqIdx) {
+      const nextTeams = state.teams.map(t => {
+        if (t.id === teamId) {
+          const newReqs = [...(t.requests || [])];
+          newReqs.splice(reqIdx, 1);
+          return { ...t, requests: newReqs };
+        }
+        return t;
+      });
+      publishState({ ...state, teams: nextTeams });
+      openRequestsModal();
+      showToast("Request declined", "info");
+    };
+
+    window.openMyTeamModal = function() {
+      const myTeam = state.teams.find(t => t.id === getMyTeamId());
+      if (!myTeam) return;
+      
+      document.getElementById('my-team-title').textContent = myTeam.name;
+      document.getElementById('my-team-details').innerHTML = `
+        <div class="text-3xl mb-2">${escapeHtml(myTeam.emblem)}</div>
+        <div class="text-sm text-white font-bold">${escapeHtml(myTeam.p1)}</div>
+        ${myTeam.needsTeammate ? '<div class="text-xs text-amber-400 mt-1">Waiting for teammate...</div>' : `<div class="text-sm text-white font-bold mt-1">${escapeHtml(myTeam.p2)}</div>`}
+      `;
+      
+      document.getElementById('my-team-modal').classList.remove('hidden');
+      document.getElementById('my-team-modal').classList.add('flex');
+    };
+
+    window.closeMyTeamModal = function() {
+      document.getElementById('my-team-modal').classList.add('hidden');
+      document.getElementById('my-team-modal').classList.remove('flex');
+    };
+
+    window.openActionModal = function() {
+      document.getElementById('action-modal').classList.remove('hidden');
+      document.getElementById('action-modal').classList.add('flex');
     };
 
     // --- 11. HOST MODE, PIN & EDITING TOOLS ---
@@ -1997,7 +2241,6 @@
         return;
       }
 
-      // If they aren't registered as host locally, prompt for PIN
       if (isHost) {
         isAdminMode = true;
         updateAdminUI();
@@ -2088,24 +2331,22 @@
 
     window.switchEditTab = function (tab) {
       currentEditTab = tab;
-      const tTeams = document.getElementById('tab-teams');
-      const tMatches = document.getElementById('tab-matches');
-      const cTeams = document.getElementById('edit-teams-content');
-      const cMatches = document.getElementById('edit-matches-content');
+      
+      ['teams', 'matches', 'matchups'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const content = document.getElementById(`edit-${t}-content`);
+        if (t === tab) {
+          btn.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap';
+          content.classList.add('hidden');
+        }
+      });
 
-      if (tab === 'teams') {
-        tTeams.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs';
-        tMatches.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
-        cTeams.classList.remove('hidden');
-        cMatches.classList.add('hidden');
-        renderEditTeamsList();
-      } else {
-        tMatches.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs';
-        tTeams.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
-        cMatches.classList.remove('hidden');
-        cTeams.classList.add('hidden');
-        renderEditMatchesList();
-      }
+      if (tab === 'teams') renderEditTeamsList();
+      else if (tab === 'matches') renderEditMatchesList();
+      else if (tab === 'matchups') renderEditMatchupsList();
     };
 
     function renderEditTeamsList() {
@@ -2130,7 +2371,7 @@
           </div>
           <div class="flex gap-2">
             <input type="text" id="edit-p1-${t.id}" value="${escapeHtml(t.p1)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 1" />
-            <input type="text" id="edit-p2-${t.id}" value="${escapeHtml(t.p2)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 2" />
+            <input type="text" id="edit-p2-${t.id}" value="${escapeHtml(t.p2 || '')}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 2" />
           </div>
         </div>
       `).join('');
@@ -2141,7 +2382,12 @@
       const p1 = document.getElementById(`edit-p1-${id}`).value.trim();
       const p2 = document.getElementById(`edit-p2-${id}`).value.trim();
       
-      const nextTeams = state.teams.map(t => t.id === id ? { ...t, name, p1, p2 } : t);
+      const nextTeams = state.teams.map(t => {
+        if (t.id === id) {
+          return { ...t, name, p1, p2, needsTeammate: !p2 };
+        }
+        return t;
+      });
       publishState({ ...state, teams: nextTeams });
       showToast("Team updated", "success");
     };
@@ -2151,7 +2397,6 @@
       
       const nextTeams = state.teams.filter(t => t.id !== id);
       
-      // Cleanup results and timers referencing this team
       const nextResults = { ...state.results };
       Object.keys(nextResults).forEach(mid => { if (nextResults[mid] === id) delete nextResults[mid]; });
       
@@ -2224,6 +2469,38 @@
       list.innerHTML = html || '<div class="text-xs text-slate-500 italic">No matches generated yet.</div>';
     }
 
+    function renderEditMatchupsList() {
+      const list = document.getElementById('edit-matchups-list');
+      const activeTeams = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== "");
+      
+      const bracketSize = getBracketSize(activeTeams.length);
+      const matchCount = bracketSize / 2;
+      
+      let html = '';
+      for (let m = 0; m < matchCount; m++) {
+        const matchId = `r0_m${m}`;
+        const matchup = state.matchups && state.matchups[matchId] ? state.matchups[matchId] : ['', ''];
+        
+        html += `
+          <div class="p-2 rounded-lg bg-[#07090F] border border-white/10 flex flex-col gap-1">
+            <div class="text-[10px] font-mono text-slate-500 uppercase">Round 1 - Match ${m + 1}</div>
+            <div class="flex gap-2">
+              <select onchange="updateMatchup('${matchId}', 0, this.value)" class="flex-1 h-8 bg-[#101522] border border-white/15 text-xs text-white rounded px-2">
+                <option value="">Select Team</option>
+                ${activeTeams.map(t => `<option value="${t.id}" ${matchup[0] === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+              </select>
+              <span class="text-slate-500 text-xs self-center">vs</span>
+              <select onchange="updateMatchup('${matchId}', 1, this.value)" class="flex-1 h-8 bg-[#101522] border border-white/15 text-xs text-white rounded px-2">
+                <option value="">Select Team</option>
+                ${activeTeams.map(t => `<option value="${t.id}" ${matchup[1] === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }
+      list.innerHTML = html || '<div class="text-xs text-slate-500 italic">No active teams to match up.</div>';
+    }
+
     window.forceMatchWinner = function (matchId, teamId) {
       if (!teamId) return;
       const prevResults = { ...state.results };
@@ -2232,6 +2509,98 @@
       publishState({ ...state, results: nextResults, history: [...state.history, prevResults] });
       renderEditMatchesList();
       showToast("Match winner forced", "info");
+    };
+
+    window.updateMatchup = function(matchId, slotIdx, teamId) {
+      const newMatchups = { ...(state.matchups || {}) };
+      if (!newMatchups[matchId]) newMatchups[matchId] = ['', ''];
+      newMatchups[matchId][slotIdx] = teamId;
+      publishState({ ...state, matchups: newMatchups });
+    };
+
+    window.declareMatchWinner = function (matchId, winningTeamId) {
+      if (!isAdminMode) {
+        showToast("Enable Host Mode in header to declare winners", "error");
+        return;
+      }
+
+      const prevResults = { ...state.results };
+      const nextResults = { ...state.results, [matchId]: winningTeamId };
+
+      const nextTimers = { ...(state.matchTimers || {}) };
+      if (nextTimers[matchId] && !nextTimers[matchId].end) {
+        nextTimers[matchId].end = Date.now();
+      }
+
+      const team = state.teams.find(t => t.id === winningTeamId);
+      
+      const { rounds } = buildPyramidModel();
+      const totalRounds = rounds.length;
+      const matchRound = rounds.findIndex(rd => rd.some(m => m.id === matchId));
+      const fromTop = totalRounds - 1 - matchRound;
+
+      publishState({ 
+        ...state, 
+        results: nextResults, 
+        history: [...state.history, prevResults],
+        matchTimers: nextTimers 
+      });
+
+      if (team) {
+        if (fromTop === 0) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
+        else if (fromTop === 1) showToast(`🍺 ${team.name} advance to the Final! Free Beers earned!`, "success");
+        else showToast(`🎱 ${team.name} advance to the next round!`, "success");
+      }
+    };
+
+    window.undoLastMatch = function () {
+      if (!isAdminMode || state.history.length === 0) return;
+      const previousResults = state.history[state.history.length - 1];
+      const nextHistory = state.history.slice(0, -1);
+      celebratedChampionId = null;
+
+      const nextTimers = { ...(state.matchTimers || {}) };
+      Object.keys(state.results).forEach(mid => {
+        if (!previousResults[mid]) {
+          delete nextTimers[mid];
+        }
+      });
+
+      publishState({ ...state, results: previousResults, history: nextHistory, matchTimers: nextTimers });
+      showToast("Reverted last match result", "info");
+    };
+
+    window.populateDemoTournament = function () {
+      if (!isAdminMode) {
+        showToast("Enable Host Mode in header to load demo", "error");
+        return;
+      }
+
+      const demoTeams = [
+        { id: 'demo_1', name: 'Chalk Dirty', p1: 'Alex', p2: 'Mia', emblem: '🎱', joinedAt: 1 },
+        { id: 'demo_2', name: 'Cue Tang Clan', p1: 'Marcus', p2: 'Devon', emblem: '🥢', joinedAt: 2 },
+        { id: 'demo_3', name: '8-Ballers', p1: 'Liam', p2: 'Chloe', emblem: '⚡', joinedAt: 3 },
+        { id: 'demo_4', name: 'Felt Up', p1: 'Noah', p2: 'Zoe', emblem: '🔥', joinedAt: 4 },
+        { id: 'demo_5', name: 'Bank Rollers', p1: 'Ethan', p2: 'Maya', emblem: '👑', joinedAt: 5 },
+        { id: 'demo_6', name: 'Scratch That', p1: 'Lucas', p2: 'Ava', emblem: '💀', joinedAt: 6 },
+        { id: 'demo_7', name: 'Rail Sharks', p1: 'Leo', p2: 'Ruby', emblem: '🦈', joinedAt: 7 },
+        { id: 'demo_8', name: 'Break & Run', p1: 'Owen', p2: 'Nora', emblem: '🎯', joinedAt: 8 },
+      ];
+
+      celebratedChampionId = null;
+      lastBracketSize = 0;
+
+      publishState({
+        ...state,
+        title: '1he One Hostel Pool Tournament',
+        teams: demoTeams,
+        results: { 'r0_m0': 'demo_1' },
+        history: [{}],
+        matchTimers: {}
+      });
+
+      showToast("⚡ Loaded 8-Team Demo!", "success");
+      setTimeout(() => fitAllToViewport(true), 120);
     };
 
     // --- OTHER MODALS ---
@@ -2394,29 +2763,8 @@
       closeResetConfirm();
       celebratedChampionId = null;
       lastBracketSize = 0;
-      publishState({ ...state, teams: [], results: {}, history: [], matchTimers: {} });
+      publishState({ ...state, teams: [], results: {}, history: [], matchTimers: {}, matchups: {} });
       showToast("Bracket cleared", "info");
-    };
-
-    window.openJoinDrawer = function () {
-      const drawer = document.getElementById('join-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      drawer.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
-      });
-      setTimeout(() => document.getElementById('input-team-name').focus(), 200);
-    };
-
-    window.closeJoinDrawer = function () {
-      const drawer = document.getElementById('join-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
-      setTimeout(() => drawer.classList.add('hidden'), 300);
     };
 
     function showToast(message, type = 'info') {
@@ -2495,13 +2843,11 @@
 
     // --- 12. GLOBAL CLOCK & TIMERS ---
     setInterval(() => {
-      // Update real-time clock
       const now = new Date();
       const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const clockEl = document.getElementById('real-time-clock');
       if (clockEl) clockEl.textContent = timeStr;
       
-      // Update active match timers
       document.querySelectorAll('.match-timer').forEach(el => {
         const start = parseInt(el.getAttribute('data-start'));
         if (start) {
@@ -2523,3 +2869,4 @@
   </script>
 </body>
 </html>
+```
