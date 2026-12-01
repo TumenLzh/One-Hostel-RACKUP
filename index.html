@@ -519,6 +519,22 @@
     </div>
   </div>
 
+  <!-- HOST PIN MODAL -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl text-center">
+      <div class="text-3xl mb-2">🔒</div>
+      <h3 class="font-display font-bold text-xl text-white mb-1">Host Verification</h3>
+      <p class="text-xs text-slate-400 mb-5">Enter the 4-digit PIN to unlock Host Mode.</p>
+      
+      <input type="password" id="host-pin-input" maxlength="4" placeholder="••••" class="w-full h-14 text-center text-3xl font-mono tracking-[0.5em] bg-[#07090F] border border-white/15 rounded-xl mb-5 focus:outline-none focus:border-[#FFD166] text-white placeholder:text-slate-700" />
+      
+      <div class="flex gap-2.5">
+        <button onclick="closePinModal()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition active:scale-95">Cancel</button>
+        <button onclick="verifyHostPin()" class="flex-1 py-3 rounded-xl bg-[#FFD166] hover:bg-amber-400 text-[#07090F] font-display font-bold text-sm transition active:scale-95">Unlock</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HOST EDIT TEAMS MODAL -->
   <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
     <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
@@ -549,6 +565,14 @@
             <input type="text" id="add-team-p2" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
           </div>
           <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
+        </div>
+
+        <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
+          <div class="text-xs font-bold text-[#FFD166] mb-2">Host Settings</div>
+          <div class="flex gap-2">
+            <input type="text" id="new-host-pin" maxlength="4" placeholder="New 4-digit PIN" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+            <button onclick="updateHostPin()" class="px-3 py-2 rounded-lg bg-[#FFD166]/20 text-[#FFD166] font-bold text-xs border border-[#FFD166]/40 transition">Update PIN</button>
+          </div>
         </div>
       </div>
 
@@ -693,10 +717,12 @@
       results: {},
       history: [],
       matchTimers: {},
+      hostPin: '1234', // Default Host PIN
       updatedAt: 0
     };
 
     let isAdminMode = false;
+    let isHost = false; // Tracks if this device created/has access to the room
     let isQueueExpanded = false;
     let activeTierFilter = -1;
     let celebratedChampionId = null;
@@ -1169,6 +1195,7 @@
                 results: incoming.results || {},
                 history: Array.isArray(incoming.history) ? incoming.history : [],
                 matchTimers: incoming.matchTimers || {},
+                hostPin: incoming.hostPin || '1234',
                 updatedAt: incoming.updatedAt || Date.now()
               };
               saveCachedRoom(state);
@@ -1186,13 +1213,22 @@
       const prevTopic = activeTopic;
       activeTopic = `${TOPIC_PREFIX}${code}`;
 
+      // Check if this device is authorized as host
+      const localHostFlag = localStorage.getItem('rackup_host_' + code) === 'true';
+      if (isFreshHost) {
+        isHost = true;
+        localStorage.setItem('rackup_host_' + code, 'true');
+      } else {
+        isHost = localHostFlag;
+      }
+
       updateRoomCodeUI(code);
       celebratedChampionId = null;
       lastBracketSize = 0;
 
       const cached = loadCachedRoom(code);
       if (isFreshHost) {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, updatedAt: Date.now() };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', updatedAt: Date.now() };
         saveCachedRoom(state);
       } else if (cached) {
         state = {
@@ -1203,10 +1239,11 @@
           results: cached.results || {},
           history: Array.isArray(cached.history) ? cached.history : [],
           matchTimers: cached.matchTimers || {},
+          hostPin: cached.hostPin || '1234',
           updatedAt: cached.updatedAt || 0
         };
       } else {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, updatedAt: 0 };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', updatedAt: 0 };
       }
 
       if (mqttClient && mqttClient.connected) {
@@ -1950,13 +1987,62 @@
       setTimeout(() => fitAllToViewport(true), 120);
     };
 
-    // --- 11. HOST MODE, EDITING TOOLS & MODALS ---
+    // --- 11. HOST MODE, PIN & EDITING TOOLS ---
     window.toggleAdminMode = function () {
-      isAdminMode = !isAdminMode;
-      updateAdminUI();
-      renderApp();
-      if (isAdminMode) showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
-      else showToast("Host Mode OFF (Spectator/Player view)", "info");
+      if (isAdminMode) {
+        isAdminMode = false;
+        updateAdminUI();
+        renderApp();
+        showToast("Host Mode OFF (Spectator/Player view)", "info");
+        return;
+      }
+
+      // If they aren't registered as host locally, prompt for PIN
+      if (isHost) {
+        isAdminMode = true;
+        updateAdminUI();
+        renderApp();
+        showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
+      } else {
+        document.getElementById('host-pin-input').value = '';
+        document.getElementById('pin-modal').classList.remove('hidden');
+        document.getElementById('pin-modal').classList.add('flex');
+        setTimeout(() => document.getElementById('host-pin-input').focus(), 100);
+      }
+    };
+
+    window.closePinModal = function () {
+      document.getElementById('pin-modal').classList.add('hidden');
+      document.getElementById('pin-modal').classList.remove('flex');
+    };
+
+    window.verifyHostPin = function () {
+      const input = document.getElementById('host-pin-input').value;
+      const validPin = state.hostPin || '1234';
+      
+      if (input === validPin) {
+        closePinModal();
+        isHost = true;
+        localStorage.setItem('rackup_host_' + state.roomCode, 'true');
+        isAdminMode = true;
+        updateAdminUI();
+        renderApp();
+        showToast("👑 Host Mode Unlocked", "gold");
+      } else {
+        showToast("Incorrect PIN. Try again.", "error");
+        document.getElementById('host-pin-input').value = '';
+      }
+    };
+
+    window.updateHostPin = function () {
+      const pin = document.getElementById('new-host-pin').value.trim();
+      if (pin.length !== 4 || !/^\d+$/.test(pin)) {
+        showToast("PIN must be exactly 4 digits", "error");
+        return;
+      }
+      publishState({ ...state, hostPin: pin });
+      document.getElementById('new-host-pin').value = '';
+      showToast("Host PIN updated successfully", "success");
     };
 
     function updateAdminUI() {
