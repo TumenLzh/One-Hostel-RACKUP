@@ -1,0 +1,2062 @@
+```html
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RACK//UP × 1he One HOSTEL — Doubles Pool Tournament</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.16.1/mqtt.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- ... existing code ... -->
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
+
+  <!-- CODE-BASED ENTRY OVERLAY (Zero Accounts, Pure 4-Char Code) -->
+  <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
+    <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
+      <!-- 1he One HOSTEL Inline SVG Logo -->
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="hostel-logo-glow mb-3">
+          <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+            <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
+            <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
+            <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
+            <text x="160" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="0">One</text>
+            <text x="172" y="104" fill="#FFD166" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00F5D4]/15 border border-[#00F5D4]/35 text-[#00F5D4] font-mono font-bold text-[10px] uppercase tracking-widest mb-1.5">
+          RACK//UP • 2V2 POOL BRACKET
+        </div>
+        <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
+        <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
+      </div>
+
+      <!-- Join Existing Code -->
+      <div class="mb-5">
+        <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">4-Character Code</label>
+        <div class="flex gap-2">
+          <input type="text" id="entry-code-input" maxlength="4" value="POOL" placeholder="POOL" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
+          <button onclick="enterRoomFromGate()" class="px-6 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95 shrink-0">
+            WATCH / JOIN
+          </button>
+        </div>
+      </div>
+
+      <div class="relative flex py-2 items-center mb-5">
+        <div class="flex-grow border-t border-white/10"></div>
+        <span class="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-widest text-slate-500">OR ORGANIZE TONIGHT</span>
+        <div class="flex-grow border-t border-white/10"></div>
+      </div>
+
+      <!-- Host New Tournament -->
+      <div class="p-4 rounded-2xl bg-[#07090F]/85 border border-white/10">
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-xs font-display font-bold text-white">👑 Host New Tournament</span>
+          <span class="text-[10px] font-mono text-[#00F5D4]">Instant Host Controls</span>
+        </div>
+        <div class="mb-3">
+          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Custom Code (Optional)</label>
+          <input type="text" id="host-new-code" maxlength="4" placeholder="AUTO" class="w-full h-11 px-3 rounded-xl bg-[#101522] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-base uppercase tracking-[0.25em] text-center text-white placeholder:text-slate-600" />
+        </div>
+        <button onclick="hostNewFromGate()" class="w-full py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-[#FFD166]/40 text-[#FFD166] font-display font-bold text-xs tracking-wide transition active:scale-95">
+          + Create &amp; Enable Host Mode
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-BLEED UNRESTRICTED 2D SPATIAL CANVAS -->
+<!-- ... existing code ... -->
+  <!-- LOADING OVERLAY -->
+  <div id="loading-state" class="fixed inset-0 flex flex-col items-center justify-center z-30 bg-[#07090F]/85 backdrop-blur-sm pointer-events-none hidden">
+    <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#00F5D4] to-purple-500 p-0.5 animate-spin mb-3">
+      <div class="w-full h-full bg-[#07090F] rounded-full flex items-center justify-center">
+        <span class="font-mono font-bold text-[#00F5D4]">8</span>
+      </div>
+    </div>
+    <p class="font-display text-sm text-slate-300 tracking-wide">Syncing Live Bracket...</p>
+  </div>
+
+  <!-- EMPTY STATE OVERLAY (When 0 teams are registered) -->
+  <div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 text-center z-20 pointer-events-none">
+    <div class="pointer-events-auto max-w-md flex flex-col items-center bg-[#101522]/85 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+      <!-- Precision Inline SVG: "1he One HOSTEL" Brand Mark -->
+      <div class="mb-4 hostel-logo-glow">
+        <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+          <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
+          <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
+          <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
+          <text x="160" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="0">One</text>
+          <text x="172" y="104" fill="#00F5D4" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
+        </svg>
+      </div>
+
+      <div class="w-16 h-16 rounded-full bg-[#07090F] border border-[#00F5D4]/45 flex items-center justify-center mb-4 eight-ball-pulse">
+        <div class="w-9 h-9 rounded-full bg-white text-[#07090F] flex items-center justify-center font-mono font-extrabold text-lg">8</div>
+      </div>
+
+      <h2 class="font-display font-bold text-2xl text-white mb-1.5">Table is Open</h2>
+      <p class="text-slate-400 text-xs sm:text-sm mb-6 leading-relaxed">
+        No doubles teams racked yet in room <span id="empty-room-code" class="font-mono font-bold text-[#00F5D4] px-1.5 py-0.5 rounded bg-[#00F5D4]/10">POOL</span>. Tap below to enter your duo!
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full justify-center">
+        <button onclick="openJoinDrawer()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_24px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95">
+          + Join Team
+        </button>
+        <button id="empty-demo-btn" onclick="populateDemoTournament()" class="hidden w-full sm:w-auto px-4 py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-slate-200 font-semibold text-sm transition active:scale-95">
+          ⚡ Demo 8
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TOP HEADER BAR (Co-Branded: 1he One HOSTEL × RACK//UP) -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
+    <!-- Left: Custom "1he One HOSTEL" SVG Logo + Live Sync Status -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="shrink-0 hostel-logo-glow flex items-center">
+        <svg viewBox="0 0 330 112" class="h-8 sm:h-10 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+          <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
+          <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
+          <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
+          <text x="160" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="0">One</text>
+          <text x="172" y="104" fill="#FFD166" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
+        </svg>
+      </div>
+
+      <div class="h-6 w-[1px] bg-white/15 shrink-0 hidden sm:block"></div>
+
+      <div class="min-w-0 flex flex-col">
+        <div class="flex items-center gap-1.5">
+          <span class="hidden sm:inline font-display font-extrabold text-sm tracking-tight text-white leading-none">
+            RACK<span class="text-[#00F5D4]">//</span>UP
+          </span>
+          <span id="live-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">
+            ● CONNECTING...
+          </span>
+        </div>
+        <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate mt-0.5">2v2 Pyramid Open</span>
+      </div>
+    </div>
+
+    <!-- Right Controls: Code Switcher + Website QR + Host Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
+        <div class="text-left">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-slate-400 leading-none">CODE</div>
+          <div id="header-room-code" class="font-mono font-extrabold text-xs sm:text-sm text-[#00F5D4] tracking-widest leading-tight">POOL</div>
+        </div>
+      </button>
+
+      <button onclick="openQrModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/45 text-[#00F5D4] font-display font-bold text-xs shadow-[0_0_16px_rgba(0,245,212,0.2)] transition active:scale-95" title="Website QR Code">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+        </svg>
+        <span>QR</span>
+      </button>
+
+      <button id="admin-toggle-btn" onclick="toggleAdminMode()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95">
+        <span id="admin-lock-icon">🔒</span>
+        <span id="admin-btn-label">HOST</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- COLLAPSIBLE LIVE TABLES & APPROX. PLAY TIME QUEUE HUD BAR -->
+  <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
+    <!-- Compact Summary Strip -->
+    <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>LIVE TABLES &amp; QUEUE</span>
+        </span>
+        <span id="queue-summary-text" class="text-[11px] text-slate-300 truncate">Waiting for teams to rack up...</span>
+        <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
+      </button>
+
+      <!-- Host Quick Controls (Undo / Reset when Host unlocked) -->
+      <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
+        <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
+          ↩ UNDO
+        </button>
+        <button onclick="openResetConfirm()" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">
+          RESET
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Queue Drawer: Playing Now + Up Next & Est. Wait + Host Table/Duration Controls -->
+    <div id="queue-expanded-body" class="hidden px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[42vh] overflow-y-auto">
+      <!-- Host Schedule Settings (Visible when Host is unlocked) -->
+      <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2.5 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
+        <div class="flex items-center gap-1.5">
+          <span class="font-mono text-slate-400 uppercase text-[10px]">Tables:</span>
+          <button id="tbl-btn-1" onclick="setTableCount(1)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">1 Table</button>
+          <button id="tbl-btn-2" onclick="setTableCount(2)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">2 Tables</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-mono text-slate-400 uppercase text-[10px]">Avg Match:</span>
+          <button id="dur-btn-10" onclick="setAvgDuration(10)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">10m</button>
+          <button id="dur-btn-15" onclick="setAvgDuration(15)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">15m</button>
+          <button id="dur-btn-20" onclick="setAvgDuration(20)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">20m</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <!-- Playing Now -->
+        <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-emerald-500/25">
+          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center justify-between">
+            <span>🎱 PLAYING NOW</span>
+            <span id="playing-now-count" class="text-slate-400">0 active</span>
+          </div>
+          <div id="playing-now-list" class="space-y-1.5 text-xs text-slate-300"></div>
+        </div>
+
+        <!-- Up Next & Approx. Wait -->
+        <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-white/10">
+          <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00F5D4] mb-1.5 flex items-center justify-between">
+            <span>⏱ UP NEXT &amp; EST. WAIT</span>
+            <span id="up-next-meta" class="text-slate-400">1 Table · ~15m/game</span>
+          </div>
+          <div id="up-next-list" class="space-y-1.5 text-xs text-slate-300"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING HUD NAVIGATION & ZOOM BAR -->
+  <div id="zoom-hud-bar" class="fixed top-[92px] sm:top-[100px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#101522]/85 backdrop-blur-xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.65)] max-w-[96vw]">
+    <div id="tier-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+
+    <div class="h-4 w-[1px] bg-white/15 shrink-0 mx-0.5"></div>
+
+    <div class="flex items-center gap-1 shrink-0">
+      <button onclick="adjustZoom(-0.2)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 font-mono text-sm active:scale-90" title="Zoom Out">−</button>
+      <button id="zoom-readout-btn" onclick="fitAllToViewport(true)" class="min-w-[48px] h-7 px-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[11px] font-mono text-[#00F5D4] font-bold active:scale-90" title="Reset & Fit All">100%</button>
+      <button onclick="adjustZoom(0.2)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 font-mono text-sm active:scale-90" title="Zoom In">+</button>
+      <button onclick="fitAllToViewport(true)" class="px-2 h-7 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[10px] font-mono font-bold text-[#00F5D4] uppercase tracking-wider active:scale-90" title="Fit Entire Pyramid">Fit All</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM FLOATING ACTION DOCK -->
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+    <button onclick="openJoinDrawer()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+      <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+      <span>+ Join Team</span>
+    </button>
+
+    <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap" title="Load 8 Demo Teams">
+      ⚡ Demo 8
+    </button>
+  </div>
+
+  <!-- SLIDE-UP TEAM REGISTRATION DRAWER -->
+<!-- ... existing code ... -->
+  <!-- ROOM CODE SWITCHER / NEW HOST MODAL -->
+  <div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display font-bold text-xl text-white">Tournament Code</h3>
+        <button onclick="closeRoomModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/30 mb-5">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-mono uppercase text-slate-400">Active Room Code</span>
+          <span id="modal-sync-status" class="text-[11px] font-mono text-emerald-400">● Live MQTT Sync</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span id="modal-current-code" class="font-mono font-extrabold text-3xl tracking-[0.22em] text-[#00F5D4] glow-cyan">POOL</span>
+          <button onclick="copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-semibold text-xs transition active:scale-95">
+            Copy Code
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Join Another Code</label>
+        <div class="flex gap-2">
+          <input type="text" id="join-code-input" maxlength="4" placeholder="e.g. ONE1" class="w-full h-11 px-4 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none font-mono font-bold text-lg uppercase tracking-widest text-white placeholder:text-slate-600" />
+          <button onclick="switchToCode()" class="px-5 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition active:scale-95">
+            Join
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-white/10 pt-5">
+        <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Host New Tournament</label>
+        <div class="mb-3">
+          <input type="text" id="new-room-code-custom" maxlength="4" placeholder="Custom Code (Optional — Auto)" class="w-full h-11 px-3.5 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-sm uppercase tracking-[0.22em] text-center text-white placeholder:text-slate-600" />
+        </div>
+        <button onclick="createNewRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm transition active:scale-95">
+          + Host Fresh Tournament
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERMANENT WEBSITE QR CODE MODAL (Base Webpage URL Only) -->
+  <div id="qr-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
+      <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">✕</button>
+
+      <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00F5D4]/15 border border-[#00F5D4]/35 text-[#00F5D4] font-mono font-bold text-[10px] uppercase tracking-wider mb-2">
+        <span>PRINTABLE BAR / TABLE QR</span>
+      </div>
+
+      <h3 class="font-display font-extrabold text-xl text-white mb-1">Scan to Open Website</h3>
+      <p class="text-xs text-slate-400 mb-4">Guests scan to open the app, then enter tonight's 4-letter code.</p>
+
+      <!-- High-Contrast White Padded Card -->
+      <div class="bg-white rounded-2xl p-5 mx-auto inline-flex flex-col items-center shadow-[0_0_30px_rgba(255,255,255,0.18)] mb-3">
+        <div id="qr-code-target" class="w-[210px] h-[210px] flex items-center justify-center bg-white"></div>
+
+        <!-- 1he One HOSTEL Dark Mark on White Card -->
+        <div class="mt-3 pt-2.5 border-t border-slate-200 w-full flex flex-col items-center">
+          <svg viewBox="0 0 330 112" class="h-7 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+            <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#07090F"/>
+            <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#07090F"/>
+            <text x="72" y="81" fill="#07090F" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="700" letter-spacing="-1">he</text>
+            <text x="160" y="81" fill="#07090F" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="700" letter-spacing="0">One</text>
+            <text x="172" y="104" fill="#0F172A" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
+          </svg>
+          <div class="mt-1 flex items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-500">TONIGHT'S CODE:</span>
+            <span id="qr-modal-room-code" class="font-mono font-extrabold text-lg tracking-[0.2em] text-[#07090F]">POOL</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="qr-base-url-display" class="text-[10px] font-mono text-slate-400 truncate px-3 py-1.5 rounded-lg bg-[#07090F] border border-white/10 mb-4"></div>
+
+      <!-- Download QR PNG & Copy Website URL -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="downloadQrPng()" class="py-3 px-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_18px_rgba(0,245,212,0.35)] transition active:scale-95">
+          <span>⬇️</span>
+          <span>Download QR PNG</span>
+        </button>
+        <button onclick="copyBaseWebsiteUrl()" class="py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+          <span>📋</span>
+          <span>Copy Website Link</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL -->
+<!-- ... existing code ... -->
+  <!-- APPLICATION & UNRESTRICTED 2D SPATIAL CAMERA + MQTT REAL-TIME SYNC LOGIC -->
+  <script>
+    // --- 1. ZERO-CONFIG MQTT OVER SECURE WEBSOCKETS SYNC ENGINE ---
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    const TOPIC_PREFIX = 'rackup/1heone/v3/room/';
+
+    let mqttClient = null;
+    let brokerIndex = 0;
+    let activeTopic = '';
+    let connectionStatus = 'connecting'; // 'connected' | 'connecting' | 'offline'
+    const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
+
+    // --- 2. APPLICATION STATE ---
+    const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
+    let selectedEmblemIdx = 0;
+
+    let state = {
+      roomCode: 'POOL',
+      title: '2v2 Pyramid Open',
+      tableCount: 1,
+      avgDuration: 15,
+      teams: [],
+      results: {},
+      history: [],
+      updatedAt: 0
+    };
+
+    let isAdminMode = false;
+    let isQueueExpanded = false;
+    let activeTierFilter = -1; // -1 = Fit All
+    let celebratedChampionId = null;
+    let lastBracketSize = 0;
+
+    // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE (0.15x to 3.0x, zero boundary locks) ---
+    const MIN_ZOOM = 0.15;
+    const MAX_ZOOM = 3.0;
+    let camX = 0;
+    let camY = 0;
+    let camZ = 1;
+    let animFrameId = null;
+    let inertiaFrameId = null;
+
+    function updateWorldTransform() {
+      const worldEl = document.getElementById('world');
+      const gridEl = document.getElementById('spatial-grid');
+      const zoomBtn = document.getElementById('zoom-readout-btn');
+
+      if (worldEl) {
+        worldEl.style.transform = `translate3d(${camX}px, ${camY}px, 0) scale(${camZ})`;
+      }
+      if (gridEl) {
+        const scaledStep = Math.max(12, 36 * camZ);
+        gridEl.style.backgroundSize = `${scaledStep}px ${scaledStep}px`;
+        gridEl.style.backgroundPosition = `${camX}px ${camY}px`;
+      }
+      if (zoomBtn) {
+        zoomBtn.textContent = `${Math.round(camZ * 100)}%`;
+      }
+    }
+
+    function stopAllCameraMotion() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (inertiaFrameId) {
+        cancelAnimationFrame(inertiaFrameId);
+        inertiaFrameId = null;
+      }
+    }
+
+    function animateCameraTo(targetX, targetY, targetZ, duration = 360) {
+      stopAllCameraMotion();
+      const clampedZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZ));
+      const startX = camX;
+      const startY = camY;
+      const startZ = camZ;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camX = startX + (targetX - startX) * ease;
+        camY = startY + (targetY - startY) * ease;
+        camZ = startZ + (clampedZ - startZ) * ease;
+        updateWorldTransform();
+
+        if (t < 1) {
+          animFrameId = requestAnimationFrame(tick);
+        } else {
+          animFrameId = null;
+          const { rounds } = buildPyramidModel();
+          if (rounds.length > 0) drawPyramidConnectors(rounds);
+        }
+      }
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function zoomAtFocalPoint(nextZ, focalX, focalY) {
+      const clampedZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZ));
+      const ratio = clampedZ / camZ;
+      camX = focalX - (focalX - camX) * ratio;
+      camY = focalY - (focalY - camY) * ratio;
+      camZ = clampedZ;
+      updateWorldTransform();
+    }
+
+    window.adjustZoom = function (delta) {
+      stopAllCameraMotion();
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const targetZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +(camZ + delta).toFixed(2)));
+      const ratio = targetZ / camZ;
+      const nextX = cx - (cx - camX) * ratio;
+      const nextY = cy - (cy - camY) * ratio;
+      animateCameraTo(nextX, nextY, targetZ, 220);
+    };
+
+    function getTopHudOffset() {
+      const queueHud = document.getElementById('queue-hud');
+      const zoomHud = document.getElementById('zoom-hud-bar');
+      const qBottom = queueHud ? queueHud.getBoundingClientRect().bottom : 92;
+      if (zoomHud) {
+        zoomHud.style.top = `${qBottom + 8}px`;
+        return zoomHud.getBoundingClientRect().bottom + 14;
+      }
+      return qBottom + 54;
+    }
+
+    window.fitAllToViewport = function (animate = true) {
+      activeTierFilter = -1;
+      const worldEl = document.getElementById('world');
+      if (!worldEl || worldEl.offsetWidth === 0) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const ww = worldEl.offsetWidth;
+      const wh = worldEl.offsetHeight;
+
+      const topSafe = getTopHudOffset();
+      const bottomSafe = 86;
+      const usableW = Math.max(220, vw - 36);
+      const usableH = Math.max(200, vh - topSafe - bottomSafe);
+
+      const fitScale = Math.max(MIN_ZOOM, Math.min(1.05, Math.min(usableW / ww, usableH / wh)));
+      const targetX = (vw - ww * fitScale) / 2;
+      const targetY = topSafe + (usableH - wh * fitScale) / 2;
+
+      updateTierPillHighlight();
+
+      if (animate) {
+        animateCameraTo(targetX, targetY, fitScale, 380);
+      } else {
+        stopAllCameraMotion();
+        camX = targetX;
+        camY = targetY;
+        camZ = fitScale;
+        updateWorldTransform();
+      }
+    };
+
+    window.focusTier = function (roundIdx) {
+      activeTierFilter = roundIdx;
+      updateTierPillHighlight();
+
+      requestAnimationFrame(() => {
+        const worldEl = document.getElementById('world');
+        const target = document.getElementById(`tier-section-${roundIdx}`);
+        if (!worldEl || !target) return;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const topSafe = getTopHudOffset();
+        const bottomSafe = 86;
+        const usableW = Math.max(240, vw - 36);
+        const usableH = Math.max(200, vh - topSafe - bottomSafe);
+
+        const targetW = target.offsetWidth || worldEl.offsetWidth;
+        const targetH = target.offsetHeight || 240;
+        const centerX = target.offsetLeft + targetW / 2;
+        const centerY = target.offsetTop + targetH / 2;
+
+        const desiredZ = Math.max(MIN_ZOOM, Math.min(1.15, Math.min(usableW / targetW, usableH / targetH)));
+        const nextX = vw / 2 - centerX * desiredZ;
+        const nextY = topSafe + usableH / 2 - centerY * desiredZ;
+
+        animateCameraTo(nextX, nextY, desiredZ, 380);
+      });
+    };
+
+    // --- 4. GESTURE CONTROLLER (Mouse Drag, Wheel Zoom, Double-Click, 1-Finger Pan, 2-Finger Pinch + Pan) ---
+    const stageEl = document.getElementById('stage');
+    const DRAG_THRESHOLD_PX = 8;
+
+    let pointerDown = false;
+    let isDragging = false;
+    let startPointerX = 0;
+    let startPointerY = 0;
+    let originCamX = 0;
+    let originCamY = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let velX = 0;
+    let velY = 0;
+    let blockNextClick = false;
+
+    function launchInertia() {
+      if (Math.hypot(velX, velY) < 0.12) return;
+      function step() {
+        velX *= 0.92;
+        velY *= 0.92;
+        camX += velX * 16;
+        camY += velY * 16;
+        updateWorldTransform();
+        if (Math.hypot(velX, velY) > 0.03) {
+          inertiaFrameId = requestAnimationFrame(step);
+        } else {
+          inertiaFrameId = null;
+        }
+      }
+      inertiaFrameId = requestAnimationFrame(step);
+    }
+
+    stageEl.addEventListener('click', (e) => {
+      if (blockNextClick) {
+        e.stopPropagation();
+        e.preventDefault();
+        blockNextClick = false;
+      }
+    }, true);
+
+    stageEl.addEventListener('dblclick', (e) => {
+      if (e.target.closest('button, input, form')) return;
+      stopAllCameraMotion();
+      const targetZ = camZ < 1.35 ? Math.min(MAX_ZOOM, camZ * 1.65) : 0.85;
+      const ratio = targetZ / camZ;
+      const nextX = e.clientX - (e.clientX - camX) * ratio;
+      const nextY = e.clientY - (e.clientY - camY) * ratio;
+      animateCameraTo(nextX, nextY, targetZ, 300);
+    });
+
+    stageEl.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      stopAllCameraMotion();
+      pointerDown = true;
+      isDragging = false;
+      startPointerX = e.clientX;
+      startPointerY = e.clientY;
+      originCamX = camX;
+      originCamY = camY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastTime = performance.now();
+      velX = 0;
+      velY = 0;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!pointerDown) return;
+      const dx = e.clientX - startPointerX;
+      const dy = e.clientY - startPointerY;
+
+      if (!isDragging && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+        isDragging = true;
+        stageEl.classList.add('is-panning');
+      }
+
+      if (isDragging) {
+        e.preventDefault();
+        const now = performance.now();
+        const dt = Math.max(8, now - lastTime);
+        velX = (e.clientX - lastX) / dt;
+        velY = (e.clientY - lastY) / dt;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        lastTime = now;
+
+        camX = originCamX + dx;
+        camY = originCamY + dy;
+        updateWorldTransform();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!pointerDown) return;
+      pointerDown = false;
+      stageEl.classList.remove('is-panning');
+      if (isDragging) {
+        blockNextClick = true;
+        setTimeout(() => { blockNextClick = false; }, 60);
+        launchInertia();
+      }
+      isDragging = false;
+    });
+
+    stageEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      stopAllCameraMotion();
+      const zoomFactor = Math.exp(-e.deltaY * 0.0022);
+      zoomAtFocalPoint(camZ * zoomFactor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    let touchState = 'none';
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let prevPinchMidX = 0;
+    let prevPinchMidY = 0;
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+
+    function getTouchDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
+
+    function getTouchMid(t1, t2) {
+      return {
+        x: (t1.clientX + t2.clientX) / 2,
+        y: (t1.clientY + t2.clientY) / 2
+      };
+    }
+
+    stageEl.addEventListener('touchstart', (e) => {
+      stopAllCameraMotion();
+
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState = 'pan';
+        isDragging = false;
+        startPointerX = t.clientX;
+        startPointerY = t.clientY;
+        originCamX = camX;
+        originCamY = camY;
+        lastX = t.clientX;
+        lastY = t.clientY;
+        lastTime = performance.now();
+        velX = 0;
+        velY = 0;
+      } else if (e.touches.length >= 2) {
+        touchState = 'pinch';
+        isDragging = true;
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        pinchStartDist = Math.max(10, getTouchDist(t1, t2));
+        pinchStartZoom = camZ;
+        const mid = getTouchMid(t1, t2);
+        prevPinchMidX = mid.x;
+        prevPinchMidY = mid.y;
+      }
+    }, { passive: true });
+
+    stageEl.addEventListener('touchmove', (e) => {
+      if (touchState === 'pan' && e.touches.length === 1) {
+        const t = e.touches[0];
+        const dx = t.clientX - startPointerX;
+        const dy = t.clientY - startPointerY;
+
+        if (!isDragging && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
+          isDragging = true;
+        }
+
+        if (isDragging) {
+          e.preventDefault();
+          const now = performance.now();
+          const dt = Math.max(8, now - lastTime);
+          velX = (t.clientX - lastX) / dt;
+          velY = (t.clientY - lastY) / dt;
+          lastX = t.clientX;
+          lastY = t.clientY;
+          lastTime = now;
+
+          camX = originCamX + dx;
+          camY = originCamY + dy;
+          updateWorldTransform();
+        }
+      } else if (e.touches.length >= 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = Math.max(10, getTouchDist(t1, t2));
+        const mid = getTouchMid(t1, t2);
+
+        camX += mid.x - prevPinchMidX;
+        camY += mid.y - prevPinchMidY;
+        prevPinchMidX = mid.x;
+        prevPinchMidY = mid.y;
+
+        const targetZ = pinchStartZoom * (dist / pinchStartDist);
+        zoomAtFocalPoint(targetZ, mid.x, mid.y);
+      }
+    }, { passive: false });
+
+    stageEl.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        if (touchState === 'pan') {
+          if (isDragging) {
+            blockNextClick = true;
+            setTimeout(() => { blockNextClick = false; }, 60);
+            launchInertia();
+          } else {
+            const now = performance.now();
+            if (now - lastTapTime < 280 && Math.hypot(startPointerX - lastTapX, startPointerY - lastTapY) < 28) {
+              if (!e.target.closest('button, input, form')) {
+                const targetZ = camZ < 1.35 ? Math.min(MAX_ZOOM, camZ * 1.65) : 0.85;
+                const ratio = targetZ / camZ;
+                const nextX = startPointerX - (startPointerX - camX) * ratio;
+                const nextY = startPointerY - (startPointerY - camY) * ratio;
+                animateCameraTo(nextX, nextY, targetZ, 300);
+              }
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+              lastTapX = startPointerX;
+              lastTapY = startPointerY;
+            }
+          }
+        }
+        touchState = 'none';
+        isDragging = false;
+      } else if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchState = 'pan';
+        startPointerX = t.clientX;
+        startPointerY = t.clientY;
+        originCamX = camX;
+        originCamY = camY;
+        lastX = t.clientX;
+        lastY = t.clientY;
+        lastTime = performance.now();
+        velX = 0;
+        velY = 0;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      getTopHudOffset();
+      const { rounds } = buildPyramidModel();
+      if (rounds.length > 0) drawPyramidConnectors(rounds);
+    });
+
+    // --- 5. MQTT REAL-TIME SYNC & LOCALSTORAGE PERSISTENCE ---
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return code;
+    }
+
+    function getBaseWebsiteUrl() {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
+
+    function getLocalStorageKey(code) {
+      return `rackup_1heone_room_${code.toUpperCase()}`;
+    }
+
+    function loadCachedRoom(code) {
+      try {
+        const raw = localStorage.getItem(getLocalStorageKey(code));
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveCachedRoom(roomState) {
+      try {
+        localStorage.setItem(getLocalStorageKey(roomState.roomCode), JSON.stringify(roomState));
+      } catch (e) {}
+    }
+
+    function setConnectionStatus(status) {
+      connectionStatus = status;
+      const badge = document.getElementById('live-sync-badge');
+      const modalBadge = document.getElementById('modal-sync-status');
+
+      if (status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap';
+        badge.textContent = '● LIVE SYNC';
+        if (modalBadge) {
+          modalBadge.className = 'text-[11px] font-mono text-emerald-400';
+          modalBadge.textContent = '● Live MQTT Sync';
+        }
+      } else if (status === 'connecting') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap';
+        badge.textContent = '● CONNECTING...';
+        if (modalBadge) {
+          modalBadge.className = 'text-[11px] font-mono text-amber-300';
+          modalBadge.textContent = '● Connecting...';
+        }
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-rose-500/15 text-rose-300 border border-rose-500/35 whitespace-nowrap';
+        badge.textContent = '● OFFLINE';
+        if (modalBadge) {
+          modalBadge.className = 'text-[11px] font-mono text-rose-300';
+          modalBadge.textContent = '● Offline (Local Cache)';
+        }
+      }
+    }
+
+    function initMqttClient() {
+      if (typeof mqtt === 'undefined') {
+        setConnectionStatus('offline');
+        return;
+      }
+
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+
+      setConnectionStatus('connecting');
+      const brokerUrl = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
+
+      try {
+        mqttClient = mqtt.connect(brokerUrl, {
+          clientId: `rackup_${clientInstanceId}_${Math.floor(Math.random() * 1000)}`,
+          clean: true,
+          connectTimeout: 7000,
+          reconnectPeriod: 3500
+        });
+
+        mqttClient.on('connect', () => {
+          setConnectionStatus('connected');
+          if (activeTopic) {
+            mqttClient.subscribe(activeTopic, { qos: 1 });
+          }
+        });
+
+        mqttClient.on('reconnect', () => {
+          setConnectionStatus('connecting');
+        });
+
+        mqttClient.on('offline', () => {
+          setConnectionStatus('offline');
+        });
+
+        mqttClient.on('error', () => {
+          brokerIndex++;
+          setConnectionStatus('offline');
+        });
+
+        mqttClient.on('message', (topic, payloadBuffer) => {
+          if (topic !== activeTopic) return;
+          try {
+            const incoming = JSON.parse(payloadBuffer.toString());
+            if (!incoming || incoming.roomCode !== state.roomCode) return;
+            if (incoming.senderId === clientInstanceId && incoming.updatedAt <= state.updatedAt) return;
+
+            // Accept fresher remote state or merge teams safely
+            if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
+              state = {
+                roomCode: state.roomCode,
+                title: incoming.title || '2v2 Pyramid Open',
+                tableCount: incoming.tableCount === 2 ? 2 : 1,
+                avgDuration: [10, 15, 20].includes(incoming.avgDuration) ? incoming.avgDuration : 15,
+                teams: Array.isArray(incoming.teams) ? incoming.teams : [],
+                results: incoming.results || {},
+                history: Array.isArray(incoming.history) ? incoming.history : [],
+                updatedAt: incoming.updatedAt || Date.now()
+              };
+              saveCachedRoom(state);
+              renderApp();
+            }
+          } catch (err) {}
+        });
+      } catch (e) {
+        setConnectionStatus('offline');
+      }
+    }
+
+    function connectToRoom(code, isFreshHost = false) {
+      code = code.toUpperCase();
+      const prevTopic = activeTopic;
+      activeTopic = `${TOPIC_PREFIX}${code}`;
+
+      updateRoomCodeUI(code);
+      celebratedChampionId = null;
+      lastBracketSize = 0;
+
+      const cached = loadCachedRoom(code);
+      if (isFreshHost) {
+        state = {
+          roomCode: code,
+          title: '2v2 Pyramid Open',
+          tableCount: 1,
+          avgDuration: 15,
+          teams: [],
+          results: {},
+          history: [],
+          updatedAt: Date.now()
+        };
+        saveCachedRoom(state);
+      } else if (cached) {
+        state = {
+          roomCode: code,
+          title: cached.title || '2v2 Pyramid Open',
+          tableCount: cached.tableCount === 2 ? 2 : 1,
+          avgDuration: [10, 15, 20].includes(cached.avgDuration) ? cached.avgDuration : 15,
+          teams: Array.isArray(cached.teams) ? cached.teams : [],
+          results: cached.results || {},
+          history: Array.isArray(cached.history) ? cached.history : [],
+          updatedAt: cached.updatedAt || 0
+        };
+      } else {
+        state = {
+          roomCode: code,
+          title: '2v2 Pyramid Open',
+          tableCount: 1,
+          avgDuration: 15,
+          teams: [],
+          results: {},
+          history: [],
+          updatedAt: 0
+        };
+      }
+
+      if (mqttClient && mqttClient.connected) {
+        if (prevTopic && prevTopic !== activeTopic) {
+          mqttClient.unsubscribe(prevTopic);
+        }
+        mqttClient.subscribe(activeTopic, { qos: 1 });
+        if (isFreshHost) {
+          publishState(state);
+        }
+      } else if (!mqttClient) {
+        initMqttClient();
+      }
+
+      updateAdminUI();
+      renderApp();
+    }
+
+    function publishState(nextState) {
+      state = {
+        ...nextState,
+        updatedAt: Date.now(),
+        senderId: clientInstanceId
+      };
+      saveCachedRoom(state);
+      renderApp();
+
+      if (mqttClient && mqttClient.connected && activeTopic) {
+        try {
+          mqttClient.publish(activeTopic, JSON.stringify(state), {
+            qos: 1,
+            retain: true
+          });
+        } catch (e) {}
+      }
+    }
+
+    // --- 6. ENTRY GATE & CODE NAVIGATION ---
+    window.enterRoomFromGate = function () {
+      const input = document.getElementById('entry-code-input');
+      const code = input.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4}$/.test(code)) {
+        showToast("Enter a 4-character tournament code", "error");
+        input.focus();
+        return;
+      }
+      isAdminMode = false;
+      document.getElementById('entry-modal').classList.add('hidden');
+      connectToRoom(code);
+      showToast(`Connected to room ${code}`, "success");
+    };
+
+    window.hostNewFromGate = function () {
+      const codeInput = document.getElementById('host-new-code');
+      const rawCode = codeInput.value.trim().toUpperCase();
+      const code = /^[A-Z0-9]{4}$/.test(rawCode) ? rawCode : generateRoomCode();
+
+      isAdminMode = true;
+      document.getElementById('entry-modal').classList.add('hidden');
+      connectToRoom(code, true);
+      showToast(`👑 Hosting ${code} — Host Mode ON`, "gold");
+    };
+
+    // --- 7. PYRAMID BRACKET & LIVE QUEUE / APPROX. WAIT TIME COMPUTATION ---
+    function getBracketSize(teamCount) {
+      if (teamCount <= 4) return 4;
+      if (teamCount <= 8) return 8;
+      return 16;
+    }
+
+    function getRoundLabel(roundIdx, totalRounds) {
+      const fromTop = totalRounds - 1 - roundIdx;
+      if (fromTop === 0) return '👑 GRAND FINAL';
+      if (fromTop === 1) return '🔥 SEMIFINALS';
+      if (fromTop === 2) return '⚡ QUARTERFINALS';
+      return `🎱 ROUND ${roundIdx + 1}`;
+    }
+
+    function getShortRoundLabel(roundIdx, totalRounds) {
+      const fromTop = totalRounds - 1 - roundIdx;
+      if (fromTop === 0) return 'Grand Final';
+      if (fromTop === 1) return 'Semifinals';
+      if (fromTop === 2) return 'Quarterfinals';
+      return `Round ${roundIdx + 1}`;
+    }
+
+    function getSeedSlots(size) {
+      if (size === 4) return [0, 2, 1, 3];
+      if (size === 8) return [0, 4, 2, 6, 1, 5, 3, 7];
+      return [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
+    }
+
+    function buildPyramidModel() {
+      const count = state.teams.length;
+      if (count === 0) return { rounds: [], bracketSize: 4, champion: null };
+
+      const bracketSize = getBracketSize(count);
+      const totalRounds = Math.log2(bracketSize);
+      const seedOrder = getSeedSlots(bracketSize);
+      const slots = new Array(bracketSize).fill(null);
+
+      state.teams.forEach((team, idx) => {
+        if (idx < bracketSize) slots[seedOrder[idx]] = team;
+      });
+
+      const rounds = [];
+      const round0 = [];
+      for (let m = 0; m < bracketSize / 2; m++) {
+        const matchId = `r0_m${m}`;
+        round0.push({
+          id: matchId,
+          roundIdx: 0,
+          matchIdx: m,
+          teamA: slots[m * 2],
+          teamB: slots[m * 2 + 1],
+          winnerId: state.results[matchId] || null
+        });
+      }
+      rounds.push(round0);
+
+      for (let r = 1; r < totalRounds; r++) {
+        const prev = rounds[r - 1];
+        const matchCount = prev.length / 2;
+        const curr = [];
+
+        for (let m = 0; m < matchCount; m++) {
+          const matchId = `r${r}_m${m}`;
+          const leftFeeder = prev[m * 2];
+          const rightFeeder = prev[m * 2 + 1];
+          const teamA = leftFeeder.winnerId ? state.teams.find(t => t.id === leftFeeder.winnerId) || null : null;
+          const teamB = rightFeeder.winnerId ? state.teams.find(t => t.id === rightFeeder.winnerId) || null : null;
+
+          let winnerId = state.results[matchId] || null;
+          if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) {
+            winnerId = null;
+          }
+
+          curr.push({
+            id: matchId,
+            roundIdx: r,
+            matchIdx: m,
+            teamA,
+            teamB,
+            winnerId
+          });
+        }
+        rounds.push(curr);
+      }
+
+      const finalMatch = rounds[rounds.length - 1][0];
+      const champion = finalMatch && finalMatch.winnerId
+        ? state.teams.find(t => t.id === finalMatch.winnerId) || null
+        : null;
+
+      return { rounds, bracketSize, champion };
+    }
+
+    function formatClockTime(offsetMinutes) {
+      const target = new Date(Date.now() + offsetMinutes * 60000);
+      return target.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function computeMatchSchedule(rounds) {
+      const scheduleMap = {};
+      const playingNow = [];
+      const upNext = [];
+
+      if (!rounds || rounds.length === 0) {
+        return { scheduleMap, playingNow, upNext };
+      }
+
+      const tables = state.tableCount === 2 ? 2 : 1;
+      const avgMin = [10, 15, 20].includes(state.avgDuration) ? state.avgDuration : 15;
+      const totalRounds = rounds.length;
+
+      // Order undecided matches in natural bracket progression: round 0 -> final
+      const undecidedQueue = [];
+      for (let r = 0; r < totalRounds; r++) {
+        for (let m = 0; m < rounds[r].length; m++) {
+          const match = rounds[r][m];
+          if (match.winnerId) {
+            scheduleMap[match.id] = { status: 'complete' };
+            continue;
+          }
+          // Skip completely empty slots with no teams yet
+          if (!match.teamA && !match.teamB && r === 0) {
+            scheduleMap[match.id] = { status: 'open' };
+            continue;
+          }
+          undecidedQueue.push(match);
+        }
+      }
+
+      // First `tables` ready matches (both teams present) are ON TABLE NOW
+      let assignedTables = 0;
+      const waitingMatches = [];
+
+      for (const match of undecidedQueue) {
+        const isReady = Boolean(match.teamA && match.teamB);
+        if (isReady && assignedTables < tables) {
+          assignedTables++;
+          const info = {
+            status: 'playing',
+            tableNum: assignedTables,
+            roundLabel: getShortRoundLabel(match.roundIdx, totalRounds),
+            match
+          };
+          scheduleMap[match.id] = info;
+          playingNow.push(info);
+        } else {
+          waitingMatches.push(match);
+        }
+      }
+
+      // Calculate approximate wait time in waves of `tables` concurrent matches
+      waitingMatches.forEach((match, idx) => {
+        const wave = Math.floor(idx / tables) + 1;
+        const waitMinutes = wave * avgMin;
+        const clockStr = formatClockTime(waitMinutes);
+        const info = {
+          status: 'upcoming',
+          waitMinutes,
+          clockStr,
+          roundLabel: getShortRoundLabel(match.roundIdx, totalRounds),
+          match
+        };
+        scheduleMap[match.id] = info;
+        upNext.push(info);
+      });
+
+      return { scheduleMap, playingNow, upNext };
+    }
+
+    // --- 8. RENDERING QUEUE HUD, PYRAMID & CARDS ---
+    window.toggleQueueExpanded = function () {
+      isQueueExpanded = !isQueueExpanded;
+      const body = document.getElementById('queue-expanded-body');
+      const chevron = document.getElementById('queue-chevron');
+      if (isQueueExpanded) {
+        body.classList.remove('hidden');
+        chevron.textContent = '▲';
+      } else {
+        body.classList.add('hidden');
+        chevron.textContent = '▼';
+      }
+      requestAnimationFrame(() => getTopHudOffset());
+    };
+
+    window.setTableCount = function (count) {
+      if (!isAdminMode) return;
+      publishState({ ...state, tableCount: count === 2 ? 2 : 1 });
+      showToast(`Updated to ${count} pool table${count > 1 ? 's' : ''}`, "info");
+    };
+
+    window.setAvgDuration = function (mins) {
+      if (!isAdminMode) return;
+      publishState({ ...state, avgDuration: mins });
+      showToast(`Avg match time set to ~${mins}m`, "info");
+    };
+
+    function renderQueueHud(playingNow, upNext, champion) {
+      const summaryEl = document.getElementById('queue-summary-text');
+      const playingListEl = document.getElementById('playing-now-list');
+      const upNextListEl = document.getElementById('up-next-list');
+      const playingCountEl = document.getElementById('playing-now-count');
+      const upNextMetaEl = document.getElementById('up-next-meta');
+
+      const tables = state.tableCount === 2 ? 2 : 1;
+      const avgMin = [10, 15, 20].includes(state.avgDuration) ? state.avgDuration : 15;
+
+      // Update Host table & duration buttons
+      [1, 2].forEach(n => {
+        const btn = document.getElementById(`tbl-btn-${n}`);
+        if (btn) {
+          btn.className = n === tables
+            ? 'px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-[#00F5D4] text-[#07090F]'
+            : 'px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-white/5 text-slate-400 hover:text-white';
+        }
+      });
+      [10, 15, 20].forEach(m => {
+        const btn = document.getElementById(`dur-btn-${m}`);
+        if (btn) {
+          btn.className = m === avgMin
+            ? 'px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-[#00F5D4] text-[#07090F]'
+            : 'px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-white/5 text-slate-400 hover:text-white';
+        }
+      });
+
+      playingCountEl.textContent = `${playingNow.length} active`;
+      upNextMetaEl.textContent = `${tables} Table${tables > 1 ? 's' : ''} · ~${avgMin}m/game`;
+
+      if (champion) {
+        summaryEl.innerHTML = `<span class="text-[#FFD166] font-bold">🏆 ${escapeHtml(champion.name)} are Champions!</span>`;
+      } else if (playingNow.length > 0) {
+        const first = playingNow[0].match;
+        const extra = playingNow.length > 1 ? ` (+${playingNow.length - 1} more)` : '';
+        summaryEl.innerHTML = `<strong class="text-white">${escapeHtml(first.teamA.name)}</strong> vs <strong class="text-white">${escapeHtml(first.teamB.name)}</strong>${extra} · <span class="text-[#00F5D4]">${upNext.length} queued</span>`;
+      } else if (state.teams.length === 1) {
+        summaryEl.textContent = `1 team racked — waiting for 2nd team to start!`;
+      } else {
+        summaryEl.textContent = `Tap "+ Join Team" to enter tonight's bracket`;
+      }
+
+      if (playingNow.length === 0) {
+        playingListEl.innerHTML = `<div class="text-[11px] text-slate-500 italic py-1">No match on table right now</div>`;
+      } else {
+        playingListEl.innerHTML = playingNow.map(item => `
+          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
+            <div class="truncate">
+              <span class="font-mono text-[10px] font-bold text-emerald-300 mr-1.5">T${item.tableNum}</span>
+              <span class="font-semibold text-white">${escapeHtml(item.match.teamA.name)}</span>
+              <span class="text-slate-400 mx-1">vs</span>
+              <span class="font-semibold text-white">${escapeHtml(item.match.teamB.name)}</span>
+            </div>
+            <span class="text-[9px] font-mono uppercase text-emerald-300 shrink-0">${item.roundLabel}</span>
+          </div>
+        `).join('');
+      }
+
+      if (upNext.length === 0) {
+        upNextListEl.innerHTML = `<div class="text-[11px] text-slate-500 italic py-1">No queued matches</div>`;
+      } else {
+        upNextListEl.innerHTML = upNext.slice(0, 6).map(item => {
+          const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : '<span class="italic text-slate-500">TBD</span>';
+          const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : '<span class="italic text-slate-500">TBD</span>';
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">
+              <div class="truncate">
+                <span class="font-medium text-slate-200">${nameA}</span>
+                <span class="text-slate-500 mx-1">vs</span>
+                <span class="font-medium text-slate-200">${nameB}</span>
+              </div>
+              <span class="font-mono text-[10px] font-bold text-[#00F5D4] shrink-0">~${item.waitMinutes}m · ${item.clockStr}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function updateTierPillHighlight() {
+      const pills = document.querySelectorAll('[data-tier-pill]');
+      pills.forEach(btn => {
+        const idx = Number(btn.getAttribute('data-tier-pill'));
+        const isActive = idx === activeTierFilter;
+        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95 ${
+          isActive
+            ? 'bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_12px_rgba(0,245,212,0.25)]'
+            : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
+        }`;
+      });
+    }
+
+    function renderApp() {
+      document.getElementById('tournament-subtitle').textContent = state.title;
+      document.getElementById('undo-match-btn').disabled = state.history.length === 0;
+
+      const { rounds, bracketSize, champion } = buildPyramidModel();
+      const { scheduleMap, playingNow, upNext } = computeMatchSchedule(rounds);
+      renderQueueHud(playingNow, upNext, champion);
+
+      const emptyStateEl = document.getElementById('empty-state');
+      const worldEl = document.getElementById('world');
+      const tierPillsEl = document.getElementById('tier-pills');
+
+      if (state.teams.length === 0) {
+        emptyStateEl.classList.remove('hidden');
+        worldEl.classList.add('hidden');
+        tierPillsEl.innerHTML = '';
+        lastBracketSize = 0;
+        requestAnimationFrame(() => getTopHudOffset());
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+      worldEl.classList.remove('hidden');
+
+      const totalRounds = rounds.length;
+
+      // Render Quick-Focus Pills (Apex down to Base)
+      tierPillsEl.innerHTML = '';
+      for (let r = totalRounds - 1; r >= 0; r--) {
+        const btn = document.createElement('button');
+        btn.setAttribute('data-tier-pill', String(r));
+        btn.textContent = getRoundLabel(r, totalRounds);
+        btn.onclick = () => focusTier(r);
+        tierPillsEl.appendChild(btn);
+      }
+      updateTierPillHighlight();
+
+      // Render Pyramid Tiers (Apex at top -> Base at bottom)
+      const tiersContainer = document.getElementById('pyramid-tiers');
+      tiersContainer.innerHTML = '';
+
+      if (champion) {
+        const banner = document.createElement('div');
+        banner.className = 'w-full max-w-md mx-auto mb-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-[#FFD166]/25 via-amber-500/20 to-[#FFD166]/25 border border-[#FFD166]/65 text-center shadow-[0_0_38px_rgba(255,209,102,0.35)]';
+        banner.innerHTML = `
+          <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#FFD166] font-bold mb-1">1HE ONE HOSTEL • CHAMPIONS</div>
+          <div class="font-display font-extrabold text-2xl text-white glow-gold flex items-center justify-center gap-2">
+            <span>${escapeHtml(champion.emblem)}</span>
+            <span>${escapeHtml(champion.name)}</span>
+          </div>
+          <div class="text-xs text-amber-200/90 mt-1">${escapeHtml(champion.p1)} &amp; ${escapeHtml(champion.p2)} • <span class="font-bold text-[#FFD166]">🍸 FREE COCKTAILS</span></div>
+        `;
+        tiersContainer.appendChild(banner);
+
+        if (celebratedChampionId !== champion.id) {
+          celebratedChampionId = champion.id;
+          triggerConfetti();
+        }
+      }
+
+      for (let r = totalRounds - 1; r >= 0; r--) {
+        const roundMatches = rounds[r];
+        const isGrandFinal = r === totalRounds - 1;
+
+        const tierSection = document.createElement('section');
+        tierSection.id = `tier-section-${r}`;
+        tierSection.className = 'flex flex-col items-center w-full';
+
+        const tierHeader = document.createElement('div');
+        tierHeader.className = `mb-4 px-3.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase border ${
+          isGrandFinal
+            ? 'bg-[#FFD166]/15 text-[#FFD166] border-[#FFD166]/45 shadow-[0_0_16px_rgba(255,209,102,0.22)]'
+            : 'bg-white/[0.04] text-slate-300 border-white/10'
+        }`;
+        tierHeader.textContent = getRoundLabel(r, totalRounds);
+        tierSection.appendChild(tierHeader);
+
+        const matchesRow = document.createElement('div');
+        matchesRow.className = 'flex items-center justify-center gap-6 sm:gap-9 flex-nowrap';
+
+        roundMatches.forEach((match, mIdx) => {
+          const sched = scheduleMap[match.id] || { status: 'open' };
+          matchesRow.appendChild(createMatchupCard(match, isGrandFinal, (r * 3 + mIdx) * 0.45, sched));
+        });
+
+        tierSection.appendChild(matchesRow);
+        tiersContainer.appendChild(tierSection);
+      }
+
+      requestAnimationFrame(() => {
+        getTopHudOffset();
+        drawPyramidConnectors(rounds);
+        if (lastBracketSize !== bracketSize) {
+          lastBracketSize = bracketSize;
+          fitAllToViewport(false);
+        } else {
+          updateWorldTransform();
+        }
+      });
+    }
+
+    function createMatchupCard(match, isGrandFinal, floatDelay, sched) {
+      const card = document.createElement('div');
+      card.id = `match-card-${match.id}`;
+      card.style.setProperty('--float-delay', `${floatDelay}s`);
+
+      const isPlaying = sched.status === 'playing';
+      const isDecided = Boolean(match.winnerId);
+
+      card.className = `glass-card card-float relative rounded-2xl p-2.5 sm:p-3 w-[264px] sm:w-[288px] shrink-0 ${
+        isGrandFinal ? 'border-[#FFD166]/45' : ''
+      } ${isPlaying ? 'match-active' : ''}`;
+
+      let statusBadgeHtml = `<span class="text-slate-500">○ WAITING</span>`;
+      if (isDecided) {
+        statusBadgeHtml = `<span class="text-emerald-400">● COMPLETE</span>`;
+      } else if (isPlaying) {
+        const tableLabel = state.tableCount === 2 ? `TABLE ${sched.tableNum}` : 'ON TABLE NOW';
+        statusBadgeHtml = `<span class="text-[#00F5D4] font-bold">🎱 ${tableLabel}</span>`;
+      } else if (sched.status === 'upcoming') {
+        statusBadgeHtml = `<span class="text-amber-300 font-semibold">⏱ ~${sched.waitMinutes}m · ${sched.clockStr}</span>`;
+      }
+
+      const topMeta = document.createElement('div');
+      topMeta.className = 'flex items-center justify-between text-[10px] font-mono text-slate-400 mb-2 px-1 gap-1';
+      topMeta.innerHTML = `
+        <span>${isGrandFinal ? 'FINAL' : `MATCH #${match.matchIdx + 1}`}</span>
+        ${statusBadgeHtml}
+      `;
+      card.appendChild(topMeta);
+
+      const slotsWrapper = document.createElement('div');
+      slotsWrapper.className = 'flex flex-col gap-2';
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamA, isGrandFinal));
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamB, isGrandFinal));
+      card.appendChild(slotsWrapper);
+
+      return card;
+    }
+
+    function createTeamSlot(match, team, isGrandFinal) {
+      const slot = document.createElement('div');
+
+      if (!team) {
+        slot.className = 'relative rounded-xl px-3 py-2.5 bg-[#07090F]/65 border border-dashed border-white/10 flex items-center justify-between text-slate-500';
+        slot.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-white/[0.03] flex items-center justify-center text-xs">?</span>
+            <span class="text-xs italic">Waiting for duo...</span>
+          </div>
+          <span class="text-[10px] font-mono uppercase opacity-50">OPEN</span>
+        `;
+        return slot;
+      }
+
+      const isWinner = match.winnerId === team.id;
+      const isLoser = match.winnerId && match.winnerId !== team.id;
+      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner;
+
+      let stateClasses = 'bg-[#07090F]/90 border-white/10';
+      if (isWinner && isGrandFinal) stateClasses = 'team-champion';
+      else if (isWinner) stateClasses = 'team-winner';
+      else if (isLoser) stateClasses = 'team-loser';
+
+      slot.className = `relative rounded-xl px-3 py-2 border transition-all duration-300 overflow-hidden ${stateClasses}`;
+
+      let badgeHtml = '';
+      if (isWinner && isGrandFinal) {
+        badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>`;
+      } else if (isWinner) {
+        badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEER</span>`;
+      }
+
+      slot.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-base shrink-0">
+              ${escapeHtml(team.emblem || '🎱')}
+            </div>
+            <div class="min-w-0">
+              <div class="font-display font-bold text-sm text-white truncate leading-tight">
+                ${escapeHtml(team.name)}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">
+                ${escapeHtml(team.p1)} &amp; ${escapeHtml(team.p2)}
+              </div>
+            </div>
+          </div>
+
+          <div class="shrink-0 flex items-center gap-1.5">
+            ${badgeHtml}
+            ${canDeclare ? `
+              <button onclick="declareMatchWinner('${match.id}', '${team.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#00F5D4] hover:bg-emerald-300 text-[#07090F] font-mono font-extrabold text-[11px] shadow-[0_0_12px_rgba(0,245,212,0.45)] transition active:scale-90">
+                WIN
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+      if (isLoser) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'relative';
+        wrapper.appendChild(slot);
+
+        const xOverlay = document.createElement('div');
+        xOverlay.className = 'loser-x-overlay';
+        xOverlay.innerHTML = `<span class="neon-red-x font-display font-black text-4xl sm:text-5xl select-none leading-none">✕</span>`;
+        wrapper.appendChild(xOverlay);
+        return wrapper;
+      }
+
+      return slot;
+    }
+
+    // --- 9. SVG NEON CONNECTOR LINES ---
+    function drawPyramidConnectors(rounds) {
+      const svg = document.getElementById('bracket-connectors');
+      const stage = document.getElementById('pyramid-stage');
+      if (!svg || !stage) return;
+
+      const stageRect = stage.getBoundingClientRect();
+      svg.setAttribute('width', stage.offsetWidth);
+      svg.setAttribute('height', stage.offsetHeight);
+      svg.innerHTML = '';
+
+      const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      defs.innerHTML = `
+        <filter id="neon-line-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      `;
+      svg.appendChild(defs);
+
+      for (let r = 0; r < rounds.length - 1; r++) {
+        const currentRound = rounds[r];
+        const nextRound = rounds[r + 1];
+
+        for (let m = 0; m < currentRound.length; m++) {
+          const childMatch = currentRound[m];
+          const parentMatch = nextRound[Math.floor(m / 2)];
+
+          const childEl = document.getElementById(`match-card-${childMatch.id}`);
+          const parentEl = document.getElementById(`match-card-${parentMatch.id}`);
+          if (!childEl || !parentEl) continue;
+
+          const cRect = childEl.getBoundingClientRect();
+          const pRect = parentEl.getBoundingClientRect();
+
+          const startX = (cRect.left + cRect.width / 2 - stageRect.left) / camZ;
+          const startY = (cRect.top - stageRect.top) / camZ;
+          const endX = (pRect.left + pRect.width / 2 - stageRect.left) / camZ;
+          const endY = (pRect.bottom - stageRect.top) / camZ;
+          const midY = (startY + endY) / 2;
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const d = `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
+
+          const hasWinner = Boolean(childMatch.winnerId);
+          path.setAttribute('d', d);
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', hasWinner ? '#00F5D4' : 'rgba(255, 255, 255, 0.14)');
+          path.setAttribute('stroke-width', hasWinner ? '2.5' : '1.5');
+          if (hasWinner) path.setAttribute('filter', 'url(#neon-line-glow)');
+
+          svg.appendChild(path);
+        }
+      }
+    }
+
+    // --- 10. TOURNAMENT ACTIONS ---
+    window.cycleEmblem = function () {
+      selectedEmblemIdx = (selectedEmblemIdx + 1) % EMBLEMS.length;
+      document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
+    };
+
+    window.handleTeamRegistration = function (e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('input-team-name');
+      const p1Input = document.getElementById('input-p1');
+      const p2Input = document.getElementById('input-p2');
+
+      const name = nameInput.value.trim();
+      const p1 = p1Input.value.trim();
+      const p2 = p2Input.value.trim();
+      if (!name || !p1 || !p2) return;
+
+      if (state.teams.length >= 16) {
+        showToast("Tournament is full (16 teams max)", "error");
+        return;
+      }
+
+      const newTeam = {
+        id: 't_' + Math.random().toString(36).substring(2, 9),
+        name,
+        p1,
+        p2,
+        emblem: EMBLEMS[selectedEmblemIdx],
+        joinedAt: Date.now()
+      };
+
+      nameInput.value = '';
+      p1Input.value = '';
+      p2Input.value = '';
+      closeJoinDrawer();
+
+      publishState({
+        ...state,
+        teams: [...state.teams, newTeam]
+      });
+
+      showToast(`${newTeam.emblem} ${newTeam.name} racked up!`, "success");
+    };
+
+    window.declareMatchWinner = function (matchId, winningTeamId) {
+      if (!isAdminMode) {
+        showToast("Enable Host Mode in header to declare winners", "error");
+        return;
+      }
+
+      const prevResults = { ...state.results };
+      const nextResults = { ...state.results, [matchId]: winningTeamId };
+
+      const team = state.teams.find(t => t.id === winningTeamId);
+      const { rounds } = buildPyramidModel();
+      const isFinalMatch = matchId === `r${rounds.length - 1}_m0`;
+
+      publishState({
+        ...state,
+        results: nextResults,
+        history: [...state.history, prevResults]
+      });
+
+      if (team) {
+        if (isFinalMatch) {
+          showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
+        } else {
+          showToast(`🍺 ${team.name} advance! Free Beer earned!`, "success");
+        }
+      }
+    };
+
+    window.undoLastMatch = function () {
+      if (!isAdminMode || state.history.length === 0) return;
+      const previousResults = state.history[state.history.length - 1];
+      const nextHistory = state.history.slice(0, -1);
+      celebratedChampionId = null;
+
+      publishState({
+        ...state,
+        results: previousResults,
+        history: nextHistory
+      });
+      showToast("Reverted last match result", "info");
+    };
+
+    window.populateDemoTournament = function () {
+      if (!isAdminMode) {
+        showToast("Enable Host Mode in header to load demo", "error");
+        return;
+      }
+
+      const demoTeams = [
+        { id: 'demo_1', name: 'Chalk Dirty', p1: 'Alex', p2: 'Mia', emblem: '🎱', joinedAt: 1 },
+        { id: 'demo_2', name: 'Cue Tang Clan', p1: 'Marcus', p2: 'Devon', emblem: '🥢', joinedAt: 2 },
+        { id: 'demo_3', name: '8-Ballers', p1: 'Liam', p2: 'Chloe', emblem: '⚡', joinedAt: 3 },
+        { id: 'demo_4', name: 'Felt Up', p1: 'Noah', p2: 'Zoe', emblem: '🔥', joinedAt: 4 },
+        { id: 'demo_5', name: 'Bank Rollers', p1: 'Ethan', p2: 'Maya', emblem: '👑', joinedAt: 5 },
+        { id: 'demo_6', name: 'Scratch That', p1: 'Lucas', p2: 'Ava', emblem: '💀', joinedAt: 6 },
+        { id: 'demo_7', name: 'Rail Sharks', p1: 'Leo', p2: 'Ruby', emblem: '🦈', joinedAt: 7 },
+        { id: 'demo_8', name: 'Break & Run', p1: 'Owen', p2: 'Nora', emblem: '🎯', joinedAt: 8 },
+      ];
+
+      celebratedChampionId = null;
+      lastBracketSize = 0;
+
+      publishState({
+        ...state,
+        title: '1he One Hostel Open',
+        teams: demoTeams,
+        results: { 'r0_m0': 'demo_1' },
+        history: [{}]
+      });
+
+      showToast("⚡ Loaded 8-Team Demo!", "success");
+      setTimeout(() => fitAllToViewport(true), 120);
+    };
+
+    // --- 11. HOST MODE, ROOMS, QR CODE & MODALS ---
+    window.toggleAdminMode = function () {
+      if (isAdminMode) {
+        isAdminMode = false;
+        updateAdminUI();
+        renderApp();
+        showToast("Host Mode locked (Spectator/Player view)", "info");
+        return;
+      }
+
+      document.getElementById('pin-verify-input').value = '';
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-modal').classList.add('flex');
+      setTimeout(() => document.getElementById('pin-verify-input').focus(), 100);
+    };
+
+    window.verifyPin = function () {
+      const entered = document.getElementById('pin-verify-input').value.trim();
+      const validPin = state.pin || '1234';
+      if (entered === validPin) {
+        closePinModal();
+        isAdminMode = true;
+        updateAdminUI();
+    // --- 11. HOST MODE (ZERO PIN), ROOMS, QR CODE & MODALS ---
+    window.toggleAdminMode = function () {
+      isAdminMode = !isAdminMode;
+      updateAdminUI();
+      renderApp();
+      if (isAdminMode) {
+        showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
+      } else {
+        showToast("Host Mode OFF (Spectator/Player view)", "info");
+      }
+    };
+
+    function updateAdminUI() {
+      const btn = document.getElementById('admin-toggle-btn');
+      const icon = document.getElementById('admin-lock-icon');
+      const label = document.getElementById('admin-btn-label');
+      const hostInline = document.getElementById('host-inline-actions');
+      const hostSchedule = document.getElementById('host-schedule-controls');
+      const dockDemoBtn = document.getElementById('dock-demo-btn');
+      const emptyDemoBtn = document.getElementById('empty-demo-btn');
+
+      if (isAdminMode) {
+        btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/55 text-xs font-bold text-[#FFD166] transition active:scale-95';
+        icon.textContent = '👑';
+        label.textContent = 'HOST';
+        hostInline.classList.remove('hidden');
+        hostSchedule.classList.remove('hidden');
+        dockDemoBtn.classList.remove('hidden');
+        emptyDemoBtn.classList.remove('hidden');
+      } else {
+        btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
+        icon.textContent = '🔒';
+        label.textContent = 'HOST';
+        hostInline.classList.add('hidden');
+        hostSchedule.classList.add('hidden');
+        dockDemoBtn.classList.add('hidden');
+        emptyDemoBtn.classList.add('hidden');
+      }
+      requestAnimationFrame(() => getTopHudOffset());
+    }
+
+    function updateRoomCodeUI(code) {
+      document.getElementById('header-room-code').textContent = code;
+      document.getElementById('empty-room-code').textContent = code;
+      document.getElementById('modal-current-code').textContent = code;
+      document.getElementById('reset-room-label').textContent = code;
+      const qrCodeLabel = document.getElementById('qr-modal-room-code');
+      if (qrCodeLabel) qrCodeLabel.textContent = code;
+    }
+
+    window.openQrModal = function () {
+      const modal = document.getElementById('qr-modal');
+      const target = document.getElementById('qr-code-target');
+      const baseUrl = getBaseWebsiteUrl();
+
+      document.getElementById('qr-modal-room-code').textContent = state.roomCode;
+      document.getElementById('qr-base-url-display').textContent = baseUrl;
+
+      target.innerHTML = '';
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(target, {
+            text: baseUrl,
+            width: 210,
+            height: 210,
+            colorDark: '#07090F',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        } else {
+          throw new Error('QRCode library unavailable');
+        }
+      } catch (err) {
+        const fallbackImg = document.createElement('img');
+        fallbackImg.alt = '1he One HOSTEL Pool Tournament Website QR';
+        fallbackImg.className = 'w-[210px] h-[210px] object-contain';
+        fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&color=07090F&bgcolor=FFFFFF&data=${encodeURIComponent(baseUrl)}`;
+        target.appendChild(fallbackImg);
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeQrModal = function () {
+      document.getElementById('qr-modal').classList.add('hidden');
+      document.getElementById('qr-modal').classList.remove('flex');
+    };
+
+    window.downloadQrPng = function () {
+      const target = document.getElementById('qr-code-target');
+      const qrCanvas = target.querySelector('canvas');
+      const qrImg = target.querySelector('img');
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 440;
+      outCanvas.height = 540;
+      const ctx = outCanvas.getContext('2d');
+
+      // White card background
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      // Draw QR code centered
+      const drawSource = qrCanvas || qrImg;
+      if (drawSource) {
+        ctx.drawImage(drawSource, 65, 45, 310, 310);
+      }
+
+      // Draw brand footer text
+      ctx.fillStyle = '#07090F';
+      ctx.font = 'bold 34px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('1he One HOSTEL', 220, 412);
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('RACK//UP • 2V2 POOL TOURNAMENT', 220, 446);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 20px monospace';
+      ctx.fillText('SCAN TO JOIN & WATCH LIVE', 220, 488);
+
+      const link = document.createElement('a');
+      link.download = '1he-One-Hostel-Pool-QR.png';
+      link.href = outCanvas.toDataURL('image/png');
+      link.click();
+      showToast("Downloaded printable QR PNG!", "success");
+    };
+
+    window.copyBaseWebsiteUrl = function () {
+      const baseUrl = getBaseWebsiteUrl();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = baseUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast("Copied website URL!", "success");
+      } catch (e) {
+        showToast(baseUrl, "info");
+      }
+      document.body.removeChild(tempInput);
+    };
+
+    window.copyRoomCode = function () {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = state.roomCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied code: ${state.roomCode}`, "success");
+      } catch (e) {
+        showToast(`Code: ${state.roomCode}`, "info");
+      }
+      document.body.removeChild(tempInput);
+    };
+
+    window.openRoomModal = function () {
+      document.getElementById('room-modal').classList.remove('hidden');
+      document.getElementById('room-modal').classList.add('flex');
+    };
+
+    window.closeRoomModal = function () {
+      document.getElementById('room-modal').classList.add('hidden');
+      document.getElementById('room-modal').classList.remove('flex');
+    };
+
+    window.switchToCode = function () {
+      const input = document.getElementById('join-code-input');
+      const code = input.value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{4}$/.test(code)) {
+        showToast("Enter a valid 4-character code", "error");
+        return;
+      }
+      input.value = '';
+      closeRoomModal();
+      isAdminMode = false;
+      connectToRoom(code);
+      showToast(`Joined room ${code}`, "success");
+    };
+
+    window.createNewRoom = function () {
+      const codeInput = document.getElementById('new-room-code-custom');
+      const rawCode = codeInput.value.trim().toUpperCase();
+      const newCode = /^[A-Z0-9]{4}$/.test(rawCode) ? rawCode : generateRoomCode();
+
+      codeInput.value = '';
+      closeRoomModal();
+
+      isAdminMode = true;
+      connectToRoom(newCode, true);
+      showToast(`👑 Hosting ${newCode} — Host Mode ON`, "gold");
+    };
+
+    window.openResetConfirm = function () {
+      if (!isAdminMode) return;
+      document.getElementById('reset-modal').classList.remove('hidden');
+      document.getElementById('reset-modal').classList.add('flex');
+    };
+
+    window.closeResetConfirm = function () {
+      document.getElementById('reset-modal').classList.add('hidden');
+      document.getElementById('reset-modal').classList.remove('flex');
+    };
+
+    window.confirmResetBracket = function () {
+      if (!isAdminMode) return;
+      closeResetConfirm();
+      celebratedChampionId = null;
+      lastBracketSize = 0;
+      publishState({
+        ...state,
+        teams: [],
+        results: {},
+        history: []
+      });
+      showToast("Bracket cleared", "info");
+    };
+
+    window.openJoinDrawer = function () {
+      const drawer = document.getElementById('join-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+      setTimeout(() => document.getElementById('input-team-name').focus(), 200);
+    };
+
+    window.closeJoinDrawer = function () {
+      const drawer = document.getElementById('join-drawer');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => drawer.classList.add('hidden'), 300);
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-[#101522]/95 border-[#00F5D4]/60 text-[#00F5D4] shadow-[0_0_20px_rgba(0,245,212,0.28)]',
+        gold: 'bg-[#101522]/95 border-[#FFD166]/70 text-[#FFD166] shadow-[0_0_25px_rgba(255,209,102,0.38)]',
+        error: 'bg-[#101522]/95 border-rose-500/60 text-rose-300 shadow-[0_0_20px_rgba(255,42,95,0.28)]',
+        info: 'bg-[#101522]/95 border-white/20 text-slate-200'
+      };
+      toast.className = `px-4 py-2.5 rounded-2xl border backdrop-blur-xl text-xs font-semibold tracking-wide transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#FFD166', '#00F5D4', '#FF2A5F', '#9D4EDD', '#FFFFFF'];
+      const particles = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 5 + 3,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: Math.random() * 3.5 + 2,
+        speedX: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 8
+      }));
+
+      let frames = 0;
+      function animateConfetti() {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += p.rotSpeed;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        if (frames < 210) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Keyboard shortcuts on Entry Gate
+    document.getElementById('entry-code-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') enterRoomFromGate();
+    });
+
+    window.addEventListener('load', () => {
+      initMqttClient();
+      updateAdminUI();
+      getTopHudOffset();
+    });
+  </script>
+</body>
+</html>
+```
