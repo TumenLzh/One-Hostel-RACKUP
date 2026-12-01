@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RACK//UP × 1he One HOSTEL — Doubles Pool Tournament</title>
+  
+  <!-- Custom 8-Ball Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2307090F' stroke='%2300F5D4' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23FFFFFF'/%3E%3Ctext x='50' y='62' font-family='sans-serif' font-size='36' font-weight='900' fill='%2307090F' text-anchor='middle'%3E8%3C/text%3E%3C/svg%3E">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.16.1/mqtt.min.js"></script>
@@ -257,7 +261,7 @@
 
       <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full justify-center">
         <button onclick="openJoinDrawer()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_24px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95">
-          + Create Team
+          Create Team
         </button>
         <button id="empty-demo-btn" onclick="populateDemoTournament()" class="hidden w-full sm:w-auto px-4 py-3 rounded-2xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-slate-200 font-semibold text-sm transition active:scale-95">
           ⚡ Demo 8
@@ -270,7 +274,7 @@
   <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <div class="shrink-0 hostel-logo-glow flex items-center">
-        <svg viewBox="0 0 330 112" class="h-8 sm:h-10 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+        <svg viewBox="0 0 330 112" class="h-7 sm:h-10 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
           <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
           <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
           <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
@@ -279,37 +283,38 @@
         </svg>
       </div>
 
-      <div class="h-6 w-[1px] bg-white/15 shrink-0 hidden sm:block"></div>
+      <div class="h-5 w-[1px] bg-white/15 shrink-0 hidden sm:block"></div>
 
       <div class="min-w-0 flex flex-col">
         <div class="flex items-center gap-1.5">
-          <span class="hidden sm:inline font-display font-extrabold text-sm tracking-tight text-white leading-none">
+          <!-- RACK//UP logo no longer hidden on mobile -->
+          <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
             RACK<span class="text-[#00F5D4]">//</span>UP
           </span>
-          <span id="real-time-clock" class="font-mono text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap">--:--:--</span>
+          <span id="real-time-clock" class="font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap">--:--:--</span>
         </div>
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate mt-0.5">1he One Hostel Pool Tournament</span>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
         <div class="text-left">
           <div class="text-[8px] font-mono uppercase tracking-wider text-slate-400 leading-none">CODE</div>
           <div id="header-room-code" class="font-mono font-extrabold text-xs sm:text-sm text-[#00F5D4] tracking-widest leading-tight">POOL</div>
         </div>
       </button>
 
-      <button onclick="openQrModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/45 text-[#00F5D4] font-display font-bold text-xs shadow-[0_0_16px_rgba(0,245,212,0.2)] transition active:scale-95" title="Website QR Code">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button onclick="openQrModal()" class="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/45 text-[#00F5D4] font-display font-bold text-xs shadow-[0_0_16px_rgba(0,245,212,0.2)] transition active:scale-95" title="Website QR Code">
+        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
         </svg>
-        <span>QR</span>
+        <span class="hidden sm:inline">QR</span>
       </button>
 
-      <button id="admin-toggle-btn" onclick="toggleAdminMode()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95">
+      <button id="admin-toggle-btn" onclick="toggleAdminMode()" class="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95">
         <span id="admin-lock-icon">🔒</span>
-        <span id="admin-btn-label">HOST</span>
+        <span id="admin-btn-label" class="hidden sm:inline">HOST</span>
       </button>
     </div>
   </header>
@@ -343,7 +348,6 @@
           <button id="tbl-btn-1" onclick="setTableCount(1)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">1 Table</button>
           <button id="tbl-btn-2" onclick="setTableCount(2)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">2 Tables</button>
         </div>
-        <!-- Avg Match controls removed here -->
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -384,7 +388,7 @@
   <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
     <button onclick="openJoinDrawer()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
       <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-      <span>+ Create Team</span>
+      <span>Create Team</span>
     </button>
 
     <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap" title="Load 8 Demo Teams">
@@ -423,7 +427,7 @@
             <input type="text" id="input-p2" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
           </div>
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">+ Create Team</button>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create Team</button>
       </form>
     </div>
   </div>
@@ -1280,7 +1284,7 @@
       } else if (state.teams.length === 1) {
         summaryEl.textContent = `1 team racked — waiting for 2nd team to start!`;
       } else {
-        summaryEl.textContent = `Tap "+ Create Team" to enter tonight's bracket`;
+        summaryEl.textContent = `Tap "Create Team" to enter tonight's bracket`;
       }
 
       if (playingNow.length === 0) {
@@ -1406,7 +1410,9 @@
 
       for (let r = totalRounds - 1; r >= 0; r--) {
         const roundMatches = rounds[r];
-        const isGrandFinal = r === totalRounds - 1;
+        const fromTop = totalRounds - 1 - r;
+        const isGrandFinal = fromTop === 0;
+        const isSemifinal = fromTop === 1;
 
         const tierSection = document.createElement('section');
         tierSection.id = `tier-section-${r}`;
@@ -1426,7 +1432,7 @@
 
         roundMatches.forEach((match, mIdx) => {
           const sched = scheduleMap[match.id] || { status: 'open' };
-          matchesRow.appendChild(createMatchupCard(match, isGrandFinal, (r * 3 + mIdx) * 0.45, sched));
+          matchesRow.appendChild(createMatchupCard(match, isGrandFinal, isSemifinal, (r * 3 + mIdx) * 0.45, sched));
         });
 
         tierSection.appendChild(matchesRow);
@@ -1445,7 +1451,7 @@
       });
     }
 
-    function createMatchupCard(match, isGrandFinal, floatDelay, sched) {
+    function createMatchupCard(match, isGrandFinal, isSemifinal, floatDelay, sched) {
       const card = document.createElement('div');
       card.id = `match-card-${match.id}`;
       card.style.setProperty('--float-delay', `${floatDelay}s`);
@@ -1494,14 +1500,14 @@
 
       const slotsWrapper = document.createElement('div');
       slotsWrapper.className = 'flex flex-col gap-2';
-      slotsWrapper.appendChild(createTeamSlot(match, match.teamA, isGrandFinal));
-      slotsWrapper.appendChild(createTeamSlot(match, match.teamB, isGrandFinal));
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamA, isGrandFinal, isSemifinal));
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamB, isGrandFinal, isSemifinal));
       card.appendChild(slotsWrapper);
 
       return card;
     }
 
-    function createTeamSlot(match, team, isGrandFinal) {
+    function createTeamSlot(match, team, isGrandFinal, isSemifinal) {
       const slot = document.createElement('div');
 
       if (!team) {
@@ -1529,7 +1535,7 @@
 
       let badgeHtml = '';
       if (isWinner && isGrandFinal) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>`;
-      else if (isWinner) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>`;
+      else if (isWinner && isSemifinal) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>`;
 
       slot.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -1678,8 +1684,11 @@
       }
 
       const team = state.teams.find(t => t.id === winningTeamId);
+      
       const { rounds } = buildPyramidModel();
-      const isFinalMatch = matchId === `r${rounds.length - 1}_m0`;
+      const totalRounds = rounds.length;
+      const matchRound = rounds.findIndex(rd => rd.some(m => m.id === matchId));
+      const fromTop = totalRounds - 1 - matchRound;
 
       publishState({ 
         ...state, 
@@ -1689,8 +1698,9 @@
       });
 
       if (team) {
-        if (isFinalMatch) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
-        else showToast(`🍺 ${team.name} advance! Free Beers earned!`, "success");
+        if (fromTop === 0) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
+        else if (fromTop === 1) showToast(`🍺 ${team.name} advance to the Final! Free Beers earned!`, "success");
+        else showToast(`🎱 ${team.name} advance to the next round!`, "success");
       }
     };
 
@@ -1764,7 +1774,7 @@
       const emptyDemoBtn = document.getElementById('empty-demo-btn');
 
       if (isAdminMode) {
-        btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/55 text-xs font-bold text-[#FFD166] transition active:scale-95';
+        btn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/55 text-xs font-bold text-[#FFD166] transition active:scale-95';
         icon.textContent = '👑';
         label.textContent = 'HOST';
         hostInline.classList.remove('hidden');
@@ -1772,7 +1782,7 @@
         dockDemoBtn.classList.remove('hidden');
         emptyDemoBtn.classList.remove('hidden');
       } else {
-        btn.className = 'flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
+        btn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
         icon.textContent = '🔒';
         label.textContent = 'HOST';
         hostInline.classList.add('hidden');
