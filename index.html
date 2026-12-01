@@ -81,6 +81,45 @@
       padding: 20px 60px;
     }
 
+    /* ---- FLOATING PANELS ---- */
+    .floating-panel {
+      position: absolute;
+      width: 260px;
+      background: rgba(16, 21, 34, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      max-height: 60vh;
+      pointer-events: auto; /* Allow scrolling */
+    }
+    .floating-panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .floating-panel-body {
+      padding: 12px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      scrollbar-width: thin;
+    }
+    .floating-panel-body::-webkit-scrollbar { width: 4px; }
+    .floating-panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+    /* Position panels relative to the pyramid */
+    #team-panel { left: -280px; top: 20px; }
+    #queue-panel { right: -280px; top: 20px; }
+
     /* ---- GLASS CARDS & MATCH STATES ---- */
     .glass-card {
       background: rgba(16, 21, 34, 0.84);
@@ -116,6 +155,11 @@
     .team-loser {
       opacity: 0.55;
       filter: grayscale(0.5);
+    }
+    .team-dq {
+      opacity: 0.4;
+      text-decoration: line-through;
+      filter: grayscale(1);
     }
 
     .loser-x-overlay {
@@ -220,6 +264,25 @@
     <div id="spatial-grid"></div>
     <div id="world">
       <div id="pyramid-stage">
+        
+        <!-- Floating Panel: Teams (Left) -->
+        <div id="team-panel" class="floating-panel">
+          <div class="floating-panel-header text-[#00F5D4]">
+            <span>Rostered Teams</span>
+            <span id="team-panel-count" class="text-slate-400">0</span>
+          </div>
+          <div id="team-panel-body" class="floating-panel-body space-y-1.5"></div>
+        </div>
+
+        <!-- Floating Panel: Viewer Queue (Right) -->
+        <div id="queue-panel" class="floating-panel">
+          <div class="floating-panel-header text-[#FFD166]">
+            <span>On Deck</span>
+            <span id="queue-panel-count" class="text-slate-400">0</span>
+          </div>
+          <div id="queue-panel-body" class="floating-panel-body space-y-1.5"></div>
+        </div>
+
         <svg id="bracket-connectors" xmlns="http://www.w3.org/2000/svg"></svg>
         <div id="pyramid-tiers"></div>
       </div>
@@ -287,7 +350,6 @@
 
       <div class="min-w-0 flex flex-col">
         <div class="flex items-center gap-1.5">
-          <!-- RACK//UP logo no longer hidden on mobile -->
           <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
             RACK<span class="text-[#00F5D4]">//</span>UP
           </span>
@@ -334,6 +396,9 @@
       <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
         <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
           ↩ UNDO
+        </button>
+        <button onclick="openEditModal()" class="px-2 py-1 rounded-lg bg-[#FFD166]/20 hover:bg-[#FFD166]/30 border border-[#FFD166]/40 text-[#FFD166] text-[10px] font-mono font-bold transition">
+          ⚙️ EDIT
         </button>
         <button onclick="openResetConfirm()" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">
           RESET
@@ -429,6 +494,48 @@
         </div>
         <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create Team</button>
       </form>
+    </div>
+  </div>
+
+  <!-- HOST EDIT TEAMS MODAL -->
+  <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+            ⚙️ Bracket Management
+          </h3>
+          <p class="text-xs text-slate-400 mt-1">Edit teams, DQ, or force match winners.</p>
+        </div>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex gap-2 mb-4 border-b border-white/10 pb-2">
+        <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs">Manage Teams</button>
+        <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition">Override Matches</button>
+      </div>
+
+      <!-- Teams Tab -->
+      <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-2">
+        <div id="edit-teams-list" class="space-y-2"></div>
+        
+        <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
+          <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team manually</div>
+          <div class="flex gap-2 mb-2">
+            <input type="text" id="add-team-name" placeholder="Team Name" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+            <input type="text" id="add-team-p1" placeholder="Player 1" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+            <input type="text" id="add-team-p2" placeholder="Player 2" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          </div>
+          <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
+        </div>
+      </div>
+
+      <!-- Matches Tab -->
+      <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
+        <p class="text-xs text-slate-400 mb-2">Manually force a winner for any match. (Note: This auto-updates the bracket).</p>
+        <div id="edit-matches-list" class="space-y-3"></div>
+      </div>
+
     </div>
   </div>
 
@@ -572,6 +679,7 @@
     let activeTierFilter = -1;
     let celebratedChampionId = null;
     let lastBracketSize = 0;
+    let currentEditTab = 'teams';
 
     // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE ---
     const MIN_ZOOM = 0.15;
@@ -668,7 +776,9 @@
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const ww = worldEl.offsetWidth;
+      
+      // Calculate actual size including floating panels
+      const ww = worldEl.offsetWidth + 560; // Accounts for 280px panels on each side
       const wh = worldEl.offsetHeight;
 
       const topSafe = getTopHudOffset();
@@ -677,7 +787,9 @@
       const usableH = Math.max(200, vh - topSafe - bottomSafe);
 
       const fitScale = Math.max(MIN_ZOOM, Math.min(1.05, Math.min(usableW / ww, usableH / wh)));
-      const targetX = (vw - ww * fitScale) / 2;
+      
+      // Center the pyramid, but offset it slightly to account for the panels
+      const targetX = (vw - ww * fitScale) / 2 + (280 * fitScale);
       const targetY = topSafe + (usableH - wh * fitScale) / 2;
 
       updateTierPillHighlight();
@@ -763,7 +875,7 @@
     }, true);
 
     stageEl.addEventListener('dblclick', (e) => {
-      if (e.target.closest('button, input, form')) return;
+      if (e.target.closest('button, input, form, .floating-panel')) return;
       stopAllCameraMotion();
       const targetZ = camZ < 1.35 ? Math.min(MAX_ZOOM, camZ * 1.65) : 0.85;
       const ratio = targetZ / camZ;
@@ -773,7 +885,7 @@
     });
 
     stageEl.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.target.closest('.floating-panel')) return;
       stopAllCameraMotion();
       pointerDown = true;
       isDragging = false;
@@ -823,6 +935,7 @@
     });
 
     stageEl.addEventListener('wheel', (e) => {
+      if (e.target.closest('.floating-panel')) return;
       e.preventDefault();
       stopAllCameraMotion();
       const zoomFactor = Math.exp(-e.deltaY * 0.0022);
@@ -846,6 +959,7 @@
     }
 
     stageEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('.floating-panel')) return;
       stopAllCameraMotion();
       if (e.touches.length === 1) {
         const t = e.touches[0];
@@ -868,6 +982,7 @@
     }, { passive: true });
 
     stageEl.addEventListener('touchmove', (e) => {
+      if (e.target.closest('.floating-panel')) return;
       if (touchState === 'pan' && e.touches.length === 1) {
         const t = e.touches[0];
         const dx = t.clientX - startPointerX;
@@ -905,6 +1020,7 @@
     }, { passive: false });
 
     stageEl.addEventListener('touchend', (e) => {
+      if (e.target.closest('.floating-panel')) return;
       if (e.touches.length === 0) {
         if (touchState === 'pan') {
           if (isDragging) {
@@ -1150,15 +1266,18 @@
     }
 
     function buildPyramidModel() {
-      const count = state.teams.length;
-      if (count === 0) return { rounds: [], bracketSize: 4, champion: null };
+      // Only count active teams for bracket sizing
+      const activeTeams = state.teams.filter(t => !t.dq);
+      const count = activeTeams.length;
+      
+      if (count === 0) return { rounds: [], bracketSize: 4, champion: null, activeTeams };
 
       const bracketSize = getBracketSize(count);
       const totalRounds = Math.log2(bracketSize);
       const seedOrder = getSeedSlots(bracketSize);
       const slots = new Array(bracketSize).fill(null);
 
-      state.teams.forEach((team, idx) => {
+      activeTeams.forEach((team, idx) => {
         if (idx < bracketSize) slots[seedOrder[idx]] = team;
       });
 
@@ -1179,8 +1298,8 @@
           const matchId = `r${r}_m${m}`;
           const leftFeeder = prev[m * 2];
           const rightFeeder = prev[m * 2 + 1];
-          const teamA = leftFeeder.winnerId ? state.teams.find(t => t.id === leftFeeder.winnerId) || null : null;
-          const teamB = rightFeeder.winnerId ? state.teams.find(t => t.id === rightFeeder.winnerId) || null : null;
+          const teamA = leftFeeder.winnerId ? activeTeams.find(t => t.id === leftFeeder.winnerId) || null : null;
+          const teamB = rightFeeder.winnerId ? activeTeams.find(t => t.id === rightFeeder.winnerId) || null : null;
 
           let winnerId = state.results[matchId] || null;
           if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
@@ -1191,9 +1310,9 @@
       }
 
       const finalMatch = rounds[rounds.length - 1][0];
-      const champion = finalMatch && finalMatch.winnerId ? state.teams.find(t => t.id === finalMatch.winnerId) || null : null;
+      const champion = finalMatch && finalMatch.winnerId ? activeTeams.find(t => t.id === finalMatch.winnerId) || null : null;
 
-      return { rounds, bracketSize, champion };
+      return { rounds, bracketSize, champion, activeTeams };
     }
 
     function computeMatchSchedule(rounds) {
@@ -1322,6 +1441,57 @@
       }
     }
 
+    function renderFloatingPanels(playingNow, upNext, activeTeams) {
+      // Team Panel
+      const teamCountEl = document.getElementById('team-panel-count');
+      const teamListEl = document.getElementById('team-panel-body');
+      
+      if (teamCountEl) teamCountEl.textContent = activeTeams.length;
+      
+      if (teamListEl) {
+        teamListEl.innerHTML = state.teams.map(t => {
+          let statusDot = 'bg-slate-500';
+          if (t.dq) statusDot = 'bg-rose-500';
+          else {
+            const isPlaying = playingNow.some(p => p.match.teamA?.id === t.id || p.match.teamB?.id === t.id);
+            if (isPlaying) statusDot = 'bg-emerald-400 animate-pulse';
+          }
+          
+          return `
+            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/[0.03] border border-white/5 ${t.dq ? 'opacity-50' : ''}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full ${statusDot} shrink-0"></span>
+                <span class="text-xs text-white truncate ${t.dq ? 'line-through' : ''}">${escapeHtml(t.name)}</span>
+              </div>
+              <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(t.emblem)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Queue Panel
+      const queuePanelBody = document.getElementById('queue-panel-body');
+      const queueCount = document.getElementById('queue-panel-count');
+      
+      if (queueCount) queueCount.textContent = upNext.length;
+      if (queuePanelBody) {
+        if (upNext.length === 0) {
+          queuePanelBody.innerHTML = `<div class="text-[10px] text-slate-500 italic text-center py-2">Queue empty</div>`;
+        } else {
+          queuePanelBody.innerHTML = upNext.slice(0, 8).map(item => {
+            const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : 'TBD';
+            const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : 'TBD';
+            return `
+              <div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-white/[0.03] border border-white/5">
+                <div class="text-[9px] font-mono text-amber-300 uppercase">${item.roundLabel}</div>
+                <div class="text-[11px] text-white truncate">${nameA} <span class="text-slate-500">vs</span> ${nameB}</div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
     function updateTierPillHighlight() {
       const pills = document.querySelectorAll('[data-tier-pill]');
       pills.forEach(btn => {
@@ -1339,9 +1509,11 @@
       document.getElementById('tournament-subtitle').textContent = state.title;
       document.getElementById('undo-match-btn').disabled = state.history.length === 0;
 
-      const { rounds, bracketSize, champion } = buildPyramidModel();
+      const { rounds, bracketSize, champion, activeTeams } = buildPyramidModel();
       const { scheduleMap, playingNow, upNext } = computeMatchSchedule(rounds);
+      
       renderQueueHud(playingNow, upNext, champion);
+      renderFloatingPanels(playingNow, upNext, activeTeams);
 
       const emptyStateEl = document.getElementById('empty-state');
       const worldEl = document.getElementById('world');
@@ -1362,7 +1534,7 @@
         setTimeout(() => publishState(state), 100);
       }
 
-      if (state.teams.length === 0) {
+      if (activeTeams.length === 0) {
         emptyStateEl.classList.remove('hidden');
         worldEl.classList.add('hidden');
         tierPillsEl.innerHTML = '';
@@ -1755,7 +1927,7 @@
       setTimeout(() => fitAllToViewport(true), 120);
     };
 
-    // --- 11. HOST MODE, ROOMS, QR CODE & MODALS ---
+    // --- 11. HOST MODE, EDITING TOOLS & MODALS ---
     window.toggleAdminMode = function () {
       isAdminMode = !isAdminMode;
       updateAdminUI();
@@ -1793,6 +1965,163 @@
       requestAnimationFrame(() => getTopHudOffset());
     }
 
+    window.openEditModal = function () {
+      if (!isAdminMode) return;
+      document.getElementById('edit-teams-modal').classList.remove('hidden');
+      document.getElementById('edit-teams-modal').classList.add('flex');
+      switchEditTab('teams');
+    };
+
+    window.closeEditModal = function () {
+      document.getElementById('edit-teams-modal').classList.add('hidden');
+      document.getElementById('edit-teams-modal').classList.remove('flex');
+    };
+
+    window.switchEditTab = function (tab) {
+      currentEditTab = tab;
+      const tTeams = document.getElementById('tab-teams');
+      const tMatches = document.getElementById('tab-matches');
+      const cTeams = document.getElementById('edit-teams-content');
+      const cMatches = document.getElementById('edit-matches-content');
+
+      if (tab === 'teams') {
+        tTeams.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs';
+        tMatches.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
+        cTeams.classList.remove('hidden');
+        cMatches.classList.add('hidden');
+        renderEditTeamsList();
+      } else {
+        tMatches.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs';
+        tTeams.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition';
+        cMatches.classList.remove('hidden');
+        cTeams.classList.add('hidden');
+        renderEditMatchesList();
+      }
+    };
+
+    function renderEditTeamsList() {
+      const list = document.getElementById('edit-teams-list');
+      if (state.teams.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-4">No teams yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.teams.map(t => `
+        <div class="flex flex-col gap-2 p-2.5 rounded-xl bg-[#07090F] border border-white/10">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">${escapeHtml(t.emblem)}</span>
+            <input type="text" id="edit-name-${t.id}" value="${escapeHtml(t.name)}" class="flex-1 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Team Name" />
+            <button onclick="saveTeamEdit('${t.id}')" class="px-2 py-1 rounded bg-[#00F5D4]/20 text-[#00F5D4] text-[10px] font-bold">Save</button>
+            <button onclick="dqTeam('${t.id}')" class="px-2 py-1 rounded ${t.dq ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold" title="${t.dq ? 'Un-DQ' : 'Disqualify'}">${t.dq ? 'UN-DQ' : 'DQ'}</button>
+            <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold" title="Delete">🗑️</button>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="edit-p1-${t.id}" value="${escapeHtml(t.p1)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 1" />
+            <input type="text" id="edit-p2-${t.id}" value="${escapeHtml(t.p2)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 2" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.saveTeamEdit = function (id) {
+      const name = document.getElementById(`edit-name-${id}`).value.trim();
+      const p1 = document.getElementById(`edit-p1-${id}`).value.trim();
+      const p2 = document.getElementById(`edit-p2-${id}`).value.trim();
+      
+      const nextTeams = state.teams.map(t => t.id === id ? { ...t, name, p1, p2 } : t);
+      publishState({ ...state, teams: nextTeams });
+      showToast("Team updated", "success");
+    };
+
+    window.deleteTeam = function (id) {
+      if (!confirm("Delete this team? This will recalculate the bracket.")) return;
+      
+      const nextTeams = state.teams.filter(t => t.id !== id);
+      
+      // Cleanup results and timers referencing this team
+      const nextResults = { ...state.results };
+      Object.keys(nextResults).forEach(mid => { if (nextResults[mid] === id) delete nextResults[mid]; });
+      
+      publishState({ ...state, teams: nextTeams, results: nextResults });
+      renderEditTeamsList();
+      showToast("Team deleted", "info");
+    };
+
+    window.dqTeam = function (id) {
+      const nextTeams = state.teams.map(t => t.id === id ? { ...t, dq: !t.dq } : t);
+      publishState({ ...state, teams: nextTeams });
+      renderEditTeamsList();
+    };
+
+    window.adminAddTeam = function () {
+      const name = document.getElementById('add-team-name').value.trim();
+      const p1 = document.getElementById('add-team-p1').value.trim();
+      const p2 = document.getElementById('add-team-p2').value.trim();
+      if (!name || !p1 || !p2) {
+        showToast("Fill all fields to add team", "error");
+        return;
+      }
+      if (state.teams.length >= 16) {
+        showToast("Tournament is full", "error");
+        return;
+      }
+
+      const newTeam = {
+        id: 't_' + Math.random().toString(36).substring(2, 9),
+        name, p1, p2,
+        emblem: '🎱',
+        joinedAt: Date.now()
+      };
+      
+      document.getElementById('add-team-name').value = '';
+      document.getElementById('add-team-p1').value = '';
+      document.getElementById('add-team-p2').value = '';
+
+      publishState({ ...state, teams: [...state.teams, newTeam] });
+      renderEditTeamsList();
+      showToast("Team added manually", "success");
+    };
+
+    function renderEditMatchesList() {
+      const list = document.getElementById('edit-matches-list');
+      const { rounds } = buildPyramidModel();
+      
+      let html = '';
+      rounds.forEach((rd, rIdx) => {
+        rd.forEach(m => {
+          if (!m.teamA && !m.teamB) return; // Skip empty
+          
+          html += `
+            <div class="p-2 rounded-lg bg-[#07090F] border border-white/10 flex flex-col gap-1">
+              <div class="text-[10px] font-mono text-slate-500 uppercase">${getShortRoundLabel(m.roundIdx, rounds.length)} - Match ${m.matchIdx + 1}</div>
+              <div class="flex items-center gap-2">
+                <button onclick="forceMatchWinner('${m.id}', '${m.teamA?.id || ''}')" class="flex-1 py-1.5 rounded bg-white/5 hover:bg-[#00F5D4]/20 text-xs font-bold ${m.winnerId === m.teamA?.id ? 'text-[#00F5D4] border border-[#00F5D4]/50' : 'text-slate-300'}">
+                  ${m.teamA ? escapeHtml(m.teamA.name) : 'TBD'}
+                </button>
+                <span class="text-slate-500 text-xs">vs</span>
+                <button onclick="forceMatchWinner('${m.id}', '${m.teamB?.id || ''}')" class="flex-1 py-1.5 rounded bg-white/5 hover:bg-[#00F5D4]/20 text-xs font-bold ${m.winnerId === m.teamB?.id ? 'text-[#00F5D4] border border-[#00F5D4]/50' : 'text-slate-300'}">
+                  ${m.teamB ? escapeHtml(m.teamB.name) : 'TBD'}
+                </button>
+              </div>
+            </div>
+          `;
+        });
+      });
+      
+      list.innerHTML = html || '<div class="text-xs text-slate-500 italic">No matches generated yet.</div>';
+    }
+
+    window.forceMatchWinner = function (matchId, teamId) {
+      if (!teamId) return;
+      const prevResults = { ...state.results };
+      const nextResults = { ...state.results, [matchId]: teamId };
+      
+      publishState({ ...state, results: nextResults, history: [...state.history, prevResults] });
+      renderEditMatchesList();
+      showToast("Match winner forced", "info");
+    };
+
+    // --- OTHER MODALS ---
     function updateRoomCodeUI(code) {
       document.getElementById('header-room-code').textContent = code;
       document.getElementById('empty-room-code').textContent = code;
