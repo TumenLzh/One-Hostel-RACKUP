@@ -637,6 +637,17 @@
         </div>
 
         <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
+          <div class="text-xs font-bold text-[#FFD166] mb-2">Bracket Size Limit</div>
+          <select id="bracket-size-select" onchange="changeBracketSize(this.value)" class="w-full h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white">
+            <option value="4">Max 4 Teams</option>
+            <option value="8">Max 8 Teams</option>
+            <option value="16">Max 16 Teams</option>
+            <option value="32">Max 32 Teams</option>
+          </select>
+          <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench.</p>
+        </div>
+
+        <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
           <div class="text-xs font-bold text-[#FFD166] mb-2">Host Settings</div>
           <div class="flex gap-2">
             <input type="text" id="new-host-pin" maxlength="4" placeholder="New 4-digit PIN" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
@@ -808,6 +819,7 @@
       matchTimers: {},
       hostPin: '1234',
       matchups: {},
+      bracketSize: 8, // NEW: Default bracket size limit
       updatedAt: 0
     };
 
@@ -1286,6 +1298,7 @@
                 matchTimers: incoming.matchTimers || {},
                 hostPin: incoming.hostPin || '1234',
                 matchups: incoming.matchups || {},
+                bracketSize: incoming.bracketSize || 8,
                 updatedAt: incoming.updatedAt || Date.now()
               };
               saveCachedRoom(state);
@@ -1326,7 +1339,7 @@
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
           teams: [], results: {}, history: [], matchTimers: {},
-          hostPin: '1234', matchups: {}, updatedAt: Date.now()
+          hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: Date.now()
         };
         saveCachedRoom(state);
       } else if (cached) {
@@ -1340,13 +1353,14 @@
           matchTimers: cached.matchTimers || {},
           hostPin: cached.hostPin || '1234',
           matchups: cached.matchups || {},
+          bracketSize: cached.bracketSize || 8,
           updatedAt: cached.updatedAt || 0
         };
       } else {
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
           teams: [], results: {}, history: [], matchTimers: {},
-          hostPin: '1234', matchups: {}, updatedAt: 0
+          hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: 0
         };
       }
 
@@ -1428,12 +1442,34 @@
     /* ==========================================================
        7. BRACKET MODEL & BENCH LOGIC
        ========================================================== */
-    function getBenchTeams() {
-      return state.teams.filter(t => !t.dq && (t.onBench || !t.p2 || t.p2.trim() === ''));
+    function getActiveTeams() {
+      const ready = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== '');
+      
+      const forcedIds = new Set();
+      if (state.matchups) {
+        Object.values(state.matchups).forEach(pair => {
+          if (Array.isArray(pair)) {
+            if (pair[0]) forcedIds.add(pair[0]);
+            if (pair[1]) forcedIds.add(pair[1]);
+          }
+        });
+      }
+
+      const forcedTeams = ready.filter(t => forcedIds.has(t.id));
+      const normalTeams = ready.filter(t => !forcedIds.has(t.id) && !t.onBench);
+
+      const maxSize = state.bracketSize || 8;
+      const result = [...forcedTeams];
+      for (const t of normalTeams) {
+        if (result.length >= maxSize) break;
+        result.push(t);
+      }
+      return result;
     }
 
-    function getActiveTeams() {
-      return state.teams.filter(t => !t.dq && !t.onBench && t.p2 && t.p2.trim() !== '');
+    function getBenchTeams() {
+      const activeIds = new Set(getActiveTeams().map(t => t.id));
+      return state.teams.filter(t => !t.dq && (t.onBench || !t.p2 || t.p2.trim() === '' || !activeIds.has(t.id)));
     }
 
     function getBracketSize(teamCount) {
@@ -1504,7 +1540,6 @@
           teamB = activeTeams.find(t => t.id === md[1]) || null;
         }
 
-        // NO AUTO-BYES. The host must manually advance or assign a team.
         round0.push(makeMatch(matchId, 0, m, teamA, teamB));
       }
       rounds.push(round0);
@@ -2202,7 +2237,7 @@
         emblem: EMBLEMS[selectedEmblemIdx],
         dq: false,
         needsTeammate: true,
-        onBench: true, // New teams start on the bench
+        onBench: true, // Always starts on bench until paired
         deviceId: clientInstanceId,
         p2DeviceId: null,
         requests: [],
@@ -2409,12 +2444,14 @@
       const req = (team.requests || []).find(function (r) { return r.deviceId === deviceId; });
       if (!req) { showToast('That request no longer exists', 'error'); closeRequestsModal(); return; }
 
+      const isFull = getActiveTeams().length >= (state.bracketSize || 8);
       const teams = state.teams.map(function (t) {
         if (t.id !== teamId) return t;
         return Object.assign({}, t, {
           p2: req.name,
           p2DeviceId: deviceId,
           needsTeammate: false,
+          onBench: isFull, // Move to bench if bracket is full
           requests: []
         });
       });
@@ -2582,6 +2619,9 @@
 
     function renderEditTeamsList() {
       const list = document.getElementById('edit-teams-list');
+      const sel = document.getElementById('bracket-size-select');
+      if (sel) sel.value = String(state.bracketSize || 8);
+
       if (!state.teams.length) {
         list.innerHTML = '<p class="text-xs text-slate-500 text-center py-3">No teams yet.</p>';
         return;
@@ -2596,6 +2636,7 @@
             '</div>' +
           '</div>' +
           '<div class="flex gap-1.5 shrink-0">' +
+            (!t.p2 ? '<button data-assign-teammate="' + t.id + '" class="assign-btn px-2 py-1 rounded-lg bg-[#00F5D4]/20 text-[#00F5D4] text-[10px] font-bold border border-[#00F5D4]/40">PAIR</button>' : '') +
             '<button data-dq-team="' + t.id + '" class="dq-btn px-2 py-1 rounded-lg text-[10px] font-bold ' +
               (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/15 text-rose-300 border border-rose-500/40') + '">' +
               (t.dq ? 'RESTORE' : 'DQ') + '</button>' +
@@ -2604,6 +2645,23 @@
         '</div>';
       }).join('');
 
+      list.querySelectorAll('.assign-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const teamId = b.getAttribute('data-assign-teammate');
+          const name = prompt('Enter teammate name:');
+          if (name && name.trim()) {
+            const isFull = getActiveTeams().length >= (state.bracketSize || 8);
+            const teams = state.teams.map(t => {
+              if (t.id === teamId) {
+                return Object.assign({}, t, { p2: name.trim(), needsTeammate: false, onBench: isFull });
+              }
+              return t;
+            });
+            publishState({...state, teams});
+            showToast('Teammate assigned!', 'success');
+          }
+        });
+      });
       list.querySelectorAll('.dq-btn').forEach(function (b) {
         b.addEventListener('click', function () { toggleTeamDQ(b.getAttribute('data-dq-team')); });
       });
@@ -2611,6 +2669,12 @@
         b.addEventListener('click', function () { removeTeam(b.getAttribute('data-remove-team')); });
       });
     }
+
+    window.changeBracketSize = function(size) {
+      if (!isAdminMode) return;
+      publishState({...state, bracketSize: Number(size)});
+      showToast('Bracket size limit set to ' + size, 'info');
+    };
 
     function toggleTeamDQ(id) {
       if (!isAdminMode) return;
@@ -2639,11 +2703,12 @@
       const p2 = document.getElementById('add-team-p2').value.trim();
       if (!name || !p1) { showToast('Team name and Player 1 required', 'error'); return; }
 
+      const isFull = getActiveTeams().length >= (state.bracketSize || 8);
       const team = {
         id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         name: name, p1: p1, p2: p2,
         emblem: EMBLEMS[Math.floor(Math.random() * EMBLEMS.length)],
-        dq: false, needsTeammate: !p2, onBench: !p2, // Goes to bench if no player 2
+        dq: false, needsTeammate: !p2, onBench: !p2 || isFull,
         deviceId: 'host_' + clientInstanceId, p2DeviceId: null,
         requests: [], createdAt: Date.now()
       };
@@ -2734,8 +2799,6 @@
 
         benchList.querySelectorAll('.bench-rm-btn').forEach(b => {
           b.addEventListener('click', () => {
-            // Removing from bench just deletes the team entirely if they have no matches,
-            // or we can just un-bench them. Here, we delete them.
             if (confirm('Remove this team from the tournament entirely?')) {
               removeTeam(b.getAttribute('data-bench-remove'));
             }
@@ -2753,6 +2816,12 @@
         // Add active teams
         activeTeams.forEach(function (t) {
           s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
+        });
+        // Add bench teams
+        benchTeams.forEach(function (t) {
+          if (!activeTeams.some(at => at.id === t.id)) {
+            s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + ' (Bench)</option>';
+          }
         });
         return s;
       }
@@ -2987,7 +3056,7 @@
         ['Chalk Dirty', 'Alex', 'Sam', '🎱'],
         ['Break & Run', 'Jordan', 'Riley', '⚡'],
         ['Cue Tang Clan', 'Casey', 'Morgan', '👑'],
-        ['The Side Pocket', 'Taylor', 'Devon', '🔥'], // Changed from English Side
+        ['The Side Pocket', 'Taylor', 'Devon', '🔥'],
         ['Bank Shots', 'Quinn', 'Avery', '🎯'],
         ['Snap City', 'Reese', 'Skyler', '💀'],
         ['Rack Attack', 'Drew', 'Parker', '🦈'],
