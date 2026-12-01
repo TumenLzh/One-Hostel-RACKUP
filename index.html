@@ -611,7 +611,7 @@
           <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
             ⚙️ Bracket Management
           </h3>
-          <p class="text-xs text-slate-400 mt-1">Edit teams, DQ, or override matchups.</p>
+          <p class="text-xs text-slate-400 mt-1">Edit teams, assign from bench, or override matchups.</p>
         </div>
         <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
       </div>
@@ -619,7 +619,7 @@
       <div class="flex gap-2 mb-4 border-b border-white/10 pb-2 overflow-x-auto no-scrollbar">
         <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap">Manage Teams</button>
         <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Override Matches</button>
-        <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups (Round 1)</button>
+        <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups &amp; Bench</button>
       </div>
 
       <!-- Teams Tab -->
@@ -653,7 +653,11 @@
 
       <!-- Matchups Tab -->
       <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
-        <p class="text-xs text-slate-400 mb-2">Change which teams face each other in Round 1.</p>
+        <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 mb-2">
+          <h4 class="text-xs font-bold text-[#FFD166] mb-1">🏋️ Bench / Reserve Teams</h4>
+          <p class="text-[10px] text-slate-400 mb-2">Teams waiting or removed from active matches. Assign them to a TBD slot below.</p>
+          <div id="edit-bench-list" class="flex flex-wrap gap-2"></div>
+        </div>
         <div id="edit-matchups-list" class="space-y-3"></div>
       </div>
 
@@ -1368,6 +1372,11 @@
       state = Object.assign({}, nextState, { updatedAt: Date.now(), senderId: clientInstanceId });
       saveCachedRoom(state);
       renderApp();
+      if (isEditModalOpen()) {
+        renderEditTeamsList();
+        renderEditMatchesList();
+        renderEditMatchupsList();
+      }
       if (mqttClient && mqttClient.connected && activeTopic) {
         try {
           mqttClient.publish(activeTopic, JSON.stringify(state), { qos: 1, retain: true });
@@ -1417,8 +1426,16 @@
     };
 
     /* ==========================================================
-       7. BRACKET MODEL
+       7. BRACKET MODEL & BENCH LOGIC
        ========================================================== */
+    function getBenchTeams() {
+      return state.teams.filter(t => !t.dq && (t.onBench || !t.p2 || t.p2.trim() === ''));
+    }
+
+    function getActiveTeams() {
+      return state.teams.filter(t => !t.dq && !t.onBench && t.p2 && t.p2.trim() !== '');
+    }
+
     function getBracketSize(teamCount) {
       if (teamCount <= 4) return 4;
       if (teamCount <= 8) return 8;
@@ -1451,23 +1468,16 @@
       return 'Round ' + (roundIdx + 1);
     }
 
-    function makeMatch(id, roundIdx, matchIdx, teamA, teamB, allowByes) {
+    function makeMatch(id, roundIdx, matchIdx, teamA, teamB) {
       let winnerId = state.results[id] || null;
       if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
-
-      let isBye = false;
-      if (!winnerId && allowByes) {
-        if (teamA && !teamB) { winnerId = teamA.id; isBye = true; }
-        else if (!teamA && teamB) { winnerId = teamB.id; isBye = true; }
-      }
-      return { id: id, roundIdx: roundIdx, matchIdx: matchIdx, teamA: teamA, teamB: teamB, winnerId: winnerId, isBye: isBye };
+      return { id: id, roundIdx: roundIdx, matchIdx: matchIdx, teamA: teamA, teamB: teamB, winnerId: winnerId };
     }
 
     function buildPyramidModel() {
-      const activeTeams = state.teams.filter(function (t) {
-        return !t.dq && t.p2 && String(t.p2).trim() !== '';
-      });
+      const activeTeams = getActiveTeams();
       const count = activeTeams.length;
+
       if (count === 0) return { rounds: [], bracketSize: 4, champion: null, activeTeams: activeTeams };
 
       const bracketSize = getBracketSize(count);
@@ -1479,9 +1489,9 @@
         if (idx < bracketSize) slots[seedOrder[idx]] = team;
       });
 
-      const allowByes = count >= 2;
       const rounds = [];
 
+      // Round 0
       const round0 = [];
       for (let m = 0; m < bracketSize / 2; m++) {
         const matchId = 'r0_m' + m;
@@ -1490,29 +1500,32 @@
 
         if (state.matchups && state.matchups[matchId]) {
           const md = state.matchups[matchId];
-          teamA = activeTeams.find(function (t) { return t.id === md[0]; }) || null;
-          teamB = activeTeams.find(function (t) { return t.id === md[1]; }) || null;
+          teamA = activeTeams.find(t => t.id === md[0]) || null;
+          teamB = activeTeams.find(t => t.id === md[1]) || null;
         }
-        round0.push(makeMatch(matchId, 0, m, teamA, teamB, allowByes));
+
+        // NO AUTO-BYES. The host must manually advance or assign a team.
+        round0.push(makeMatch(matchId, 0, m, teamA, teamB));
       }
       rounds.push(round0);
 
+      // Subsequent rounds
       for (let r = 1; r < totalRounds; r++) {
         const prev = rounds[r - 1];
         const curr = [];
         for (let m = 0; m < prev.length / 2; m++) {
           const left = prev[m * 2];
           const right = prev[m * 2 + 1];
-          const teamA = left.winnerId ? (activeTeams.find(function (t) { return t.id === left.winnerId; }) || null) : null;
-          const teamB = right.winnerId ? (activeTeams.find(function (t) { return t.id === right.winnerId; }) || null) : null;
-          curr.push(makeMatch('r' + r + '_m' + m, r, m, teamA, teamB, allowByes));
+          const teamA = left.winnerId ? (activeTeams.find(t => t.id === left.winnerId) || null) : null;
+          const teamB = right.winnerId ? (activeTeams.find(t => t.id === right.winnerId) || null) : null;
+          curr.push(makeMatch('r' + r + '_m' + m, r, m, teamA, teamB));
         }
         rounds.push(curr);
       }
 
       const finalMatch = rounds[rounds.length - 1][0];
       const champion = (finalMatch && finalMatch.winnerId)
-        ? (activeTeams.find(function (t) { return t.id === finalMatch.winnerId; }) || null)
+        ? (activeTeams.find(t => t.id === finalMatch.winnerId) || null)
         : null;
 
       return { rounds: rounds, bracketSize: bracketSize, champion: champion, activeTeams: activeTeams };
@@ -1533,7 +1546,7 @@
       const scheduleMap = {};
       const playingNow = [];
       const upNext = [];
-      if (!rounds || rounds.length === 0) return { scheduleMap: scheduleMap, playingNow: playingNow, upNext: upNext };
+      if (!rounds || rounds.length === 0) return { scheduleMap, playingNow, upNext };
 
       const tables = state.tableCount === 2 ? 2 : 1;
       const totalRounds = rounds.length;
@@ -1583,7 +1596,7 @@
       const chevron = document.getElementById('queue-chevron');
       if (isQueueExpanded) { body.classList.remove('hidden'); chevron.textContent = '▲'; }
       else { body.classList.add('hidden'); chevron.textContent = '▼'; }
-      requestAnimationFrame(function () { getTopHudOffset(); });
+      requestAnimationFrame(() => getTopHudOffset());
     };
 
     window.setTableCount = function (count) {
@@ -1620,8 +1633,8 @@
         const extra = playingNow.length > 1 ? ' (+' + (playingNow.length - 1) + ' more)' : '';
         summaryEl.innerHTML = '<strong class="text-white">' + escapeHtml(first.teamA.name) + '</strong> vs <strong class="text-white">' +
           escapeHtml(first.teamB.name) + '</strong>' + extra + ' · <span class="text-[#00F5D4]">' + upNext.length + ' queued</span>';
-      } else if (state.teams.length === 1) {
-        summaryEl.textContent = '1 team racked — waiting for a 2nd team to start!';
+      } else if (getActiveTeams().length === 1) {
+        summaryEl.textContent = '1 team active — waiting for a 2nd team to start!';
       } else {
         summaryEl.textContent = 'Tap "Play Tournament" to enter tonight\'s bracket';
       }
@@ -1670,7 +1683,7 @@
             let statusDot = 'bg-slate-500';
             let statusText = '';
             if (t.dq) { statusDot = 'bg-rose-500'; statusText = ' (DQ)'; }
-            else if (t.needsTeammate || !t.p2) { statusDot = 'bg-amber-400'; statusText = ' (Needs Teammate)'; }
+            else if (t.onBench || t.needsTeammate || !t.p2) { statusDot = 'bg-amber-400'; statusText = ' (Bench)'; }
             else {
               const isPlaying = playingNow.some(function (p) {
                 return (p.match.teamA && p.match.teamA.id === t.id) || (p.match.teamB && p.match.teamB.id === t.id);
@@ -1742,16 +1755,13 @@
       let myTeamId = getMyTeamId();
       let myTeam = state.teams.find(function (t) { return t.id === myTeamId; });
 
-      // Recover team ownership if localStorage was cleared
       if (!myTeam) {
         const owned = state.teams.find(function (t) { return t.deviceId === clientInstanceId; });
         if (owned) { myTeamId = owned.id; myTeam = owned; setMyTeamId(owned.id); }
       }
 
-      // Team removed from bracket → clear local ownership
       if (myTeamId && !myTeam) { setMyTeamId(null); myTeamId = null; }
 
-      // Auto-join when a captain accepted our request
       if (!myTeamId) {
         const joined = state.teams.find(function (t) { return t.p2DeviceId === clientInstanceId; });
         if (joined) {
@@ -1764,7 +1774,6 @@
         }
       }
 
-      // Validate pending request
       const pendingId = getPendingTeamId();
       if (pendingId) {
         const pTeam = state.teams.find(function (t) { return t.id === pendingId; });
@@ -1772,13 +1781,11 @@
         if (!stillPending) setPendingTeamId(null);
       }
 
-      // Dock buttons
       const dockPlay = document.getElementById('dock-play-btn');
       const dockTeam = document.getElementById('dock-my-team-btn');
       if (myTeam) { dockPlay.classList.add('hidden'); dockTeam.classList.remove('hidden'); }
       else { dockPlay.classList.remove('hidden'); dockTeam.classList.add('hidden'); }
 
-      // Requests bell
       const reqBtn = document.getElementById('requests-btn');
       const badge = document.getElementById('requests-badge');
       if (myTeam && myTeam.requests && myTeam.requests.length > 0) {
@@ -1807,7 +1814,6 @@
       renderQueueHud(playingNow, upNext, champion);
       renderFloatingPanels(playingNow, upNext, activeTeams);
 
-      // Host: auto-start timers for active matches
       let timersAdded = false;
       if (isAdminMode) {
         playingNow.forEach(function (p) {
@@ -1842,10 +1848,9 @@
         tierPillsEl.innerHTML = '';
         tiersContainer.innerHTML =
           '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/30">' +
-            '<div class="text-3xl mb-2">🔔</div>' +
-            '<div class="font-display font-bold text-white text-lg mb-1">Teams need teammates</div>' +
-            '<p class="text-xs text-slate-400">Solo teams are waiting. Share the code <span class="font-mono font-bold text-[#00F5D4]">' +
-            escapeHtml(state.roomCode) + '</span> so a partner can join — then the bracket builds itself.</p>' +
+            '<div class="text-3xl mb-2">🏋️</div>' +
+            '<div class="font-display font-bold text-white text-lg mb-1">Bracket Bench</div>' +
+            '<p class="text-xs text-slate-400">All teams are currently on the bench. Hosts can assign them to matches in the Edit menu.</p>' +
           '</div>';
         lastBracketSize = 0;
         requestAnimationFrame(function () { getTopHudOffset(); });
@@ -1941,7 +1946,7 @@
       const timerInfo = state.matchTimers ? state.matchTimers[match.id] : null;
       let timerHtml = '';
 
-      if (isDecided && !match.isBye && timerInfo && timerInfo.start) {
+      if (isDecided && timerInfo && timerInfo.start) {
         const end = timerInfo.end || Date.now();
         const diff = Math.max(0, Math.floor((end - timerInfo.start) / 1000));
         const mm = String(Math.floor(diff / 60)).padStart(2, '0');
@@ -1953,8 +1958,7 @@
       }
 
       let statusBadgeHtml = '<span class="text-slate-500">○ WAITING</span>';
-      if (match.isBye) statusBadgeHtml = '<span class="text-amber-300">↷ BYE</span>';
-      else if (isDecided) statusBadgeHtml = '<span class="text-emerald-400">● COMPLETE</span>';
+      if (isDecided) statusBadgeHtml = '<span class="text-emerald-400">● COMPLETE</span>';
       else if (isPlaying) {
         const tableLabel = state.tableCount === 2 ? 'TABLE ' + sched.tableNum : 'ON TABLE NOW';
         statusBadgeHtml = '<span class="text-[#00F5D4] font-bold">🎱 ' + tableLabel + '</span>';
@@ -1986,7 +1990,7 @@
         slot.innerHTML =
           '<div class="flex items-center gap-2">' +
             '<span class="w-6 h-6 rounded-lg bg-white/[0.03] flex items-center justify-center text-xs">?</span>' +
-            '<span class="text-xs italic">Waiting for duo...</span>' +
+            '<span class="text-xs italic">TBD</span>' +
           '</div>' +
           '<span class="text-[10px] font-mono uppercase opacity-50">OPEN</span>';
         return slot;
@@ -1994,7 +1998,7 @@
 
       const isWinner = match.winnerId === team.id;
       const isLoser = match.winnerId && match.winnerId !== team.id;
-      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner && !match.isBye;
+      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner;
 
       let stateClasses = 'bg-[#07090F]/90 border-white/10';
       if (isWinner && isGrandFinal) stateClasses = 'team-champion';
@@ -2004,12 +2008,10 @@
       slot.className = 'relative rounded-xl px-3 py-2 border transition-all duration-300 overflow-hidden ' + stateClasses;
 
       let badgeHtml = '';
-      if (isWinner && !match.isBye && isGrandFinal) {
+      if (isWinner && isGrandFinal) {
         badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>';
-      } else if (isWinner && !match.isBye && isSemifinal) {
+      } else if (isWinner && isSemifinal) {
         badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>';
-      } else if (isWinner && match.isBye) {
-        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-slate-300 border border-white/20">BYE</span>';
       }
 
       slot.innerHTML =
@@ -2200,6 +2202,7 @@
         emblem: EMBLEMS[selectedEmblemIdx],
         dq: false,
         needsTeammate: true,
+        onBench: true, // New teams start on the bench
         deviceId: clientInstanceId,
         p2DeviceId: null,
         requests: [],
@@ -2304,8 +2307,8 @@
         html += '<div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' +
           (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-300">Looking…</span>') + '</span></div>';
         html += '<div class="flex items-center justify-between text-xs py-1.5"><span class="text-slate-400">Status</span><span class="font-semibold ' +
-          (team.dq ? 'text-rose-300' : (team.needsTeammate || !team.p2) ? 'text-amber-300' : 'text-emerald-300') + '">' +
-          (team.dq ? 'Disqualified' : (team.needsTeammate || !team.p2) ? 'Needs teammate' : 'Ready to play') + '</span></div>';
+          (team.dq ? 'text-rose-300' : (team.onBench || !team.p2) ? 'text-amber-300' : 'text-emerald-300') + '">' +
+          (team.dq ? 'Disqualified' : (team.onBench || !team.p2) ? 'On Bench / Needs teammate' : 'In Bracket') + '</span></div>';
 
         if (team.needsTeammate) {
           html += '<p class="text-[11px] text-slate-400 mt-3 leading-relaxed">Waiting for someone to request to join your team. Share the code <span class="font-mono font-bold text-[#00F5D4]">' +
@@ -2510,7 +2513,7 @@
       const allMatches = buildPyramidModel().rounds.reduce(function (a, r) { return a.concat(r); }, []);
       const match = allMatches.find(function (m) { return m.id === matchId; });
       if (!match) return;
-      if (!match.teamA || !match.teamB) { showToast('Both teams must be set', 'error'); return; }
+      if (!match.teamA || !match.teamB) { showToast('Both teams must be set to declare a winner', 'error'); return; }
       if (match.winnerId === teamId) return;
 
       state.history = state.history || [];
@@ -2523,12 +2526,6 @@
       pruneResults();
       publishState(state);
       showToast('Winner recorded', 'success');
-
-      if (isEditModalOpen()) {
-        renderEditMatchesList();
-        renderEditMatchupsList();
-        renderEditTeamsList();
-      }
     };
 
     window.clearMatchResult = function (matchId) {
@@ -2537,7 +2534,6 @@
       if (state.matchTimers[matchId]) delete state.matchTimers[matchId].end;
       pruneResults();
       publishState(state);
-      if (isEditModalOpen()) renderEditMatchesList();
     };
 
     window.undoLastMatch = function () {
@@ -2549,7 +2545,6 @@
       pruneResults();
       publishState(state);
       showToast('Undid last match result', 'info');
-      if (isEditModalOpen()) renderEditMatchesList();
     };
 
     function isEditModalOpen() {
@@ -2625,9 +2620,6 @@
       state = Object.assign({}, state, { teams: teams });
       pruneResults();
       publishState(state);
-      renderEditTeamsList();
-      renderEditMatchesList();
-      renderEditMatchupsList();
     }
 
     function removeTeam(id) {
@@ -2637,9 +2629,6 @@
       });
       pruneResults();
       publishState(state);
-      renderEditTeamsList();
-      renderEditMatchesList();
-      renderEditMatchupsList();
       showToast('Team removed', 'info');
     }
 
@@ -2654,7 +2643,7 @@
         id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         name: name, p1: p1, p2: p2,
         emblem: EMBLEMS[Math.floor(Math.random() * EMBLEMS.length)],
-        dq: false, needsTeammate: !p2,
+        dq: false, needsTeammate: !p2, onBench: !p2, // Goes to bench if no player 2
         deviceId: 'host_' + clientInstanceId, p2DeviceId: null,
         requests: [], createdAt: Date.now()
       };
@@ -2664,9 +2653,6 @@
       document.getElementById('add-team-p2').value = '';
 
       publishState(Object.assign({}, state, { teams: state.teams.concat([team]) }));
-      renderEditTeamsList();
-      renderEditMatchesList();
-      renderEditMatchupsList();
       showToast(name + ' added', 'success');
     };
 
@@ -2698,7 +2684,7 @@
           html += '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
             '<div class="flex items-center justify-between mb-1.5">' +
               '<span class="text-[10px] font-mono uppercase text-slate-400">' + label + ' · ' + m.id + '</span>' +
-              (m.winnerId && !m.isBye ? '<button data-clear-match="' + m.id + '" class="clear-btn text-[10px] font-mono text-rose-300">CLEAR</button>' : '') +
+              (m.winnerId ? '<button data-clear-match="' + m.id + '" class="clear-btn text-[10px] font-mono text-rose-300">CLEAR WINNER</button>' : '') +
             '</div>' +
             '<div class="flex gap-1.5">' +
               '<button data-force-match="' + m.id + '" data-force-team="' + aId + '" ' + (!aId ? 'disabled' : '') +
@@ -2724,23 +2710,47 @@
       });
     }
 
-    function getMatchupOverride(matchId, match) {
-      if (state.matchups && Array.isArray(state.matchups[matchId])) return state.matchups[matchId];
-      return [match.teamA ? match.teamA.id : null, match.teamB ? match.teamB.id : null];
-    }
-
     function renderEditMatchupsList() {
+      const benchList = document.getElementById('edit-bench-list');
       const list = document.getElementById('edit-matchups-list');
+      
       const model = buildPyramidModel();
       const rounds = model.rounds;
       const activeTeams = model.activeTeams;
+      const benchTeams = getBenchTeams();
 
-      if (!rounds.length) { list.innerHTML = '<p class="text-xs text-slate-500">No teams in the bracket yet.</p>'; return; }
+      // 1. Render Bench Section
+      if (benchTeams.length === 0) {
+        benchList.innerHTML = '<p class="text-[11px] text-slate-500 italic">Bench is empty.</p>';
+      } else {
+        benchList.innerHTML = benchTeams.map(t => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#101522] border border-white/10">
+            <span class="text-xs font-bold text-white">${escapeHtml(t.emblem)} ${escapeHtml(t.name)}</span>
+            <div class="flex gap-1">
+              <button data-bench-remove="${t.id}" class="bench-rm-btn px-2 py-1 rounded bg-white/5 hover:bg-white/10 text-[9px] font-mono text-slate-300">REMOVE</button>
+            </div>
+          </div>
+        `).join('');
+
+        benchList.querySelectorAll('.bench-rm-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            // Removing from bench just deletes the team entirely if they have no matches,
+            // or we can just un-bench them. Here, we delete them.
+            if (confirm('Remove this team from the tournament entirely?')) {
+              removeTeam(b.getAttribute('data-bench-remove'));
+            }
+          });
+        });
+      }
+
+      // 2. Render Matchups
+      if (!rounds.length) { list.innerHTML = '<p class="text-xs text-slate-500">No active matches to assign.</p>'; return; }
 
       const round0 = rounds[0];
 
       function optionsFor(selectedId) {
-        let s = '<option value="">— empty —</option>';
+        let s = '<option value="">— TBD —</option>';
+        // Add active teams
         activeTeams.forEach(function (t) {
           s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
         });
@@ -2750,7 +2760,13 @@
       list.innerHTML = round0.map(function (m, i) {
         const ov = getMatchupOverride(m.id, m);
         return '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
-          '<div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Match ' + (i + 1) + '</div>' +
+          '<div class="flex items-center justify-between mb-1.5">' +
+            '<div class="text-[10px] font-mono uppercase text-slate-400">Match ' + (i + 1) + '</div>' +
+            '<div class="flex gap-1">' +
+              (m.teamA ? '<button data-bench-team="' + m.teamA.id + '" class="bench-btn text-[9px] font-mono text-amber-300 hover:underline">BENCH A</button>' : '') +
+              (m.teamB ? '<button data-bench-team="' + m.teamB.id + '" class="bench-btn text-[9px] font-mono text-amber-300 hover:underline">BENCH B</button>' : '') +
+            '</div>' +
+          '</div>' +
           '<div class="grid grid-cols-2 gap-2">' +
             '<select data-matchup-id="' + m.id + '" data-matchup-slot="0" class="matchup-sel w-full h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + optionsFor(ov[0]) + '</select>' +
             '<select data-matchup-id="' + m.id + '" data-matchup-slot="1" class="matchup-sel w-full h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + optionsFor(ov[1]) + '</select>' +
@@ -2763,6 +2779,17 @@
           setMatchupSlot(sel.getAttribute('data-matchup-id'), Number(sel.getAttribute('data-matchup-slot')), sel.value);
         });
       });
+
+      list.querySelectorAll('.bench-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          sendTeamToBench(b.getAttribute('data-bench-team'));
+        });
+      });
+    }
+
+    function getMatchupOverride(matchId, match) {
+      if (state.matchups && Array.isArray(state.matchups[matchId])) return state.matchups[matchId];
+      return [match.teamA ? match.teamA.id : null, match.teamB ? match.teamB.id : null];
     }
 
     function setMatchupSlot(matchId, slot, teamId) {
@@ -2773,6 +2800,12 @@
       if (!m) return;
 
       const base = getMatchupOverride(matchId, m).slice();
+      
+      // If a team is being assigned, ensure they are un-benched
+      if (teamId) {
+        state.teams = state.teams.map(t => t.id === teamId ? Object.assign({}, t, { onBench: false }) : t);
+      }
+
       base[slot] = teamId || null;
 
       const matchups = Object.assign({}, state.matchups);
@@ -2782,6 +2815,27 @@
       state = Object.assign({}, state, { matchups: matchups });
       pruneResults();
       publishState(state);
+    }
+
+    function sendTeamToBench(teamId) {
+      if (!isAdminMode) return;
+      
+      // Remove from all matchups
+      const matchups = Object.assign({}, state.matchups);
+      Object.keys(matchups).forEach(k => {
+        if (Array.isArray(matchups[k])) {
+          matchups[k] = matchups[k].map(id => id === teamId ? null : id);
+          if (!matchups[k][0] && !matchups[k][1]) delete matchups[k];
+        }
+      });
+
+      // Set onBench true
+      const teams = state.teams.map(t => t.id === teamId ? Object.assign({}, t, { onBench: true }) : t);
+
+      state = Object.assign({}, state, { teams: teams, matchups: matchups });
+      pruneResults();
+      publishState(state);
+      showToast('Team sent to bench', 'info');
     }
 
     /* ==========================================================
@@ -2933,7 +2987,7 @@
         ['Chalk Dirty', 'Alex', 'Sam', '🎱'],
         ['Break & Run', 'Jordan', 'Riley', '⚡'],
         ['Cue Tang Clan', 'Casey', 'Morgan', '👑'],
-        ['English Side', 'Taylor', 'Devon', '🔥'],
+        ['The Side Pocket', 'Taylor', 'Devon', '🔥'], // Changed from English Side
         ['Bank Shots', 'Quinn', 'Avery', '🎯'],
         ['Snap City', 'Reese', 'Skyler', '💀'],
         ['Rack Attack', 'Drew', 'Parker', '🦈'],
@@ -2944,7 +2998,7 @@
         return {
           id: 'demo_' + i + '_' + Date.now().toString(36),
           name: d[0], p1: d[1], p2: d[2], emblem: d[3],
-          dq: false, needsTeammate: false,
+          dq: false, needsTeammate: false, onBench: false,
           deviceId: 'demo_' + i, p2DeviceId: null,
           requests: [], createdAt: Date.now() + i
         };
@@ -3104,7 +3158,6 @@
       }
 
       function step() {
-        // --- cues (minimalistic lines) ---
         cues.forEach(function (c) {
           c.angle += c.va;
           c.x += c.vx;
@@ -3116,7 +3169,6 @@
           if (c.y > H + c.len) c.y = -c.len;
         });
 
-        // --- balls ---
         balls.forEach(function (b) {
           b.x += b.vx;
           b.y += b.vy;
@@ -3131,7 +3183,6 @@
       function draw() {
         ctx.clearRect(0, 0, W, H);
 
-        // faint constellation lines between nearby balls
         for (let i = 0; i < balls.length; i++) {
           for (let j = i + 1; j < balls.length; j++) {
             const a = balls[i], b = balls[j];
@@ -3148,7 +3199,6 @@
           }
         }
 
-        // cues
         cues.forEach(function (c) {
           const dx = Math.cos(c.angle);
           const dy = Math.sin(c.angle);
@@ -3170,19 +3220,16 @@
           ctx.lineTo(x2, y2);
           ctx.stroke();
 
-          // cue tip
           ctx.fillStyle = 'rgba(0,245,212,0.22)';
           ctx.beginPath();
           ctx.arc(x2, y2, 1.8, 0, Math.PI * 2);
           ctx.fill();
         });
 
-        // billiard balls
         balls.forEach(function (b) {
           ctx.save();
           ctx.translate(b.x, b.y);
 
-          // soft glow
           const glow = ctx.createRadialGradient(0, 0, b.r * 0.2, 0, 0, b.r * 1.7);
           glow.addColorStop(0, b.color + '55');
           glow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3192,14 +3239,12 @@
           ctx.arc(0, 0, b.r * 1.7, 0, Math.PI * 2);
           ctx.fill();
 
-          // ball body
           ctx.globalAlpha = 0.13;
           ctx.fillStyle = b.color;
           ctx.beginPath();
           ctx.arc(0, 0, b.r, 0, Math.PI * 2);
           ctx.fill();
 
-          // rim
           ctx.globalAlpha = 0.24;
           ctx.strokeStyle = b.color;
           ctx.lineWidth = 1;
@@ -3207,14 +3252,12 @@
           ctx.arc(0, 0, b.r, 0, Math.PI * 2);
           ctx.stroke();
 
-          // white number circle
           ctx.globalAlpha = 0.16;
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath();
           ctx.arc(0, 0, b.r * 0.46, 0, Math.PI * 2);
           ctx.fill();
 
-          // number
           ctx.globalAlpha = 0.45;
           ctx.fillStyle = '#07090F';
           ctx.font = 'bold ' + Math.round(b.r * 0.52) + 'px "JetBrains Mono", monospace';
@@ -3275,7 +3318,6 @@
       setInterval(updateClock, 1000);
       setInterval(tickMatchTimers, 1000);
 
-      // Pre-fill code from ?room=XXXX
       try {
         const params = new URLSearchParams(window.location.search);
         const room = (params.get('room') || '').toUpperCase();
@@ -3285,7 +3327,6 @@
         }
       } catch (e) {}
 
-      // Enter key on the code gate
       const entryInput = document.getElementById('entry-code-input');
       if (entryInput) {
         entryInput.addEventListener('keydown', function (e) {
@@ -3293,7 +3334,6 @@
         });
       }
 
-      // Enter key on PIN
       const pinInput = document.getElementById('host-pin-input');
       if (pinInput) {
         pinInput.addEventListener('keydown', function (e) {
@@ -3304,7 +3344,6 @@
         });
       }
 
-      // Global escape closes top-most modal
       document.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape') return;
         ['pin-modal', 'edit-teams-modal', 'room-modal', 'qr-modal', 'reset-modal',
