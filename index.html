@@ -1,21 +1,10 @@
-Here is the fully updated code implementing the complete team creation, joining, and host matchup system.
-
-### Major Changes Included:
-1. **Clear Action Modal:** When entering a room (if you don't already have a team), a modal asks: **Watch**, **Create Team**, or **Join Team**.
-2. **Solo Team Creation:** Teams are now created with only one name. They start in a "Looking for Teammate" state and do not appear in the active bracket until someone joins.
-3. **Join Requests & Accept/Decline:** Players can request to join teams that need teammates. The captain gets a notification bell and can Accept or Decline the request.
-4. **One Team per Device:** Enforced via `localStorage`. You cannot create or join multiple teams on the same device.
-5. **Host Matchup Editor:** Hosts can now open the Edit panel and switch to the **Matchups** tab to manually change which teams play against each other in Round 1.
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RACK//UP × 1he One HOSTEL — Doubles Pool Tournament</title>
-  
-  <!-- Custom 8-Ball Favicon -->
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2307090F' stroke='%2300F5D4' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23FFFFFF'/%3E%3Ctext x='50' y='62' font-family='sans-serif' font-size='36' font-weight='900' fill='%2307090F' text-anchor='middle'%3E8%3C/text%3E%3C/svg%3E">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,6 +21,16 @@ Here is the fully updated code implementing the complete team creation, joining,
     .font-display { font-family: 'Outfit', system-ui, sans-serif; }
     .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 
+    /* ---- ANIMATED SPACE BACKGROUND (cues + billiard balls) ---- */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     /* ---- SPATIAL STAGE ---- */
     #stage {
       position: fixed;
@@ -39,7 +38,7 @@ Here is the fully updated code implementing the complete team creation, joining,
       overflow: hidden;
       cursor: grab;
       touch-action: none;
-      z-index: 0;
+      z-index: 1;
     }
     #stage.is-panning { cursor: grabbing; }
 
@@ -145,11 +144,11 @@ Here is the fully updated code implementing the complete team creation, joining,
         width: 100%;
         max-width: 340px;
         margin: 0 auto;
-        max-height: 250px; 
+        max-height: 250px;
       }
       #team-panel { margin-bottom: 30px; }
       #queue-panel { margin-top: 30px; }
-      #bracket-connectors { display: none; } /* Hide SVG lines on mobile stacked view */
+      #bracket-connectors { display: none; }
     }
 
     /* ---- GLASS CARDS & MATCH STATES ---- */
@@ -233,13 +232,15 @@ Here is the fully updated code implementing the complete team creation, joining,
 </head>
 <body class="antialiased">
 
+  <!-- ANIMATED SPACE BACKGROUND -->
+  <canvas id="bg-canvas"></canvas>
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
-  <!-- CODE-BASED ENTRY OVERLAY (Zero Accounts, Pure 4-Char Code) -->
+  <!-- CODE-BASED ENTRY OVERLAY -->
   <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
     <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
-      <!-- 1he One HOSTEL Inline SVG Logo -->
       <div class="flex flex-col items-center text-center mb-6">
         <div class="hostel-logo-glow mb-3">
           <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
@@ -257,7 +258,6 @@ Here is the fully updated code implementing the complete team creation, joining,
         <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
       </div>
 
-      <!-- Join Existing Code -->
       <div class="mb-5">
         <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">4-Character Code</label>
         <div class="flex gap-2">
@@ -274,7 +274,6 @@ Here is the fully updated code implementing the complete team creation, joining,
         <div class="flex-grow border-t border-white/10"></div>
       </div>
 
-      <!-- Host New Tournament -->
       <div class="p-4 rounded-2xl bg-[#07090F]/85 border border-white/10">
         <div class="flex items-center justify-between mb-2.5">
           <span class="text-xs font-display font-bold text-white">👑 Host New Tournament</span>
@@ -296,7 +295,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
       <h3 class="font-display font-extrabold text-xl text-white mb-2">Join the Action</h3>
       <p class="text-xs text-slate-400 mb-5">How would you like to participate tonight?</p>
-      
+
       <div class="flex flex-col gap-2.5">
         <button onclick="chooseAction('watch')" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition active:scale-95 flex items-center justify-center gap-2">
           <span>👀</span> Watch Tournament
@@ -336,7 +335,7 @@ Here is the fully updated code implementing the complete team creation, joining,
           <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
           <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
         </div>
-        
+
         <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
           <div class="flex items-center gap-2 mb-1">
             <span class="text-amber-400 text-sm">🔔</span>
@@ -345,7 +344,7 @@ Here is the fully updated code implementing the complete team creation, joining,
           <p class="text-[11px] text-slate-300">Your team will be placed on the waitlist until someone requests to join.</p>
         </div>
 
-        <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create & Look for Teammate</button>
+        <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create &amp; Look for Teammate</button>
       </form>
     </div>
   </div>
@@ -387,12 +386,12 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </div>
 
-  <!-- FULL-BLEED UNRESTRICTED 2D SPATIAL CANVAS -->
+  <!-- FULL-BLEED 2D SPATIAL CANVAS -->
   <div id="stage">
     <div id="spatial-grid"></div>
     <div id="world">
       <div id="pyramid-stage">
-        
+
         <!-- Floating Panel: Teams (Left) -->
         <div id="team-panel" class="floating-panel">
           <div class="floating-panel-header text-[#00F5D4]">
@@ -428,7 +427,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     <p class="font-display text-sm text-slate-300 tracking-wide">Syncing Live Bracket...</p>
   </div>
 
-  <!-- EMPTY STATE OVERLAY (When 0 teams are registered) -->
+  <!-- EMPTY STATE OVERLAY -->
   <div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 text-center z-20 pointer-events-none">
     <div class="pointer-events-auto max-w-md flex flex-col items-center bg-[#101522]/85 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
       <div class="mb-4 hostel-logo-glow">
@@ -452,7 +451,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </div>
 
-  <!-- FLOATING TOP HEADER BAR (Co-Branded: 1he One HOSTEL × RACK//UP) -->
+  <!-- FLOATING TOP HEADER BAR -->
   <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <div class="shrink-0 hostel-logo-glow flex items-center">
@@ -506,7 +505,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </header>
 
-  <!-- COLLAPSIBLE LIVE TABLES & APPROX. PLAY TIME QUEUE HUD BAR -->
+  <!-- COLLAPSIBLE LIVE TABLES & QUEUE HUD BAR -->
   <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
     <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
       <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
@@ -594,9 +593,9 @@ Here is the fully updated code implementing the complete team creation, joining,
       <div class="text-3xl mb-2">🔒</div>
       <h3 class="font-display font-bold text-xl text-white mb-1">Host Verification</h3>
       <p class="text-xs text-slate-400 mb-5">Enter the 4-digit PIN to unlock Host Mode.</p>
-      
+
       <input type="password" id="host-pin-input" maxlength="4" placeholder="••••" class="w-full h-14 text-center text-3xl font-mono tracking-[0.5em] bg-[#07090F] border border-white/15 rounded-xl mb-5 focus:outline-none focus:border-[#FFD166] text-white placeholder:text-slate-700" />
-      
+
       <div class="flex gap-2.5">
         <button onclick="closePinModal()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition active:scale-95">Cancel</button>
         <button onclick="verifyHostPin()" class="flex-1 py-3 rounded-xl bg-[#FFD166] hover:bg-amber-400 text-[#07090F] font-display font-bold text-sm transition active:scale-95">Unlock</button>
@@ -604,7 +603,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </div>
 
-  <!-- HOST EDIT TEAMS MODAL -->
+  <!-- HOST EDIT MODAL -->
   <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
     <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
       <div class="flex items-center justify-between mb-4">
@@ -626,7 +625,7 @@ Here is the fully updated code implementing the complete team creation, joining,
       <!-- Teams Tab -->
       <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-2">
         <div id="edit-teams-list" class="space-y-2"></div>
-        
+
         <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
           <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team manually</div>
           <div class="flex flex-col sm:flex-row gap-2 mb-2">
@@ -704,7 +703,7 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </div>
 
-  <!-- PERMANENT WEBSITE QR CODE MODAL (Base Webpage URL Only) -->
+  <!-- PERMANENT WEBSITE QR CODE MODAL -->
   <div id="qr-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
     <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
       <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">✕</button>
@@ -766,9 +765,16 @@ Here is the fully updated code implementing the complete team creation, joining,
     </div>
   </div>
 
-  <!-- APPLICATION & UNRESTRICTED 2D SPATIAL CAMERA + MQTT REAL-TIME SYNC LOGIC -->
+  <!-- ============================================================
+       APPLICATION LOGIC
+       ============================================================ -->
   <script>
-    // --- 1. ZERO-CONFIG MQTT OVER SECURE WEBSOCKETS SYNC ENGINE ---
+  (function () {
+    'use strict';
+
+    /* ==========================================================
+       1. MQTT REAL-TIME SYNC ENGINE
+       ========================================================== */
     const MQTT_BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
@@ -779,9 +785,12 @@ Here is the fully updated code implementing the complete team creation, joining,
     let brokerIndex = 0;
     let activeTopic = '';
     let connectionStatus = 'connecting';
+    let pendingInitialPublish = false;
     const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 
-    // --- 2. APPLICATION STATE ---
+    /* ==========================================================
+       2. APPLICATION STATE
+       ========================================================== */
     const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
     let selectedEmblemIdx = 0;
 
@@ -804,22 +813,39 @@ Here is the fully updated code implementing the complete team creation, joining,
     let activeTierFilter = -1;
     let celebratedChampionId = null;
     let lastBracketSize = 0;
-    let currentEditTab = 'teams';
+    let hasEnteredRoom = false;
+    let actionPromptShown = false;
 
-    function getMyTeamId() {
-      return localStorage.getItem('rackup_myteam_' + state.roomCode);
+    /* ---------- tiny helpers ---------- */
+    function escapeHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
     }
+
+    function getMyTeamId() { return localStorage.getItem('rackup_myteam_' + state.roomCode); }
     function setMyTeamId(id) {
       if (id) localStorage.setItem('rackup_myteam_' + state.roomCode, id);
       else localStorage.removeItem('rackup_myteam_' + state.roomCode);
     }
+    function getPendingTeamId() { return localStorage.getItem('rackup_pending_' + state.roomCode); }
+    function setPendingTeamId(id) {
+      if (id) localStorage.setItem('rackup_pending_' + state.roomCode, id);
+      else localStorage.removeItem('rackup_pending_' + state.roomCode);
+    }
 
-    // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE ---
+    function deviceHasTeam() {
+      const myId = getMyTeamId();
+      if (myId && state.teams.some(t => t.id === myId)) return true;
+      return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
+    }
+
+    /* ==========================================================
+       3. CAMERA
+       ========================================================== */
     const MIN_ZOOM = 0.15;
     const MAX_ZOOM = 3.0;
-    let camX = 0;
-    let camY = 0;
-    let camZ = 1;
+    let camX = 0, camY = 0, camZ = 1;
     let animFrameId = null;
     let inertiaFrameId = null;
 
@@ -828,17 +854,13 @@ Here is the fully updated code implementing the complete team creation, joining,
       const gridEl = document.getElementById('spatial-grid');
       const zoomBtn = document.getElementById('zoom-readout-btn');
 
-      if (worldEl) {
-        worldEl.style.transform = `translate3d(${camX}px, ${camY}px, 0) scale(${camZ})`;
-      }
+      if (worldEl) worldEl.style.transform = `translate3d(${camX}px, ${camY}px, 0) scale(${camZ})`;
       if (gridEl) {
         const scaledStep = Math.max(12, 36 * camZ);
         gridEl.style.backgroundSize = `${scaledStep}px ${scaledStep}px`;
         gridEl.style.backgroundPosition = `${camX}px ${camY}px`;
       }
-      if (zoomBtn) {
-        zoomBtn.textContent = `${Math.round(camZ * 100)}%`;
-      }
+      if (zoomBtn) zoomBtn.textContent = `${Math.round(camZ * 100)}%`;
     }
 
     function stopAllCameraMotion() {
@@ -846,7 +868,8 @@ Here is the fully updated code implementing the complete team creation, joining,
       if (inertiaFrameId) { cancelAnimationFrame(inertiaFrameId); inertiaFrameId = null; }
     }
 
-    function animateCameraTo(targetX, targetY, targetZ, duration = 360) {
+    function animateCameraTo(targetX, targetY, targetZ, duration) {
+      duration = duration || 360;
       stopAllCameraMotion();
       const clampedZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZ));
       const startX = camX, startY = camY, startZ = camZ;
@@ -859,13 +882,14 @@ Here is the fully updated code implementing the complete team creation, joining,
         camY = startY + (targetY - startY) * ease;
         camZ = startZ + (clampedZ - startZ) * ease;
         updateWorldTransform();
-
         if (t < 1) {
           animFrameId = requestAnimationFrame(tick);
         } else {
           animFrameId = null;
-          const { rounds } = buildPyramidModel();
-          if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
+          try {
+            const rounds = buildPyramidModel().rounds;
+            if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
+          } catch (e) {}
         }
       }
       animFrameId = requestAnimationFrame(tick);
@@ -886,9 +910,7 @@ Here is the fully updated code implementing the complete team creation, joining,
       const cy = window.innerHeight / 2;
       const targetZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, +(camZ + delta).toFixed(2)));
       const ratio = targetZ / camZ;
-      const nextX = cx - (cx - camX) * ratio;
-      const nextY = cy - (cy - camY) * ratio;
-      animateCameraTo(nextX, nextY, targetZ, 220);
+      animateCameraTo(cx - (cx - camX) * ratio, cy - (cy - camY) * ratio, targetZ, 220);
     };
 
     function getTopHudOffset() {
@@ -902,17 +924,18 @@ Here is the fully updated code implementing the complete team creation, joining,
       return qBottom + 54;
     }
 
-    window.fitAllToViewport = function (animate = true) {
+    window.fitAllToViewport = function (animate) {
+      if (animate === undefined) animate = true;
       activeTierFilter = -1;
+      updateTierPillHighlight();
+
       const worldEl = document.getElementById('world');
       if (!worldEl || worldEl.offsetWidth === 0) return;
 
       const isMobile = window.innerWidth < 1024;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      
-      // Calculate actual size including floating panels
-      const ww = isMobile ? worldEl.offsetWidth : worldEl.offsetWidth + 600; // 300px per side
+      const ww = isMobile ? worldEl.offsetWidth : worldEl.offsetWidth + 600;
       const wh = worldEl.offsetHeight;
 
       const topSafe = getTopHudOffset();
@@ -921,16 +944,14 @@ Here is the fully updated code implementing the complete team creation, joining,
       const usableH = Math.max(200, vh - topSafe - bottomSafe);
 
       const fitScale = Math.max(MIN_ZOOM, Math.min(1.05, Math.min(usableW / ww, usableH / wh)));
-      
-      // Center the pyramid
-      const targetX = isMobile ? (vw - ww * fitScale) / 2 : (vw - ww * fitScale) / 2 + (300 * fitScale);
+
+      const targetX = isMobile
+        ? (vw - ww * fitScale) / 2
+        : (vw - ww * fitScale) / 2 + (300 * fitScale);
       const targetY = topSafe + (usableH - wh * fitScale) / 2;
 
-      updateTierPillHighlight();
-
-      if (animate) {
-        animateCameraTo(targetX, targetY, fitScale, 380);
-      } else {
+      if (animate) animateCameraTo(targetX, targetY, fitScale, 380);
+      else {
         stopAllCameraMotion();
         camX = targetX; camY = targetY; camZ = fitScale;
         updateWorldTransform();
@@ -941,9 +962,9 @@ Here is the fully updated code implementing the complete team creation, joining,
       activeTierFilter = roundIdx;
       updateTierPillHighlight();
 
-      requestAnimationFrame(() => {
+      requestAnimationFrame(function () {
         const worldEl = document.getElementById('world');
-        const target = document.getElementById(`tier-section-${roundIdx}`);
+        const target = document.getElementById('tier-section-' + roundIdx);
         if (!worldEl || !target) return;
 
         const vw = window.innerWidth;
@@ -959,80 +980,64 @@ Here is the fully updated code implementing the complete team creation, joining,
         const centerY = target.offsetTop + targetH / 2;
 
         const desiredZ = Math.max(MIN_ZOOM, Math.min(1.15, Math.min(usableW / targetW, usableH / targetH)));
-        const nextX = vw / 2 - centerX * desiredZ;
-        const nextY = topSafe + usableH / 2 - centerY * desiredZ;
-
-        animateCameraTo(nextX, nextY, desiredZ, 380);
+        animateCameraTo(vw / 2 - centerX * desiredZ, topSafe + usableH / 2 - centerY * desiredZ, desiredZ, 380);
       });
     };
 
-    // --- 4. GESTURE CONTROLLER ---
+    /* ==========================================================
+       4. GESTURE CONTROLLER
+       ========================================================== */
     const stageEl = document.getElementById('stage');
     const DRAG_THRESHOLD_PX = 8;
 
     let pointerDown = false;
     let isDragging = false;
-    let startPointerX = 0;
-    let startPointerY = 0;
-    let originCamX = 0;
-    let originCamY = 0;
-    let lastX = 0;
-    let lastY = 0;
-    let lastTime = 0;
-    let velX = 0;
-    let velY = 0;
+    let startPointerX = 0, startPointerY = 0;
+    let originCamX = 0, originCamY = 0;
+    let lastX = 0, lastY = 0, lastTime = 0;
+    let velX = 0, velY = 0;
     let blockNextClick = false;
 
     function launchInertia() {
       if (Math.hypot(velX, velY) < 0.12) return;
       function step() {
-        velX *= 0.92;
-        velY *= 0.92;
-        camX += velX * 16;
-        camY += velY * 16;
+        velX *= 0.92; velY *= 0.92;
+        camX += velX * 16; camY += velY * 16;
         updateWorldTransform();
-        if (Math.hypot(velX, velY) > 0.03) {
-          inertiaFrameId = requestAnimationFrame(step);
-        } else {
-          inertiaFrameId = null;
-        }
+        if (Math.hypot(velX, velY) > 0.03) inertiaFrameId = requestAnimationFrame(step);
+        else inertiaFrameId = null;
       }
       inertiaFrameId = requestAnimationFrame(step);
     }
 
-    stageEl.addEventListener('click', (e) => {
+    stageEl.addEventListener('click', function (e) {
       if (blockNextClick) {
-        e.stopPropagation();
-        e.preventDefault();
+        e.stopPropagation(); e.preventDefault();
         blockNextClick = false;
       }
     }, true);
 
-    stageEl.addEventListener('dblclick', (e) => {
+    stageEl.addEventListener('dblclick', function (e) {
       if (e.target.closest('button, input, form, .floating-panel')) return;
       stopAllCameraMotion();
       const targetZ = camZ < 1.35 ? Math.min(MAX_ZOOM, camZ * 1.65) : 0.85;
       const ratio = targetZ / camZ;
-      const nextX = e.clientX - (e.clientX - camX) * ratio;
-      const nextY = e.clientY - (e.clientY - camY) * ratio;
-      animateCameraTo(nextX, nextY, targetZ, 300);
+      animateCameraTo(e.clientX - (e.clientX - camX) * ratio, e.clientY - (e.clientY - camY) * ratio, targetZ, 300);
     });
 
-    stageEl.addEventListener('mousedown', (e) => {
+    stageEl.addEventListener('mousedown', function (e) {
       if (e.button !== 0 || e.target.closest('.floating-panel')) return;
       stopAllCameraMotion();
       pointerDown = true;
       isDragging = false;
-      startPointerX = e.clientX;
-      startPointerY = e.clientY;
-      originCamX = camX;
-      originCamY = camY;
+      startPointerX = e.clientX; startPointerY = e.clientY;
+      originCamX = camX; originCamY = camY;
       lastX = e.clientX; lastY = e.clientY;
       lastTime = performance.now();
       velX = 0; velY = 0;
     });
 
-    window.addEventListener('mousemove', (e) => {
+    window.addEventListener('mousemove', function (e) {
       if (!pointerDown) return;
       const dx = e.clientX - startPointerX;
       const dy = e.clientY - startPointerY;
@@ -1049,50 +1054,40 @@ Here is the fully updated code implementing the complete team creation, joining,
         velX = (e.clientX - lastX) / dt;
         velY = (e.clientY - lastY) / dt;
         lastX = e.clientX; lastY = e.clientY; lastTime = now;
-
         camX = originCamX + dx;
         camY = originCamY + dy;
         updateWorldTransform();
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', function () {
       if (!pointerDown) return;
       pointerDown = false;
       stageEl.classList.remove('is-panning');
       if (isDragging) {
         blockNextClick = true;
-        setTimeout(() => { blockNextClick = false; }, 60);
+        setTimeout(function () { blockNextClick = false; }, 60);
         launchInertia();
       }
       isDragging = false;
     });
 
-    stageEl.addEventListener('wheel', (e) => {
+    stageEl.addEventListener('wheel', function (e) {
       if (e.target.closest('.floating-panel')) return;
       e.preventDefault();
       stopAllCameraMotion();
-      const zoomFactor = Math.exp(-e.deltaY * 0.0022);
-      zoomAtFocalPoint(camZ * zoomFactor, e.clientX, e.clientY);
+      zoomAtFocalPoint(camZ * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY);
     }, { passive: false });
 
     let touchState = 'none';
-    let pinchStartDist = 0;
-    let pinchStartZoom = 1;
-    let prevPinchMidX = 0;
-    let prevPinchMidY = 0;
-    let lastTapTime = 0;
-    let lastTapX = 0;
-    let lastTapY = 0;
+    let pinchStartDist = 0, pinchStartZoom = 1;
+    let prevPinchMidX = 0, prevPinchMidY = 0;
+    let lastTapTime = 0, lastTapX = 0, lastTapY = 0;
 
-    function getTouchDist(t1, t2) {
-      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-    }
-    function getTouchMid(t1, t2) {
-      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
-    }
+    function getTouchDist(t1, t2) { return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); }
+    function getTouchMid(t1, t2) { return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 }; }
 
-    stageEl.addEventListener('touchstart', (e) => {
+    stageEl.addEventListener('touchstart', function (e) {
       if (e.target.closest('.floating-panel')) return;
       stopAllCameraMotion();
       if (e.touches.length === 1) {
@@ -1115,17 +1110,13 @@ Here is the fully updated code implementing the complete team creation, joining,
       }
     }, { passive: true });
 
-    stageEl.addEventListener('touchmove', (e) => {
+    stageEl.addEventListener('touchmove', function (e) {
       if (e.target.closest('.floating-panel')) return;
       if (touchState === 'pan' && e.touches.length === 1) {
         const t = e.touches[0];
         const dx = t.clientX - startPointerX;
         const dy = t.clientY - startPointerY;
-
-        if (!isDragging && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) {
-          isDragging = true;
-        }
-
+        if (!isDragging && Math.hypot(dx, dy) >= DRAG_THRESHOLD_PX) isDragging = true;
         if (isDragging) {
           e.preventDefault();
           const now = performance.now();
@@ -1133,7 +1124,6 @@ Here is the fully updated code implementing the complete team creation, joining,
           velX = (t.clientX - lastX) / dt;
           velY = (t.clientY - lastY) / dt;
           lastX = t.clientX; lastY = t.clientY; lastTime = now;
-
           camX = originCamX + dx;
           camY = originCamY + dy;
           updateWorldTransform();
@@ -1143,23 +1133,20 @@ Here is the fully updated code implementing the complete team creation, joining,
         const t1 = e.touches[0], t2 = e.touches[1];
         const dist = Math.max(10, getTouchDist(t1, t2));
         const mid = getTouchMid(t1, t2);
-
         camX += mid.x - prevPinchMidX;
         camY += mid.y - prevPinchMidY;
         prevPinchMidX = mid.x; prevPinchMidY = mid.y;
-
-        const targetZ = pinchStartZoom * (dist / pinchStartDist);
-        zoomAtFocalPoint(targetZ, mid.x, mid.y);
+        zoomAtFocalPoint(pinchStartZoom * (dist / pinchStartDist), mid.x, mid.y);
       }
     }, { passive: false });
 
-    stageEl.addEventListener('touchend', (e) => {
+    stageEl.addEventListener('touchend', function (e) {
       if (e.target.closest('.floating-panel')) return;
       if (e.touches.length === 0) {
         if (touchState === 'pan') {
           if (isDragging) {
             blockNextClick = true;
-            setTimeout(() => { blockNextClick = false; }, 60);
+            setTimeout(function () { blockNextClick = false; }, 60);
             launchInertia();
           } else {
             const now = performance.now();
@@ -1167,9 +1154,11 @@ Here is the fully updated code implementing the complete team creation, joining,
               if (!e.target.closest('button, input, form')) {
                 const targetZ = camZ < 1.35 ? Math.min(MAX_ZOOM, camZ * 1.65) : 0.85;
                 const ratio = targetZ / camZ;
-                const nextX = startPointerX - (startPointerX - camX) * ratio;
-                const nextY = startPointerY - (startPointerY - camY) * ratio;
-                animateCameraTo(nextX, nextY, targetZ, 300);
+                animateCameraTo(
+                  startPointerX - (startPointerX - camX) * ratio,
+                  startPointerY - (startPointerY - camY) * ratio,
+                  targetZ, 300
+                );
               }
               lastTapTime = 0;
             } else {
@@ -1192,13 +1181,17 @@ Here is the fully updated code implementing the complete team creation, joining,
       }
     });
 
-    window.addEventListener('resize', () => {
+    window.addEventListener('resize', function () {
       getTopHudOffset();
-      const { rounds } = buildPyramidModel();
-      if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
+      try {
+        const rounds = buildPyramidModel().rounds;
+        if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
+      } catch (e) {}
     });
 
-    // --- 5. MQTT REAL-TIME SYNC & LOCALSTORAGE PERSISTENCE ---
+    /* ==========================================================
+       5. PERSISTENCE + MQTT
+       ========================================================== */
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -1206,8 +1199,8 @@ Here is the fully updated code implementing the complete team creation, joining,
       return code;
     }
 
-    function getBaseWebsiteUrl() { return `${window.location.origin}${window.location.pathname}`; }
-    function getLocalStorageKey(code) { return `rackup_1heone_room_${code.toUpperCase()}`; }
+    function getBaseWebsiteUrl() { return window.location.origin + window.location.pathname; }
+    function getLocalStorageKey(code) { return 'rackup_1heone_room_' + code.toUpperCase(); }
 
     function loadCachedRoom(code) {
       try {
@@ -1221,19 +1214,17 @@ Here is the fully updated code implementing the complete team creation, joining,
 
     function setConnectionStatus(status) {
       connectionStatus = status;
-      const modalBadge = document.getElementById('modal-sync-status');
-
-      if (modalBadge) {
-        if (status === 'connected') {
-          modalBadge.className = 'text-[11px] font-mono text-emerald-400';
-          modalBadge.textContent = '● Live MQTT Sync';
-        } else if (status === 'connecting') {
-          modalBadge.className = 'text-[11px] font-mono text-amber-300';
-          modalBadge.textContent = '● Connecting...';
-        } else {
-          modalBadge.className = 'text-[11px] font-mono text-rose-300';
-          modalBadge.textContent = '● Offline (Local Cache)';
-        }
+      const badge = document.getElementById('modal-sync-status');
+      if (!badge) return;
+      if (status === 'connected') {
+        badge.className = 'text-[11px] font-mono text-emerald-400';
+        badge.textContent = '● Live MQTT Sync';
+      } else if (status === 'connecting') {
+        badge.className = 'text-[11px] font-mono text-amber-300';
+        badge.textContent = '● Connecting...';
+      } else {
+        badge.className = 'text-[11px] font-mono text-rose-300';
+        badge.textContent = '● Offline (Local Cache)';
       }
     }
 
@@ -1246,30 +1237,39 @@ Here is the fully updated code implementing the complete team creation, joining,
 
       try {
         mqttClient = mqtt.connect(brokerUrl, {
-          clientId: `rackup_${clientInstanceId}_${Math.floor(Math.random() * 1000)}`,
+          clientId: 'rackup_' + clientInstanceId + '_' + Math.floor(Math.random() * 1000),
           clean: true,
           connectTimeout: 7000,
           reconnectPeriod: 3500
         });
 
-        mqttClient.on('connect', () => {
+        mqttClient.on('connect', function () {
           setConnectionStatus('connected');
           if (activeTopic) {
             mqttClient.subscribe(activeTopic, { qos: 1 });
-            if (!state.updatedAt) publishState(state);
+            if (pendingInitialPublish) {
+              pendingInitialPublish = false;
+              publishState(state);
+            }
           }
         });
 
-        mqttClient.on('reconnect', () => setConnectionStatus('connecting'));
-        mqttClient.on('offline', () => setConnectionStatus('offline'));
-        mqttClient.on('error', () => { brokerIndex++; setConnectionStatus('offline'); });
+        mqttClient.on('reconnect', function () { setConnectionStatus('connecting'); });
+        mqttClient.on('offline', function () { setConnectionStatus('offline'); });
+        mqttClient.on('error', function () {
+          brokerIndex++;
+          setConnectionStatus('offline');
+          try { mqttClient.end(true); } catch (e) {}
+          mqttClient = null;
+          setTimeout(initMqttClient, 1500);
+        });
 
-        mqttClient.on('message', (topic, payloadBuffer) => {
+        mqttClient.on('message', function (topic, payloadBuffer) {
           if (topic !== activeTopic) return;
           try {
             const incoming = JSON.parse(payloadBuffer.toString());
             if (!incoming || incoming.roomCode !== state.roomCode) return;
-            if (incoming.senderId === clientInstanceId && incoming.updatedAt <= state.updatedAt) return;
+            if (incoming.senderId === clientInstanceId) return;
 
             if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
               state = {
@@ -1287,19 +1287,22 @@ Here is the fully updated code implementing the complete team creation, joining,
               saveCachedRoom(state);
               renderApp();
             }
-          } catch (err) {}
+          } catch (err) { /* ignore malformed payloads */ }
         });
       } catch (e) {
         setConnectionStatus('offline');
       }
     }
 
-    function connectToRoom(code, isFreshHost = false) {
+    function connectToRoom(code, isFreshHost) {
       code = code.toUpperCase();
       const prevTopic = activeTopic;
-      activeTopic = `${TOPIC_PREFIX}${code}`;
+      activeTopic = TOPIC_PREFIX + code;
 
-      // Check if this device is authorized as host
+      if (prevTopic !== activeTopic) {
+        localStorage.removeItem('rackup_watch_' + code);
+      }
+
       const localHostFlag = localStorage.getItem('rackup_host_' + code) === 'true';
       if (isFreshHost) {
         isHost = true;
@@ -1308,18 +1311,19 @@ Here is the fully updated code implementing the complete team creation, joining,
         isHost = localHostFlag;
       }
 
-      // Clear watch flag if switching rooms
-      if (prevTopic !== activeTopic) {
-        localStorage.removeItem('rackup_watch_' + code);
-      }
-
       updateRoomCodeUI(code);
       celebratedChampionId = null;
       lastBracketSize = 0;
+      actionPromptShown = false;
+      hasEnteredRoom = true;
 
       const cached = loadCachedRoom(code);
       if (isFreshHost) {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', matchups: {}, updatedAt: Date.now() };
+        state = {
+          roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
+          teams: [], results: {}, history: [], matchTimers: {},
+          hostPin: '1234', matchups: {}, updatedAt: Date.now()
+        };
         saveCachedRoom(state);
       } else if (cached) {
         state = {
@@ -1335,15 +1339,25 @@ Here is the fully updated code implementing the complete team creation, joining,
           updatedAt: cached.updatedAt || 0
         };
       } else {
-        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, teams: [], results: {}, history: [], matchTimers: {}, hostPin: '1234', matchups: {}, updatedAt: 0 };
+        state = {
+          roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
+          teams: [], results: {}, history: [], matchTimers: {},
+          hostPin: '1234', matchups: {}, updatedAt: 0
+        };
       }
 
       if (mqttClient && mqttClient.connected) {
-        if (prevTopic && prevTopic !== activeTopic) mqttClient.unsubscribe(prevTopic);
+        if (prevTopic && prevTopic !== activeTopic) {
+          try { mqttClient.unsubscribe(prevTopic); } catch (e) {}
+        }
         mqttClient.subscribe(activeTopic, { qos: 1 });
         if (isFreshHost) publishState(state);
-      } else if (!mqttClient) {
-        initMqttClient();
+      } else {
+        if (isFreshHost) pendingInitialPublish = true;
+        if (!mqttClient) initMqttClient();
+        else if (mqttClient && mqttClient.connected === false) {
+          try { mqttClient.subscribe(activeTopic, { qos: 1 }); } catch (e) {}
+        }
       }
 
       updateAdminUI();
@@ -1351,10 +1365,9 @@ Here is the fully updated code implementing the complete team creation, joining,
     }
 
     function publishState(nextState) {
-      state = { ...nextState, updatedAt: Date.now(), senderId: clientInstanceId };
+      state = Object.assign({}, nextState, { updatedAt: Date.now(), senderId: clientInstanceId });
       saveCachedRoom(state);
       renderApp();
-
       if (mqttClient && mqttClient.connected && activeTopic) {
         try {
           mqttClient.publish(activeTopic, JSON.stringify(state), { qos: 1, retain: true });
@@ -1362,37 +1375,64 @@ Here is the fully updated code implementing the complete team creation, joining,
       }
     }
 
-    // --- 6. ENTRY GATE & CODE NAVIGATION ---
+    function updateRoomCodeUI(code) {
+      const h = document.getElementById('header-room-code');
+      const m = document.getElementById('modal-current-code');
+      const e = document.getElementById('empty-room-code');
+      const r = document.getElementById('reset-room-label');
+      const q = document.getElementById('qr-modal-room-code');
+      if (h) h.textContent = code;
+      if (m) m.textContent = code;
+      if (e) e.textContent = code;
+      if (r) r.textContent = code;
+      if (q) q.textContent = code;
+    }
+
+    /* ==========================================================
+       6. ENTRY GATE
+       ========================================================== */
     window.enterRoomFromGate = function () {
       const input = document.getElementById('entry-code-input');
       const code = input.value.trim().toUpperCase();
       if (!/^[A-Z0-9]{4}$/.test(code)) {
-        showToast("Enter a 4-character tournament code", "error");
+        showToast('Enter a 4-character tournament code', 'error');
         input.focus();
         return;
       }
       isAdminMode = false;
       document.getElementById('entry-modal').classList.add('hidden');
-      connectToRoom(code);
-      showToast(`Connected to room ${code}`, "success");
+      connectToRoom(code, false);
+      showToast('Connected to room ' + code, 'success');
     };
 
     window.hostNewFromGate = function () {
       const codeInput = document.getElementById('host-new-code');
-      const rawCode = codeInput.value.trim().toUpperCase();
-      const code = /^[A-Z0-9]{4}$/.test(rawCode) ? rawCode : generateRoomCode();
+      const raw = codeInput.value.trim().toUpperCase();
+      const code = /^[A-Z0-9]{4}$/.test(raw) ? raw : generateRoomCode();
 
       isAdminMode = true;
       document.getElementById('entry-modal').classList.add('hidden');
       connectToRoom(code, true);
-      showToast(`👑 Hosting ${code} — Host Mode ON`, "gold");
+      showToast('👑 Hosting ' + code + ' — Host Mode ON', 'gold');
     };
 
-    // --- 7. PYRAMID BRACKET & QUEUE ---
+    /* ==========================================================
+       7. BRACKET MODEL
+       ========================================================== */
     function getBracketSize(teamCount) {
       if (teamCount <= 4) return 4;
       if (teamCount <= 8) return 8;
-      return 16;
+      if (teamCount <= 16) return 16;
+      return 32;
+    }
+
+    function getSeedSlots(size) {
+      let arr = [0, 1];
+      while (arr.length < size) {
+        const doubled = arr.map(function (x) { return x * 2; });
+        arr = doubled.concat(doubled.map(function (x) { return x + 1; }));
+      }
+      return arr;
     }
 
     function getRoundLabel(roundIdx, totalRounds) {
@@ -1400,7 +1440,7 @@ Here is the fully updated code implementing the complete team creation, joining,
       if (fromTop === 0) return '👑 GRAND FINAL';
       if (fromTop === 1) return '🔥 SEMIFINALS';
       if (fromTop === 2) return '⚡ QUARTERFINALS';
-      return `🎱 ROUND ${roundIdx + 1}`;
+      return '🎱 ROUND ' + (roundIdx + 1);
     }
 
     function getShortRoundLabel(roundIdx, totalRounds) {
@@ -1408,82 +1448,92 @@ Here is the fully updated code implementing the complete team creation, joining,
       if (fromTop === 0) return 'Grand Final';
       if (fromTop === 1) return 'Semifinals';
       if (fromTop === 2) return 'Quarterfinals';
-      return `Round ${roundIdx + 1}`;
+      return 'Round ' + (roundIdx + 1);
     }
 
-    function getSeedSlots(size) {
-      if (size === 4) return [0, 2, 1, 3];
-      if (size === 8) return [0, 4, 2, 6, 1, 5, 3, 7];
-      return [0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15];
+    function makeMatch(id, roundIdx, matchIdx, teamA, teamB, allowByes) {
+      let winnerId = state.results[id] || null;
+      if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
+
+      let isBye = false;
+      if (!winnerId && allowByes) {
+        if (teamA && !teamB) { winnerId = teamA.id; isBye = true; }
+        else if (!teamA && teamB) { winnerId = teamB.id; isBye = true; }
+      }
+      return { id: id, roundIdx: roundIdx, matchIdx: matchIdx, teamA: teamA, teamB: teamB, winnerId: winnerId, isBye: isBye };
     }
 
     function buildPyramidModel() {
-      // Only count active teams for bracket sizing
-      const activeTeams = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== "");
+      const activeTeams = state.teams.filter(function (t) {
+        return !t.dq && t.p2 && String(t.p2).trim() !== '';
+      });
       const count = activeTeams.length;
-      
-      if (count === 0) return { rounds: [], bracketSize: 4, champion: null, activeTeams };
+      if (count === 0) return { rounds: [], bracketSize: 4, champion: null, activeTeams: activeTeams };
 
       const bracketSize = getBracketSize(count);
       const totalRounds = Math.log2(bracketSize);
       const seedOrder = getSeedSlots(bracketSize);
       const slots = new Array(bracketSize).fill(null);
 
-      activeTeams.forEach((team, idx) => {
+      activeTeams.forEach(function (team, idx) {
         if (idx < bracketSize) slots[seedOrder[idx]] = team;
       });
 
+      const allowByes = count >= 2;
       const rounds = [];
+
       const round0 = [];
       for (let m = 0; m < bracketSize / 2; m++) {
-        const matchId = `r0_m${m}`;
+        const matchId = 'r0_m' + m;
         let teamA = slots[m * 2];
         let teamB = slots[m * 2 + 1];
-        
+
         if (state.matchups && state.matchups[matchId]) {
-          const mData = state.matchups[matchId];
-          teamA = activeTeams.find(t => t.id === mData[0]) || null;
-          teamB = activeTeams.find(t => t.id === mData[1]) || null;
+          const md = state.matchups[matchId];
+          teamA = activeTeams.find(function (t) { return t.id === md[0]; }) || null;
+          teamB = activeTeams.find(function (t) { return t.id === md[1]; }) || null;
         }
-
-        let winnerId = state.results[matchId] || null;
-        if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
-
-        round0.push({ id: matchId, roundIdx: 0, matchIdx: m, teamA, teamB, winnerId });
+        round0.push(makeMatch(matchId, 0, m, teamA, teamB, allowByes));
       }
       rounds.push(round0);
 
       for (let r = 1; r < totalRounds; r++) {
         const prev = rounds[r - 1];
-        const matchCount = prev.length / 2;
         const curr = [];
-
-        for (let m = 0; m < matchCount; m++) {
-          const matchId = `r${r}_m${m}`;
-          const leftFeeder = prev[m * 2];
-          const rightFeeder = prev[m * 2 + 1];
-          const teamA = leftFeeder.winnerId ? activeTeams.find(t => t.id === leftFeeder.winnerId) || null : null;
-          const teamB = rightFeeder.winnerId ? activeTeams.find(t => t.id === rightFeeder.winnerId) || null : null;
-
-          let winnerId = state.results[matchId] || null;
-          if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
-
-          curr.push({ id: matchId, roundIdx: r, matchIdx: m, teamA, teamB, winnerId });
+        for (let m = 0; m < prev.length / 2; m++) {
+          const left = prev[m * 2];
+          const right = prev[m * 2 + 1];
+          const teamA = left.winnerId ? (activeTeams.find(function (t) { return t.id === left.winnerId; }) || null) : null;
+          const teamB = right.winnerId ? (activeTeams.find(function (t) { return t.id === right.winnerId; }) || null) : null;
+          curr.push(makeMatch('r' + r + '_m' + m, r, m, teamA, teamB, allowByes));
         }
         rounds.push(curr);
       }
 
       const finalMatch = rounds[rounds.length - 1][0];
-      const champion = finalMatch && finalMatch.winnerId ? activeTeams.find(t => t.id === finalMatch.winnerId) || null : null;
+      const champion = (finalMatch && finalMatch.winnerId)
+        ? (activeTeams.find(function (t) { return t.id === finalMatch.winnerId; }) || null)
+        : null;
 
-      return { rounds, bracketSize, champion, activeTeams };
+      return { rounds: rounds, bracketSize: bracketSize, champion: champion, activeTeams: activeTeams };
+    }
+
+    function pruneResults() {
+      let changed = false;
+      const rounds = buildPyramidModel().rounds;
+      rounds.forEach(function (round) {
+        round.forEach(function (m) {
+          if (state.results[m.id] && !m.winnerId) { delete state.results[m.id]; changed = true; }
+        });
+      });
+      return changed;
     }
 
     function computeMatchSchedule(rounds) {
       const scheduleMap = {};
       const playingNow = [];
       const upNext = [];
-      if (!rounds || rounds.length === 0) return { scheduleMap, playingNow, upNext };
+      if (!rounds || rounds.length === 0) return { scheduleMap: scheduleMap, playingNow: playingNow, upNext: upNext };
 
       const tables = state.tableCount === 2 ? 2 : 1;
       const totalRounds = rounds.length;
@@ -1500,41 +1550,46 @@ Here is the fully updated code implementing the complete team creation, joining,
 
       let assignedTables = 0;
       const waitingMatches = [];
-      for (const match of undecidedQueue) {
+      undecidedQueue.forEach(function (match) {
         const isReady = Boolean(match.teamA && match.teamB);
         if (isReady && assignedTables < tables) {
           assignedTables++;
-          const info = { status: 'playing', tableNum: assignedTables, roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match };
+          const info = {
+            status: 'playing', tableNum: assignedTables,
+            roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match: match
+          };
           scheduleMap[match.id] = info;
           playingNow.push(info);
         } else {
           waitingMatches.push(match);
         }
-      }
+      });
 
-      waitingMatches.forEach((match) => {
-        const info = { status: 'upcoming', roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match };
+      waitingMatches.forEach(function (match) {
+        const info = { status: 'upcoming', roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match: match };
         scheduleMap[match.id] = info;
         upNext.push(info);
       });
 
-      return { scheduleMap, playingNow, upNext };
+      return { scheduleMap: scheduleMap, playingNow: playingNow, upNext: upNext };
     }
 
-    // --- 8. RENDERING ---
+    /* ==========================================================
+       8. RENDERING
+       ========================================================== */
     window.toggleQueueExpanded = function () {
       isQueueExpanded = !isQueueExpanded;
       const body = document.getElementById('queue-expanded-body');
       const chevron = document.getElementById('queue-chevron');
       if (isQueueExpanded) { body.classList.remove('hidden'); chevron.textContent = '▲'; }
       else { body.classList.add('hidden'); chevron.textContent = '▼'; }
-      requestAnimationFrame(() => getTopHudOffset());
+      requestAnimationFrame(function () { getTopHudOffset(); });
     };
 
     window.setTableCount = function (count) {
       if (!isAdminMode) return;
-      publishState({ ...state, tableCount: count === 2 ? 2 : 1 });
-      showToast(`Updated to ${count} pool table${count > 1 ? 's' : ''}`, "info");
+      publishState(Object.assign({}, state, { tableCount: count === 2 ? 2 : 1 }));
+      showToast('Updated to ' + count + ' pool table' + (count > 1 ? 's' : ''), 'info');
     };
 
     function renderQueueHud(playingNow, upNext, champion) {
@@ -1546,8 +1601,8 @@ Here is the fully updated code implementing the complete team creation, joining,
 
       const tables = state.tableCount === 2 ? 2 : 1;
 
-      [1, 2].forEach(n => {
-        const btn = document.getElementById(`tbl-btn-${n}`);
+      [1, 2].forEach(function (n) {
+        const btn = document.getElementById('tbl-btn-' + n);
         if (btn) {
           btn.className = n === tables
             ? 'px-2 py-0.5 rounded-md font-mono font-bold text-[10px] bg-[#00F5D4] text-[#07090F]'
@@ -1555,109 +1610,99 @@ Here is the fully updated code implementing the complete team creation, joining,
         }
       });
 
-      playingCountEl.textContent = `${playingNow.length} active`;
-      upNextMetaEl.textContent = `${tables} Table${tables > 1 ? 's' : ''}`;
+      playingCountEl.textContent = playingNow.length + ' active';
+      upNextMetaEl.textContent = tables + ' Table' + (tables > 1 ? 's' : '');
 
       if (champion) {
-        summaryEl.innerHTML = `<span class="text-[#FFD166] font-bold">🏆 ${escapeHtml(champion.name)} are Champions!</span>`;
+        summaryEl.innerHTML = '<span class="text-[#FFD166] font-bold">🏆 ' + escapeHtml(champion.name) + ' are Champions!</span>';
       } else if (playingNow.length > 0) {
         const first = playingNow[0].match;
-        const extra = playingNow.length > 1 ? ` (+${playingNow.length - 1} more)` : '';
-        summaryEl.innerHTML = `<strong class="text-white">${escapeHtml(first.teamA.name)}</strong> vs <strong class="text-white">${escapeHtml(first.teamB.name)}</strong>${extra} · <span class="text-[#00F5D4]">${upNext.length} queued</span>`;
+        const extra = playingNow.length > 1 ? ' (+' + (playingNow.length - 1) + ' more)' : '';
+        summaryEl.innerHTML = '<strong class="text-white">' + escapeHtml(first.teamA.name) + '</strong> vs <strong class="text-white">' +
+          escapeHtml(first.teamB.name) + '</strong>' + extra + ' · <span class="text-[#00F5D4]">' + upNext.length + ' queued</span>';
       } else if (state.teams.length === 1) {
-        summaryEl.textContent = `1 team racked — waiting for 2nd team to start!`;
+        summaryEl.textContent = '1 team racked — waiting for a 2nd team to start!';
       } else {
-        summaryEl.textContent = `Tap "Play Tournament" to enter tonight's bracket`;
+        summaryEl.textContent = 'Tap "Play Tournament" to enter tonight\'s bracket';
       }
 
       if (playingNow.length === 0) {
-        playingListEl.innerHTML = `<div class="text-[11px] text-slate-500 italic py-1">No match on table right now</div>`;
+        playingListEl.innerHTML = '<div class="text-[11px] text-slate-500 italic py-1">No match on table right now</div>';
       } else {
-        playingListEl.innerHTML = playingNow.map(item => `
-          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
-            <div class="truncate">
-              <span class="font-mono text-[10px] font-bold text-emerald-300 mr-1.5">T${item.tableNum}</span>
-              <span class="font-semibold text-white">${escapeHtml(item.match.teamA.name)}</span>
-              <span class="text-slate-400 mx-1">vs</span>
-              <span class="font-semibold text-white">${escapeHtml(item.match.teamB.name)}</span>
-            </div>
-            <span class="text-[9px] font-mono uppercase text-emerald-300 shrink-0">${item.roundLabel}</span>
-          </div>
-        `).join('');
+        playingListEl.innerHTML = playingNow.map(function (item) {
+          return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">' +
+            '<div class="truncate">' +
+              '<span class="font-mono text-[10px] font-bold text-emerald-300 mr-1.5">T' + item.tableNum + '</span>' +
+              '<span class="font-semibold text-white">' + escapeHtml(item.match.teamA.name) + '</span>' +
+              '<span class="text-slate-400 mx-1">vs</span>' +
+              '<span class="font-semibold text-white">' + escapeHtml(item.match.teamB.name) + '</span>' +
+            '</div>' +
+            '<span class="text-[9px] font-mono uppercase text-emerald-300 shrink-0">' + item.roundLabel + '</span>' +
+          '</div>';
+        }).join('');
       }
 
       if (upNext.length === 0) {
-        upNextListEl.innerHTML = `<div class="text-[11px] text-slate-500 italic py-1">No queued matches</div>`;
+        upNextListEl.innerHTML = '<div class="text-[11px] text-slate-500 italic py-1">No queued matches</div>';
       } else {
-        upNextListEl.innerHTML = upNext.slice(0, 6).map(item => {
+        upNextListEl.innerHTML = upNext.slice(0, 6).map(function (item) {
           const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : '<span class="italic text-slate-500">TBD</span>';
           const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : '<span class="italic text-slate-500">TBD</span>';
-          return `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">
-              <div class="truncate">
-                <span class="font-medium text-slate-200">${nameA}</span>
-                <span class="text-slate-500 mx-1">vs</span>
-                <span class="font-medium text-slate-200">${nameB}</span>
-              </div>
-            </div>
-          `;
+          return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">' +
+            '<div class="truncate"><span class="font-medium text-slate-200">' + nameA + '</span>' +
+            '<span class="text-slate-500 mx-1">vs</span>' +
+            '<span class="font-medium text-slate-200">' + nameB + '</span></div></div>';
         }).join('');
       }
     }
 
     function renderFloatingPanels(playingNow, upNext, activeTeams) {
-      // Team Panel
       const teamCountEl = document.getElementById('team-panel-count');
       const teamListEl = document.getElementById('team-panel-body');
-      
+
       if (teamCountEl) teamCountEl.textContent = state.teams.length;
-      
+
       if (teamListEl) {
-        teamListEl.innerHTML = state.teams.map(t => {
-          let statusDot = 'bg-slate-500';
-          let statusText = '';
-          
-          if (t.dq) {
-            statusDot = 'bg-rose-500';
-            statusText = ' (DQ)';
-          } else if (t.needsTeammate) {
-            statusDot = 'bg-amber-400';
-            statusText = ' (Needs Teammate)';
-          } else {
-            const isPlaying = playingNow.some(p => p.match.teamA?.id === t.id || p.match.teamB?.id === t.id);
-            if (isPlaying) statusDot = 'bg-emerald-400 animate-pulse';
-          }
-          
-          return `
-            <div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/[0.03] border border-white/5 ${t.dq ? 'opacity-50' : ''}">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-1.5 h-1.5 rounded-full ${statusDot} shrink-0"></span>
-                <span class="text-xs text-white truncate ${t.dq ? 'line-through' : ''}">${escapeHtml(t.name)}<span class="text-[9px] text-slate-400 ml-1">${statusText}</span></span>
-              </div>
-              <span class="text-[10px] text-slate-500 shrink-0">${escapeHtml(t.emblem)}</span>
-            </div>
-          `;
-        }).join('');
+        if (state.teams.length === 0) {
+          teamListEl.innerHTML = '<div class="text-[10px] text-slate-500 italic text-center py-2">No teams yet</div>';
+        } else {
+          teamListEl.innerHTML = state.teams.map(function (t) {
+            let statusDot = 'bg-slate-500';
+            let statusText = '';
+            if (t.dq) { statusDot = 'bg-rose-500'; statusText = ' (DQ)'; }
+            else if (t.needsTeammate || !t.p2) { statusDot = 'bg-amber-400'; statusText = ' (Needs Teammate)'; }
+            else {
+              const isPlaying = playingNow.some(function (p) {
+                return (p.match.teamA && p.match.teamA.id === t.id) || (p.match.teamB && p.match.teamB.id === t.id);
+              });
+              if (isPlaying) statusDot = 'bg-emerald-400 animate-pulse';
+            }
+            return '<div class="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-white/[0.03] border border-white/5 ' + (t.dq ? 'opacity-50' : '') + '">' +
+              '<div class="flex items-center gap-2 min-w-0">' +
+                '<span class="w-1.5 h-1.5 rounded-full ' + statusDot + ' shrink-0"></span>' +
+                '<span class="text-xs text-white truncate ' + (t.dq ? 'line-through' : '') + '">' + escapeHtml(t.name) +
+                '<span class="text-[9px] text-slate-400 ml-1">' + statusText + '</span></span>' +
+              '</div>' +
+              '<span class="text-[10px] text-slate-500 shrink-0">' + escapeHtml(t.emblem || '🎱') + '</span>' +
+            '</div>';
+          }).join('');
+        }
       }
 
-      // Queue Panel
       const queuePanelBody = document.getElementById('queue-panel-body');
       const queueCount = document.getElementById('queue-panel-count');
-      
+
       if (queueCount) queueCount.textContent = upNext.length;
       if (queuePanelBody) {
         if (upNext.length === 0) {
-          queuePanelBody.innerHTML = `<div class="text-[10px] text-slate-500 italic text-center py-2">Queue empty</div>`;
+          queuePanelBody.innerHTML = '<div class="text-[10px] text-slate-500 italic text-center py-2">Queue empty</div>';
         } else {
-          queuePanelBody.innerHTML = upNext.slice(0, 8).map(item => {
+          queuePanelBody.innerHTML = upNext.slice(0, 8).map(function (item) {
             const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : 'TBD';
             const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : 'TBD';
-            return `
-              <div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-white/[0.03] border border-white/5">
-                <div class="text-[9px] font-mono text-amber-300 uppercase">${item.roundLabel}</div>
-                <div class="text-[11px] text-white truncate">${nameA} <span class="text-slate-500">vs</span> ${nameB}</div>
-              </div>
-            `;
+            return '<div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-white/[0.03] border border-white/5">' +
+              '<div class="text-[9px] font-mono text-amber-300 uppercase">' + item.roundLabel + '</div>' +
+              '<div class="text-[11px] text-white truncate">' + nameA + ' <span class="text-slate-500">vs</span> ' + nameB + '</div></div>';
           }).join('');
         }
       }
@@ -1665,116 +1710,147 @@ Here is the fully updated code implementing the complete team creation, joining,
 
     function updateTierPillHighlight() {
       const pills = document.querySelectorAll('[data-tier-pill]');
-      pills.forEach(btn => {
+      pills.forEach(function (btn) {
         const idx = Number(btn.getAttribute('data-tier-pill'));
         const isActive = idx === activeTierFilter;
-        btn.className = `px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95 ${
-          isActive
+        btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95 ' +
+          (isActive
             ? 'bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_12px_rgba(0,245,212,0.25)]'
-            : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
-        }`;
+            : 'bg-white/5 text-slate-400 hover:text-white border border-transparent');
       });
     }
 
+    function maybeShowActionModal() {
+      const modal = document.getElementById('action-modal');
+      if (!modal) return;
+
+      if (!hasEnteredRoom || isAdminMode || getMyTeamId() || getPendingTeamId() ||
+          localStorage.getItem('rackup_watch_' + state.roomCode) === 'true' || actionPromptShown) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        return;
+      }
+      actionPromptShown = true;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     function renderApp() {
-      const myTeamId = getMyTeamId();
-      const myTeam = state.teams.find(t => t.id === myTeamId);
-      
-      // If team was deleted, clear local state
-      if (myTeamId && !myTeam) {
-        setMyTeamId(null);
+      if (!state.history) state.history = [];
+      if (!state.matchTimers) state.matchTimers = {};
+
+      let myTeamId = getMyTeamId();
+      let myTeam = state.teams.find(function (t) { return t.id === myTeamId; });
+
+      // Recover team ownership if localStorage was cleared
+      if (!myTeam) {
+        const owned = state.teams.find(function (t) { return t.deviceId === clientInstanceId; });
+        if (owned) { myTeamId = owned.id; myTeam = owned; setMyTeamId(owned.id); }
       }
-      
-      // Auto-join if accepted
+
+      // Team removed from bracket → clear local ownership
+      if (myTeamId && !myTeam) { setMyTeamId(null); myTeamId = null; }
+
+      // Auto-join when a captain accepted our request
       if (!myTeamId) {
-        const joinedTeam = state.teams.find(t => t.p2DeviceId === clientInstanceId);
-        if (joinedTeam) {
-          setMyTeamId(joinedTeam.id);
+        const joined = state.teams.find(function (t) { return t.p2DeviceId === clientInstanceId; });
+        if (joined) {
+          setMyTeamId(joined.id);
+          setPendingTeamId(null);
+          myTeam = joined;
           document.getElementById('action-modal').classList.add('hidden');
-          showToast(`You joined ${joinedTeam.name}!`, "success");
+          document.getElementById('action-modal').classList.remove('flex');
+          showToast('You joined ' + joined.name + '!', 'success');
         }
       }
 
-      // Handle pending requests UI
-      const pendingTeamId = localStorage.getItem('rackup_pending_' + state.roomCode);
-      if (pendingTeamId) {
-        const pTeam = state.teams.find(t => t.id === pendingTeamId);
-        if (!pTeam || !pTeam.requests || !pTeam.requests.some(r => r.deviceId === clientInstanceId)) {
-          localStorage.removeItem('rackup_pending_' + state.roomCode);
-        } else {
-          document.getElementById('action-modal').classList.add('hidden');
-        }
+      // Validate pending request
+      const pendingId = getPendingTeamId();
+      if (pendingId) {
+        const pTeam = state.teams.find(function (t) { return t.id === pendingId; });
+        const stillPending = pTeam && pTeam.requests && pTeam.requests.some(function (r) { return r.deviceId === clientInstanceId; });
+        if (!stillPending) setPendingTeamId(null);
       }
 
-      // Update Dock Buttons
-      if (myTeam) {
-        document.getElementById('dock-play-btn').classList.add('hidden');
-        document.getElementById('dock-my-team-btn').classList.remove('hidden');
-      } else {
-        document.getElementById('dock-play-btn').classList.remove('hidden');
-        document.getElementById('dock-my-team-btn').classList.add('hidden');
-      }
+      // Dock buttons
+      const dockPlay = document.getElementById('dock-play-btn');
+      const dockTeam = document.getElementById('dock-my-team-btn');
+      if (myTeam) { dockPlay.classList.add('hidden'); dockTeam.classList.remove('hidden'); }
+      else { dockPlay.classList.remove('hidden'); dockTeam.classList.add('hidden'); }
 
-      // Update Requests Bell
+      // Requests bell
       const reqBtn = document.getElementById('requests-btn');
+      const badge = document.getElementById('requests-badge');
       if (myTeam && myTeam.requests && myTeam.requests.length > 0) {
         reqBtn.classList.remove('hidden');
         reqBtn.classList.add('flex');
-        document.getElementById('requests-badge').textContent = myTeam.requests.length;
+        badge.textContent = myTeam.requests.length;
       } else {
         reqBtn.classList.add('hidden');
         reqBtn.classList.remove('flex');
       }
 
-      // Show Action Modal if not watching/playing
-      if (!myTeam && !isAdminMode && !pendingTeamId && localStorage.getItem('rackup_watch_' + state.roomCode) !== 'true' && document.getElementById('action-modal').classList.contains('hidden')) {
-        setTimeout(() => {
-          if (!getMyTeamId() && !isAdminMode && localStorage.getItem('rackup_watch_' + state.roomCode) !== 'true') {
-            document.getElementById('action-modal').classList.remove('hidden');
-            document.getElementById('action-modal').classList.add('flex');
-          }
-        }, 500);
-      }
-
       document.getElementById('tournament-subtitle').textContent = state.title;
       document.getElementById('undo-match-btn').disabled = state.history.length === 0;
 
-      const { rounds, bracketSize, champion, activeTeams } = buildPyramidModel();
-      const { scheduleMap, playingNow, upNext } = computeMatchSchedule(rounds);
-      
+      const model = buildPyramidModel();
+      const rounds = model.rounds;
+      const bracketSize = model.bracketSize;
+      const champion = model.champion;
+      const activeTeams = model.activeTeams;
+
+      const schedule = computeMatchSchedule(rounds);
+      const scheduleMap = schedule.scheduleMap;
+      const playingNow = schedule.playingNow;
+      const upNext = schedule.upNext;
+
       renderQueueHud(playingNow, upNext, champion);
       renderFloatingPanels(playingNow, upNext, activeTeams);
 
-      const emptyStateEl = document.getElementById('empty-state');
-      const worldEl = document.getElementById('world');
-      const tierPillsEl = document.getElementById('tier-pills');
-
-      // Auto-start timers for playing matches
+      // Host: auto-start timers for active matches
       let timersAdded = false;
-      if (!state.matchTimers) state.matchTimers = {};
       if (isAdminMode) {
-        playingNow.forEach(p => {
+        playingNow.forEach(function (p) {
           if (!state.matchTimers[p.match.id]) {
             state.matchTimers[p.match.id] = { start: Date.now() };
             timersAdded = true;
           }
         });
       }
-      if (timersAdded) {
-        setTimeout(() => publishState(state), 100);
-      }
+      if (timersAdded) setTimeout(function () { publishState(state); }, 120);
 
-      if (activeTeams.length === 0) {
-        emptyStateEl.classList.remove('hidden');
-        worldEl.classList.add('hidden');
+      maybeShowActionModal();
+
+      const emptyStateEl = document.getElementById('empty-state');
+      const worldEl = document.getElementById('world');
+      const tierPillsEl = document.getElementById('tier-pills');
+      const tiersContainer = document.getElementById('pyramid-tiers');
+
+      const showEmpty = state.teams.length === 0;
+      emptyStateEl.classList.toggle('hidden', !showEmpty);
+      worldEl.classList.toggle('hidden', showEmpty);
+
+      if (showEmpty) {
         tierPillsEl.innerHTML = '';
+        tiersContainer.innerHTML = '';
         lastBracketSize = 0;
-        requestAnimationFrame(() => getTopHudOffset());
+        requestAnimationFrame(function () { getTopHudOffset(); });
         return;
       }
 
-      emptyStateEl.classList.add('hidden');
-      worldEl.classList.remove('hidden');
+      if (activeTeams.length === 0) {
+        tierPillsEl.innerHTML = '';
+        tiersContainer.innerHTML =
+          '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/30">' +
+            '<div class="text-3xl mb-2">🔔</div>' +
+            '<div class="font-display font-bold text-white text-lg mb-1">Teams need teammates</div>' +
+            '<p class="text-xs text-slate-400">Solo teams are waiting. Share the code <span class="font-mono font-bold text-[#00F5D4]">' +
+            escapeHtml(state.roomCode) + '</span> so a partner can join — then the bracket builds itself.</p>' +
+          '</div>';
+        lastBracketSize = 0;
+        requestAnimationFrame(function () { getTopHudOffset(); });
+        return;
+      }
 
       const totalRounds = rounds.length;
 
@@ -1783,25 +1859,23 @@ Here is the fully updated code implementing the complete team creation, joining,
         const btn = document.createElement('button');
         btn.setAttribute('data-tier-pill', String(r));
         btn.textContent = getRoundLabel(r, totalRounds);
-        btn.onclick = () => focusTier(r);
+        btn.onclick = (function (idx) { return function () { focusTier(idx); }; })(r);
         tierPillsEl.appendChild(btn);
       }
       updateTierPillHighlight();
 
-      const tiersContainer = document.getElementById('pyramid-tiers');
       tiersContainer.innerHTML = '';
 
       if (champion) {
         const banner = document.createElement('div');
         banner.className = 'w-full max-w-md mx-auto mb-2 px-6 py-4 rounded-2xl bg-gradient-to-r from-[#FFD166]/25 via-amber-500/20 to-[#FFD166]/25 border border-[#FFD166]/65 text-center shadow-[0_0_38px_rgba(255,209,102,0.35)]';
-        banner.innerHTML = `
-          <div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#FFD166] font-bold mb-1">1HE ONE HOSTEL • CHAMPIONS</div>
-          <div class="font-display font-extrabold text-2xl text-white glow-gold flex items-center justify-center gap-2">
-            <span>${escapeHtml(champion.emblem)}</span>
-            <span>${escapeHtml(champion.name)}</span>
-          </div>
-          <div class="text-xs text-amber-200/90 mt-1">${escapeHtml(champion.p1)} &amp; ${escapeHtml(champion.p2)} • <span class="font-bold text-[#FFD166]">🍸 FREE COCKTAILS</span></div>
-        `;
+        banner.innerHTML =
+          '<div class="text-[10px] font-mono uppercase tracking-[0.22em] text-[#FFD166] font-bold mb-1">1HE ONE HOSTEL • CHAMPIONS</div>' +
+          '<div class="font-display font-extrabold text-2xl text-white glow-gold flex items-center justify-center gap-2">' +
+            '<span>' + escapeHtml(champion.emblem || '🎱') + '</span><span>' + escapeHtml(champion.name) + '</span>' +
+          '</div>' +
+          '<div class="text-xs text-amber-200/90 mt-1">' + escapeHtml(champion.p1) + ' &amp; ' + escapeHtml(champion.p2) +
+          ' • <span class="font-bold text-[#FFD166]">🍸 FREE COCKTAILS</span></div>';
         tiersContainer.appendChild(banner);
 
         if (celebratedChampionId !== champion.id) {
@@ -1817,22 +1891,21 @@ Here is the fully updated code implementing the complete team creation, joining,
         const isSemifinal = fromTop === 1;
 
         const tierSection = document.createElement('section');
-        tierSection.id = `tier-section-${r}`;
+        tierSection.id = 'tier-section-' + r;
         tierSection.className = 'flex flex-col items-center w-full';
 
         const tierHeader = document.createElement('div');
-        tierHeader.className = `mb-4 px-3.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase border ${
-          isGrandFinal
+        tierHeader.className = 'mb-4 px-3.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase border ' +
+          (isGrandFinal
             ? 'bg-[#FFD166]/15 text-[#FFD166] border-[#FFD166]/45 shadow-[0_0_16px_rgba(255,209,102,0.22)]'
-            : 'bg-white/[0.04] text-slate-300 border-white/10'
-        }`;
+            : 'bg-white/[0.04] text-slate-300 border-white/10');
         tierHeader.textContent = getRoundLabel(r, totalRounds);
         tierSection.appendChild(tierHeader);
 
         const matchesRow = document.createElement('div');
         matchesRow.className = 'flex items-center justify-center gap-6 sm:gap-9 flex-nowrap';
 
-        roundMatches.forEach((match, mIdx) => {
+        roundMatches.forEach(function (match, mIdx) {
           const sched = scheduleMap[match.id] || { status: 'open' };
           matchesRow.appendChild(createMatchupCard(match, isGrandFinal, isSemifinal, (r * 3 + mIdx) * 0.45, sched));
         });
@@ -1841,7 +1914,7 @@ Here is the fully updated code implementing the complete team creation, joining,
         tiersContainer.appendChild(tierSection);
       }
 
-      requestAnimationFrame(() => {
+      requestAnimationFrame(function () {
         getTopHudOffset();
         if (window.innerWidth >= 1024) drawPyramidConnectors(rounds);
         if (lastBracketSize !== bracketSize) {
@@ -1855,48 +1928,45 @@ Here is the fully updated code implementing the complete team creation, joining,
 
     function createMatchupCard(match, isGrandFinal, isSemifinal, floatDelay, sched) {
       const card = document.createElement('div');
-      card.id = `match-card-${match.id}`;
-      card.style.setProperty('--float-delay', `${floatDelay}s`);
+      card.id = 'match-card-' + match.id;
+      card.style.setProperty('--float-delay', floatDelay + 's');
 
       const isPlaying = sched.status === 'playing';
       const isDecided = Boolean(match.winnerId);
 
-      card.className = `glass-card card-float relative rounded-2xl p-2.5 sm:p-3 w-[264px] sm:w-[288px] shrink-0 ${
-        isGrandFinal ? 'border-[#FFD166]/45' : ''
-      } ${isPlaying ? 'match-active' : ''}`;
+      card.className = 'glass-card card-float relative rounded-2xl p-2.5 sm:p-3 w-[264px] sm:w-[288px] shrink-0 ' +
+        (isGrandFinal ? 'border-[#FFD166]/45 ' : '') +
+        (isPlaying ? 'match-active' : '');
 
       const timerInfo = state.matchTimers ? state.matchTimers[match.id] : null;
       let timerHtml = '';
-      
-      if (isDecided && timerInfo && timerInfo.start) {
+
+      if (isDecided && !match.isBye && timerInfo && timerInfo.start) {
         const end = timerInfo.end || Date.now();
         const diff = Math.max(0, Math.floor((end - timerInfo.start) / 1000));
-        const m = String(Math.floor(diff / 60)).padStart(2, '0');
-        const s = String(diff % 60).padStart(2, '0');
-        timerHtml = `<span class="text-emerald-400 font-mono text-[10px] bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">⏱ ${m}:${s}</span>`;
+        const mm = String(Math.floor(diff / 60)).padStart(2, '0');
+        const ss = String(diff % 60).padStart(2, '0');
+        timerHtml = '<span class="text-emerald-400 font-mono text-[10px] bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">⏱ ' + mm + ':' + ss + '</span>';
       } else if (isPlaying) {
         const start = timerInfo ? timerInfo.start : Date.now();
-        timerHtml = `<span class="match-timer text-[#00F5D4] font-mono text-[10px] font-bold bg-[#00F5D4]/10 border border-[#00F5D4]/30 px-1.5 py-0.5 rounded" data-start="${start}">⏱ 00:00</span>`;
+        timerHtml = '<span class="match-timer text-[#00F5D4] font-mono text-[10px] font-bold bg-[#00F5D4]/10 border border-[#00F5D4]/30 px-1.5 py-0.5 rounded" data-start="' + start + '">⏱ 00:00</span>';
       }
 
-      let statusBadgeHtml = `<span class="text-slate-500">○ WAITING</span>`;
-      if (isDecided) statusBadgeHtml = `<span class="text-emerald-400">● COMPLETE</span>`;
+      let statusBadgeHtml = '<span class="text-slate-500">○ WAITING</span>';
+      if (match.isBye) statusBadgeHtml = '<span class="text-amber-300">↷ BYE</span>';
+      else if (isDecided) statusBadgeHtml = '<span class="text-emerald-400">● COMPLETE</span>';
       else if (isPlaying) {
-        const tableLabel = state.tableCount === 2 ? `TABLE ${sched.tableNum}` : 'ON TABLE NOW';
-        statusBadgeHtml = `<span class="text-[#00F5D4] font-bold">🎱 ${tableLabel}</span>`;
+        const tableLabel = state.tableCount === 2 ? 'TABLE ' + sched.tableNum : 'ON TABLE NOW';
+        statusBadgeHtml = '<span class="text-[#00F5D4] font-bold">🎱 ' + tableLabel + '</span>';
       } else if (sched.status === 'upcoming') {
-        statusBadgeHtml = `<span class="text-amber-300 font-semibold">○ UPCOMING</span>`;
+        statusBadgeHtml = '<span class="text-amber-300 font-semibold">○ UPCOMING</span>';
       }
 
       const topMeta = document.createElement('div');
       topMeta.className = 'flex items-center justify-between text-[10px] font-mono text-slate-400 mb-2 px-1 gap-1';
-      topMeta.innerHTML = `
-        <div class="flex items-center gap-1.5">
-            <span>${isGrandFinal ? 'FINAL' : `MATCH #${match.matchIdx + 1}`}</span>
-            ${timerHtml}
-        </div>
-        ${statusBadgeHtml}
-      `;
+      topMeta.innerHTML =
+        '<div class="flex items-center gap-1.5"><span>' + (isGrandFinal ? 'FINAL' : 'MATCH #' + (match.matchIdx + 1)) + '</span>' + timerHtml + '</div>' +
+        statusBadgeHtml;
       card.appendChild(topMeta);
 
       const slotsWrapper = document.createElement('div');
@@ -1913,48 +1983,52 @@ Here is the fully updated code implementing the complete team creation, joining,
 
       if (!team) {
         slot.className = 'relative rounded-xl px-3 py-2.5 bg-[#07090F]/65 border border-dashed border-white/10 flex items-center justify-between text-slate-500';
-        slot.innerHTML = `
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-lg bg-white/[0.03] flex items-center justify-center text-xs">?</span>
-            <span class="text-xs italic">Waiting for duo...</span>
-          </div>
-          <span class="text-[10px] font-mono uppercase opacity-50">OPEN</span>
-        `;
+        slot.innerHTML =
+          '<div class="flex items-center gap-2">' +
+            '<span class="w-6 h-6 rounded-lg bg-white/[0.03] flex items-center justify-center text-xs">?</span>' +
+            '<span class="text-xs italic">Waiting for duo...</span>' +
+          '</div>' +
+          '<span class="text-[10px] font-mono uppercase opacity-50">OPEN</span>';
         return slot;
       }
 
       const isWinner = match.winnerId === team.id;
       const isLoser = match.winnerId && match.winnerId !== team.id;
-      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner;
+      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner && !match.isBye;
 
       let stateClasses = 'bg-[#07090F]/90 border-white/10';
       if (isWinner && isGrandFinal) stateClasses = 'team-champion';
       else if (isWinner) stateClasses = 'team-winner';
       else if (isLoser) stateClasses = 'team-loser';
 
-      slot.className = `relative rounded-xl px-3 py-2 border transition-all duration-300 overflow-hidden ${stateClasses}`;
+      slot.className = 'relative rounded-xl px-3 py-2 border transition-all duration-300 overflow-hidden ' + stateClasses;
 
       let badgeHtml = '';
-      if (isWinner && isGrandFinal) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>`;
-      else if (isWinner && isSemifinal) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>`;
+      if (isWinner && !match.isBye && isGrandFinal) {
+        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>';
+      } else if (isWinner && !match.isBye && isSemifinal) {
+        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>';
+      } else if (isWinner && match.isBye) {
+        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-slate-300 border border-white/20">BYE</span>';
+      }
 
-      slot.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-base shrink-0">
-              ${escapeHtml(team.emblem || '🎱')}
-            </div>
-            <div class="min-w-0">
-              <div class="font-display font-bold text-sm text-white truncate leading-tight">${escapeHtml(team.name)}</div>
-              <div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">${escapeHtml(team.p1)} &amp; ${escapeHtml(team.p2)}</div>
-            </div>
-          </div>
-          <div class="shrink-0 flex items-center gap-1.5">
-            ${badgeHtml}
-            ${canDeclare ? `<button onclick="declareMatchWinner('${match.id}', '${team.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#00F5D4] hover:bg-emerald-300 text-[#07090F] font-mono font-extrabold text-[11px] shadow-[0_0_12px_rgba(0,245,212,0.45)] transition active:scale-90">WIN</button>` : ''}
-          </div>
-        </div>
-      `;
+      slot.innerHTML =
+        '<div class="flex items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2.5 min-w-0">' +
+            '<div class="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-base shrink-0">' +
+              escapeHtml(team.emblem || '🎱') +
+            '</div>' +
+            '<div class="min-w-0">' +
+              '<div class="font-display font-bold text-sm text-white truncate leading-tight">' + escapeHtml(team.name) + '</div>' +
+              '<div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">' + escapeHtml(team.p1) + ' &amp; ' + escapeHtml(team.p2) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="shrink-0 flex items-center gap-1.5">' + badgeHtml +
+            (canDeclare
+              ? '<button data-win-match="' + match.id + '" data-win-team="' + team.id + '" class="win-btn px-2.5 py-1.5 rounded-lg bg-[#00F5D4] hover:bg-emerald-300 text-[#07090F] font-mono font-extrabold text-[11px] shadow-[0_0_12px_rgba(0,245,212,0.45)] transition active:scale-90">WIN</button>'
+              : '') +
+          '</div>' +
+        '</div>';
 
       if (isLoser) {
         const wrapper = document.createElement('div');
@@ -1962,7 +2036,7 @@ Here is the fully updated code implementing the complete team creation, joining,
         wrapper.appendChild(slot);
         const xOverlay = document.createElement('div');
         xOverlay.className = 'loser-x-overlay';
-        xOverlay.innerHTML = `<span class="neon-red-x font-display font-black text-4xl sm:text-5xl select-none leading-none">✕</span>`;
+        xOverlay.innerHTML = '<span class="neon-red-x font-display font-black text-4xl sm:text-5xl select-none leading-none">✕</span>';
         wrapper.appendChild(xOverlay);
         return wrapper;
       }
@@ -1970,28 +2044,37 @@ Here is the fully updated code implementing the complete team creation, joining,
       return slot;
     }
 
-    // --- 9. SVG NEON CONNECTOR LINES ---
+    // Delegated WIN buttons (avoids inline-handler escaping issues)
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.win-btn');
+      if (!btn) return;
+      declareMatchWinner(btn.getAttribute('data-win-match'), btn.getAttribute('data-win-team'));
+    });
+
+    /* ==========================================================
+       9. SVG NEON CONNECTORS
+       ========================================================== */
     function drawPyramidConnectors(rounds) {
       const svg = document.getElementById('bracket-connectors');
       const stage = document.getElementById('pyramid-stage');
-      if (!svg || !stage) return;
+      if (!svg || !stage || !rounds || rounds.length === 0) return;
 
       const stageRect = stage.getBoundingClientRect();
+      if (stageRect.width === 0) return;
+
       svg.setAttribute('width', stage.offsetWidth);
       svg.setAttribute('height', stage.offsetHeight);
       svg.innerHTML = '';
 
       const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
-      defs.innerHTML = `
-        <filter id="neon-line-glow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      `;
+      defs.innerHTML =
+        '<filter id="neon-line-glow" x="-20%" y="-20%" width="140%" height="140%">' +
+          '<feGaussianBlur stdDeviation="2.5" result="blur" />' +
+          '<feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>' +
+        '</filter>';
       svg.appendChild(defs);
+
+      const safeZ = camZ > 0.01 ? camZ : 1;
 
       for (let r = 0; r < rounds.length - 1; r++) {
         const currentRound = rounds[r];
@@ -2000,873 +2083,1254 @@ Here is the fully updated code implementing the complete team creation, joining,
         for (let m = 0; m < currentRound.length; m++) {
           const childMatch = currentRound[m];
           const parentMatch = nextRound[Math.floor(m / 2)];
+          if (!parentMatch) continue;
 
-          const childEl = document.getElementById(`match-card-${childMatch.id}`);
-          const parentEl = document.getElementById(`match-card-${parentMatch.id}`);
+          const childEl = document.getElementById('match-card-' + childMatch.id);
+          const parentEl = document.getElementById('match-card-' + parentMatch.id);
           if (!childEl || !parentEl) continue;
 
           const cRect = childEl.getBoundingClientRect();
           const pRect = parentEl.getBoundingClientRect();
 
-          const startX = (cRect.left + cRect.width / 2 - stageRect.left) / camZ;
-          const startY = (cRect.top - stageRect.top) / camZ;
-          const endX = (pRect.left + pRect.width / 2 - stageRect.left) / camZ;
-          const endY = (pRect.bottom - stageRect.top) / camZ;
+          const startX = (cRect.left + cRect.width / 2 - stageRect.left) / safeZ;
+          const startY = (cRect.top - stageRect.top) / safeZ;
+          const endX = (pRect.left + pRect.width / 2 - stageRect.left) / safeZ;
+          const endY = (pRect.bottom - stageRect.top) / safeZ;
           const midY = (startY + endY) / 2;
 
           const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          const d = `M ${startX} ${startY} C ${startX} ${midY}, ${endX} ${midY}, ${endX} ${endY}`;
-
-          const hasWinner = Boolean(childMatch.winnerId);
-          path.setAttribute('d', d);
+          path.setAttribute('d', 'M ' + startX + ' ' + startY +
+            ' C ' + startX + ' ' + midY + ', ' + endX + ' ' + midY + ', ' + endX + ' ' + endY);
           path.setAttribute('fill', 'none');
-          path.setAttribute('stroke', hasWinner ? '#00F5D4' : 'rgba(255, 255, 255, 0.14)');
-          path.setAttribute('stroke-width', hasWinner ? '2.5' : '1.5');
-          if (hasWinner) path.setAttribute('filter', 'url(#neon-line-glow)');
-
+          path.setAttribute('stroke', childMatch.winnerId ? 'rgba(0,245,212,0.55)' : 'rgba(255,255,255,0.18)');
+          path.setAttribute('stroke-width', '2');
+          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('filter', 'url(#neon-line-glow)');
           svg.appendChild(path);
         }
       }
     }
 
-    // --- 10. TEAM & TOURNAMENT ACTIONS ---
+    /* ==========================================================
+       10. TEAM / REQUEST ACTIONS
+       ========================================================== */
+    window.openActionModal = function () {
+      if (getMyTeamId()) { openMyTeamModal(); return; }
+      actionPromptShown = true;
+      const modal = document.getElementById('action-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.chooseAction = function (action) {
+      if (action === 'watch') {
+        localStorage.setItem('rackup_watch_' + state.roomCode, 'true');
+        document.getElementById('action-modal').classList.add('hidden');
+        document.getElementById('action-modal').classList.remove('flex');
+        showToast('Watching mode — enjoy the show!', 'info');
+        return;
+      }
+      if (action === 'create') {
+        if (deviceHasTeam()) { showToast('This device already has a team in this room', 'error'); return; }
+        openCreateDrawer();
+        return;
+      }
+      if (action === 'join') {
+        if (deviceHasTeam()) { showToast('This device already has a team in this room', 'error'); return; }
+        openJoinDrawer();
+      }
+    };
+
+    /* ---------- drawers ---------- */
+    function openDrawer(id) {
+      const drawer = document.getElementById(id);
+      drawer.classList.remove('hidden');
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      requestAnimationFrame(function () {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeDrawer(id) {
+      const drawer = document.getElementById(id);
+      if (!drawer || drawer.classList.contains('hidden')) return;
+      const backdrop = drawer.querySelector('.drawer-backdrop');
+      const panel = drawer.querySelector('.drawer-panel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(function () { drawer.classList.add('hidden'); }, 280);
+    }
+
+    window.openCreateDrawer = function () {
+      document.getElementById('action-modal').classList.add('hidden');
+      document.getElementById('action-modal').classList.remove('flex');
+      document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
+      openDrawer('create-team-drawer');
+    };
+    window.closeCreateDrawer = function () { closeDrawer('create-team-drawer'); };
+
+    window.openJoinDrawer = function () {
+      document.getElementById('action-modal').classList.add('hidden');
+      document.getElementById('action-modal').classList.remove('flex');
+      renderJoinTeamList();
+      openDrawer('join-drawer');
+    };
+    window.closeJoinDrawer = function () { closeDrawer('join-drawer'); };
+
     window.cycleEmblem = function () {
       selectedEmblemIdx = (selectedEmblemIdx + 1) % EMBLEMS.length;
       document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
     };
 
-    window.chooseAction = function(action) {
-      document.getElementById('action-modal').classList.add('hidden');
-      document.getElementById('action-modal').classList.remove('flex');
-      
-      if (action === 'watch') {
-        localStorage.setItem('rackup_watch_' + state.roomCode, 'true');
-        showToast("Watching tournament", "info");
-      } else if (action === 'create') {
-        openCreateDrawer();
-      } else if (action === 'join') {
-        openJoinDrawer();
-      }
-    };
-
-    window.openCreateDrawer = function () {
-      const drawer = document.getElementById('create-team-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      drawer.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
-      });
-      setTimeout(() => document.getElementById('create-team-name').focus(), 200);
-    };
-
-    window.closeCreateDrawer = function () {
-      const drawer = document.getElementById('create-team-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
-      setTimeout(() => drawer.classList.add('hidden'), 300);
-    };
-
-    window.handleCreateTeam = function (e) {
-      e.preventDefault();
-      if (getMyTeamId()) {
-        showToast("You already have a team on this device", "error");
-        return;
-      }
+    window.handleCreateTeam = function (event) {
+      event.preventDefault();
       const name = document.getElementById('create-team-name').value.trim();
       const p1 = document.getElementById('create-p1').value.trim();
-      if (!name || !p1) return showToast("Fill all fields", "error");
-      
-      const newTeam = {
-        id: 't_' + Math.random().toString(36).substring(2, 9),
-        name, p1, p2: "", emblem: EMBLEMS[selectedEmblemIdx],
-        needsTeammate: true, requests: []
+
+      if (!name || !p1) { showToast('Team name and your name are required', 'error'); return; }
+      if (deviceHasTeam()) { showToast('This device already has a team in this room', 'error'); return; }
+
+      const team = {
+        id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name,
+        p1: p1,
+        p2: '',
+        emblem: EMBLEMS[selectedEmblemIdx],
+        dq: false,
+        needsTeammate: true,
+        deviceId: clientInstanceId,
+        p2DeviceId: null,
+        requests: [],
+        createdAt: Date.now()
       };
-      
-      setMyTeamId(newTeam.id);
-      publishState({ ...state, teams: [...state.teams, newTeam] });
+
+      setMyTeamId(team.id);
+      setPendingTeamId(null);
+
+      document.getElementById('create-team-name').value = '';
+      document.getElementById('create-p1').value = '';
+
       closeCreateDrawer();
-      showToast("Team created! Waiting for teammate.", "success");
+      publishState(Object.assign({}, state, { teams: state.teams.concat([team]) }));
+      showToast('Team created — waiting for a teammate!', 'success');
+      setTimeout(openMyTeamModal, 350);
     };
 
-    window.openJoinDrawer = function () {
-      const list = document.getElementById('join-team-list');
-      const lookingTeams = state.teams.filter(t => !t.dq && t.needsTeammate);
-      
-      if (lookingTeams.length === 0) {
-        list.innerHTML = `<div class="text-center text-slate-400 text-sm py-4">No teams currently looking for a teammate.</div>`;
-      } else {
-        list.innerHTML = lookingTeams.map(t => `
-          <div class="flex flex-col gap-2 p-3 rounded-xl bg-[#07090F] border border-white/10 mb-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="text-sm font-bold text-white">${escapeHtml(t.name)}</div>
-                <div class="text-xs text-slate-400">Captain: ${escapeHtml(t.p1)}</div>
-              </div>
-              <span class="text-2xl">${escapeHtml(t.emblem)}</span>
-            </div>
-            <div class="flex gap-2">
-              <input type="text" id="join-name-${t.id}" placeholder="Your Name" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-              <button onclick="requestJoinTeam('${t.id}')" class="px-3 py-1.5 rounded-lg bg-[#FFD166] text-[#07090F] font-bold text-xs">Request</button>
-            </div>
-          </div>
-        `).join('');
-      }
-      
-      const drawer = document.getElementById('join-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      drawer.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        backdrop.classList.remove('opacity-0');
-        panel.classList.remove('translate-y-full');
+    function renderJoinTeamList() {
+      const container = document.getElementById('join-team-list');
+      const available = state.teams.filter(function (t) {
+        return !t.dq && t.needsTeammate && !t.p2;
       });
-    };
 
-    window.closeJoinDrawer = function () {
-      const drawer = document.getElementById('join-drawer');
-      const backdrop = drawer.querySelector('.drawer-backdrop');
-      const panel = drawer.querySelector('.drawer-panel');
-      backdrop.classList.add('opacity-0');
-      panel.classList.add('translate-y-full');
-      setTimeout(() => drawer.classList.add('hidden'), 300);
-    };
-
-    window.requestJoinTeam = function(teamId) {
-      if (getMyTeamId()) return showToast("You already have a team", "error");
-      const nameInput = document.getElementById(`join-name-${teamId}`);
-      const playerName = nameInput.value.trim();
-      if (!playerName) return showToast("Enter your name", "error");
-      
-      const nextTeams = state.teams.map(t => {
-        if (t.id === teamId) {
-          return { ...t, requests: [...(t.requests || []), { playerName, deviceId: clientInstanceId }] };
-        }
-        return t;
-      });
-      publishState({ ...state, teams: nextTeams });
-      localStorage.setItem('rackup_pending_' + state.roomCode, teamId);
-      showToast("Request sent to captain!", "success");
-      closeJoinDrawer();
-    };
-
-    window.openRequestsModal = function() {
-      const myTeam = state.teams.find(t => t.id === getMyTeamId());
-      if (!myTeam || !myTeam.requests || myTeam.requests.length === 0) return;
-      
-      const list = document.getElementById('requests-list');
-      list.innerHTML = myTeam.requests.map((req, idx) => `
-        <div class="flex items-center justify-between p-3 rounded-xl bg-[#07090F] border border-white/10 mb-2">
-          <div class="text-sm text-white">${escapeHtml(req.playerName)}</div>
-          <div class="flex gap-2">
-            <button onclick="acceptRequest('${myTeam.id}', ${idx})" class="px-3 py-1 rounded-lg bg-[#00F5D4] text-[#07090F] font-bold text-xs">Accept</button>
-            <button onclick="declineRequest('${myTeam.id}', ${idx})" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-xs">Decline</button>
-          </div>
-        </div>
-      `).join('');
-      
-      document.getElementById('requests-modal').classList.remove('hidden');
-      document.getElementById('requests-modal').classList.add('flex');
-    };
-
-    window.closeRequestsModal = function() {
-      document.getElementById('requests-modal').classList.add('hidden');
-      document.getElementById('requests-modal').classList.remove('flex');
-    };
-
-    window.acceptRequest = function(teamId, reqIdx) {
-      const team = state.teams.find(t => t.id === teamId);
-      const req = team.requests[reqIdx];
-      
-      const nextTeams = state.teams.map(t => {
-        if (t.id === teamId) {
-          return { ...t, p2: req.playerName, p2DeviceId: req.deviceId, needsTeammate: false, requests: [] };
-        }
-        return t;
-      });
-      publishState({ ...state, teams: nextTeams });
-      closeRequestsModal();
-      showToast("Teammate accepted!", "success");
-    };
-
-    window.declineRequest = function(teamId, reqIdx) {
-      const nextTeams = state.teams.map(t => {
-        if (t.id === teamId) {
-          const newReqs = [...(t.requests || [])];
-          newReqs.splice(reqIdx, 1);
-          return { ...t, requests: newReqs };
-        }
-        return t;
-      });
-      publishState({ ...state, teams: nextTeams });
-      openRequestsModal();
-      showToast("Request declined", "info");
-    };
-
-    window.openMyTeamModal = function() {
-      const myTeam = state.teams.find(t => t.id === getMyTeamId());
-      if (!myTeam) return;
-      
-      document.getElementById('my-team-title').textContent = myTeam.name;
-      document.getElementById('my-team-details').innerHTML = `
-        <div class="text-3xl mb-2">${escapeHtml(myTeam.emblem)}</div>
-        <div class="text-sm text-white font-bold">${escapeHtml(myTeam.p1)}</div>
-        ${myTeam.needsTeammate ? '<div class="text-xs text-amber-400 mt-1">Waiting for teammate...</div>' : `<div class="text-sm text-white font-bold mt-1">${escapeHtml(myTeam.p2)}</div>`}
-      `;
-      
-      document.getElementById('my-team-modal').classList.remove('hidden');
-      document.getElementById('my-team-modal').classList.add('flex');
-    };
-
-    window.closeMyTeamModal = function() {
-      document.getElementById('my-team-modal').classList.add('hidden');
-      document.getElementById('my-team-modal').classList.remove('flex');
-    };
-
-    window.openActionModal = function() {
-      document.getElementById('action-modal').classList.remove('hidden');
-      document.getElementById('action-modal').classList.add('flex');
-    };
-
-    // --- 11. HOST MODE, PIN & EDITING TOOLS ---
-    window.toggleAdminMode = function () {
-      if (isAdminMode) {
-        isAdminMode = false;
-        updateAdminUI();
-        renderApp();
-        showToast("Host Mode OFF (Spectator/Player view)", "info");
+      if (available.length === 0) {
+        container.innerHTML =
+          '<div class="text-center text-xs text-slate-400 py-8 px-4 leading-relaxed">' +
+            'No teams are looking for a teammate right now.<br>Create your own team instead!' +
+          '</div>';
         return;
       }
 
-      if (isHost) {
-        isAdminMode = true;
-        updateAdminUI();
-        renderApp();
-        showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
-      } else {
-        document.getElementById('host-pin-input').value = '';
-        document.getElementById('pin-modal').classList.remove('hidden');
-        document.getElementById('pin-modal').classList.add('flex');
-        setTimeout(() => document.getElementById('host-pin-input').focus(), 100);
-      }
-    };
+      container.innerHTML = available.map(function (t) {
+        return '<div class="p-3 rounded-xl bg-[#07090F] border border-white/10">' +
+          '<div class="flex items-center justify-between gap-2 mb-2">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<span class="text-xl shrink-0">' + escapeHtml(t.emblem || '🎱') + '</span>' +
+              '<div class="min-w-0">' +
+                '<div class="font-bold text-sm text-white truncate">' + escapeHtml(t.name) + '</div>' +
+                '<div class="text-[11px] text-slate-400 truncate">Captain: ' + escapeHtml(t.p1) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="text-[10px] font-mono text-amber-300 shrink-0">🔔 Needs 1</span>' +
+          '</div>' +
+          '<div class="flex gap-2">' +
+            '<input type="text" id="join-name-' + t.id + '" maxlength="20" placeholder="Your name" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 focus:border-[#FFD166] focus:outline-none text-xs text-white placeholder:text-slate-600" />' +
+            '<button data-join-team="' + t.id + '" class="join-req-btn px-3 py-2 rounded-lg bg-[#FFD166] text-[#07090F] font-bold text-xs active:scale-95 transition">Request</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
 
-    window.closePinModal = function () {
-      document.getElementById('pin-modal').classList.add('hidden');
-      document.getElementById('pin-modal').classList.remove('flex');
-    };
-
-    window.verifyHostPin = function () {
-      const input = document.getElementById('host-pin-input').value;
-      const validPin = state.hostPin || '1234';
-      
-      if (input === validPin) {
-        closePinModal();
-        isHost = true;
-        localStorage.setItem('rackup_host_' + state.roomCode, 'true');
-        isAdminMode = true;
-        updateAdminUI();
-        renderApp();
-        showToast("👑 Host Mode Unlocked", "gold");
-      } else {
-        showToast("Incorrect PIN. Try again.", "error");
-        document.getElementById('host-pin-input').value = '';
-      }
-    };
-
-    window.updateHostPin = function () {
-      const pin = document.getElementById('new-host-pin').value.trim();
-      if (pin.length !== 4 || !/^\d+$/.test(pin)) {
-        showToast("PIN must be exactly 4 digits", "error");
-        return;
-      }
-      publishState({ ...state, hostPin: pin });
-      document.getElementById('new-host-pin').value = '';
-      showToast("Host PIN updated successfully", "success");
-    };
-
-    function updateAdminUI() {
-      const btn = document.getElementById('admin-toggle-btn');
-      const icon = document.getElementById('admin-lock-icon');
-      const label = document.getElementById('admin-btn-label');
-      const hostInline = document.getElementById('host-inline-actions');
-      const hostSchedule = document.getElementById('host-schedule-controls');
-      const dockDemoBtn = document.getElementById('dock-demo-btn');
-      const emptyDemoBtn = document.getElementById('empty-demo-btn');
-
-      if (isAdminMode) {
-        btn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/55 text-xs font-bold text-[#FFD166] transition active:scale-95';
-        icon.textContent = '👑';
-        label.textContent = 'HOST';
-        hostInline.classList.remove('hidden');
-        hostSchedule.classList.remove('hidden');
-        dockDemoBtn.classList.remove('hidden');
-        emptyDemoBtn.classList.remove('hidden');
-      } else {
-        btn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
-        icon.textContent = '🔒';
-        label.textContent = 'HOST';
-        hostInline.classList.add('hidden');
-        hostSchedule.classList.add('hidden');
-        dockDemoBtn.classList.add('hidden');
-        emptyDemoBtn.classList.add('hidden');
-      }
-      requestAnimationFrame(() => getTopHudOffset());
-    }
-
-    window.openEditModal = function () {
-      if (!isAdminMode) return;
-      document.getElementById('edit-teams-modal').classList.remove('hidden');
-      document.getElementById('edit-teams-modal').classList.add('flex');
-      switchEditTab('teams');
-    };
-
-    window.closeEditModal = function () {
-      document.getElementById('edit-teams-modal').classList.add('hidden');
-      document.getElementById('edit-teams-modal').classList.remove('flex');
-    };
-
-    window.switchEditTab = function (tab) {
-      currentEditTab = tab;
-      
-      ['teams', 'matches', 'matchups'].forEach(t => {
-        const btn = document.getElementById(`tab-${t}`);
-        const content = document.getElementById(`edit-${t}-content`);
-        if (t === tab) {
-          btn.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap';
-          content.classList.remove('hidden');
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap';
-          content.classList.add('hidden');
-        }
-      });
-
-      if (tab === 'teams') renderEditTeamsList();
-      else if (tab === 'matches') renderEditMatchesList();
-      else if (tab === 'matchups') renderEditMatchupsList();
-    };
-
-    function renderEditTeamsList() {
-      const list = document.getElementById('edit-teams-list');
-      if (state.teams.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-500 italic text-center py-4">No teams yet.</div>`;
-        return;
-      }
-
-      list.innerHTML = state.teams.map(t => `
-        <div class="flex flex-col gap-2 p-2.5 rounded-xl bg-[#07090F] border border-white/10">
-          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="text-lg">${escapeHtml(t.emblem)}</span>
-              <input type="text" id="edit-name-${t.id}" value="${escapeHtml(t.name)}" class="flex-1 min-w-0 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Team Name" />
-            </div>
-            <div class="flex gap-1 w-full sm:w-auto justify-end">
-              <button onclick="saveTeamEdit('${t.id}')" class="px-2 py-1 rounded bg-[#00F5D4]/20 text-[#00F5D4] text-[10px] font-bold">Save</button>
-              <button onclick="dqTeam('${t.id}')" class="px-2 py-1 rounded ${t.dq ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold" title="${t.dq ? 'Un-DQ' : 'Disqualify'}">${t.dq ? 'UN-DQ' : 'DQ'}</button>
-              <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold" title="Delete">🗑️</button>
-            </div>
-          </div>
-          <div class="flex gap-2">
-            <input type="text" id="edit-p1-${t.id}" value="${escapeHtml(t.p1)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 1" />
-            <input type="text" id="edit-p2-${t.id}" value="${escapeHtml(t.p2 || '')}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 2" />
-          </div>
-        </div>
-      `).join('');
-    }
-
-    window.saveTeamEdit = function (id) {
-      const name = document.getElementById(`edit-name-${id}`).value.trim();
-      const p1 = document.getElementById(`edit-p1-${id}`).value.trim();
-      const p2 = document.getElementById(`edit-p2-${id}`).value.trim();
-      
-      const nextTeams = state.teams.map(t => {
-        if (t.id === id) {
-          return { ...t, name, p1, p2, needsTeammate: !p2 };
-        }
-        return t;
-      });
-      publishState({ ...state, teams: nextTeams });
-      showToast("Team updated", "success");
-    };
-
-    window.deleteTeam = function (id) {
-      if (!confirm("Delete this team? This will recalculate the bracket.")) return;
-      
-      const nextTeams = state.teams.filter(t => t.id !== id);
-      
-      const nextResults = { ...state.results };
-      Object.keys(nextResults).forEach(mid => { if (nextResults[mid] === id) delete nextResults[mid]; });
-      
-      publishState({ ...state, teams: nextTeams, results: nextResults });
-      renderEditTeamsList();
-      showToast("Team deleted", "info");
-    };
-
-    window.dqTeam = function (id) {
-      const nextTeams = state.teams.map(t => t.id === id ? { ...t, dq: !t.dq } : t);
-      publishState({ ...state, teams: nextTeams });
-      renderEditTeamsList();
-    };
-
-    window.adminAddTeam = function () {
-      const name = document.getElementById('add-team-name').value.trim();
-      const p1 = document.getElementById('add-team-p1').value.trim();
-      const p2 = document.getElementById('add-team-p2').value.trim();
-      if (!name || !p1 || !p2) {
-        showToast("Fill all fields to add team", "error");
-        return;
-      }
-      if (state.teams.length >= 16) {
-        showToast("Tournament is full", "error");
-        return;
-      }
-
-      const newTeam = {
-        id: 't_' + Math.random().toString(36).substring(2, 9),
-        name, p1, p2,
-        emblem: '🎱',
-        joinedAt: Date.now()
-      };
-      
-      document.getElementById('add-team-name').value = '';
-      document.getElementById('add-team-p1').value = '';
-      document.getElementById('add-team-p2').value = '';
-
-      publishState({ ...state, teams: [...state.teams, newTeam] });
-      renderEditTeamsList();
-      showToast("Team added manually", "success");
-    };
-
-    function renderEditMatchesList() {
-      const list = document.getElementById('edit-matches-list');
-      const { rounds } = buildPyramidModel();
-      
-      let html = '';
-      rounds.forEach((rd, rIdx) => {
-        rd.forEach(m => {
-          if (!m.teamA && !m.teamB) return; // Skip empty
-          
-          html += `
-            <div class="p-2 rounded-lg bg-[#07090F] border border-white/10 flex flex-col gap-1">
-              <div class="text-[10px] font-mono text-slate-500 uppercase">${getShortRoundLabel(m.roundIdx, rounds.length)} - Match ${m.matchIdx + 1}</div>
-              <div class="flex items-center gap-2">
-                <button onclick="forceMatchWinner('${m.id}', '${m.teamA?.id || ''}')" class="flex-1 py-1.5 rounded bg-white/5 hover:bg-[#00F5D4]/20 text-xs font-bold ${m.winnerId === m.teamA?.id ? 'text-[#00F5D4] border border-[#00F5D4]/50' : 'text-slate-300'}">
-                  ${m.teamA ? escapeHtml(m.teamA.name) : 'TBD'}
-                </button>
-                <span class="text-slate-500 text-xs">vs</span>
-                <button onclick="forceMatchWinner('${m.id}', '${m.teamB?.id || ''}')" class="flex-1 py-1.5 rounded bg-white/5 hover:bg-[#00F5D4]/20 text-xs font-bold ${m.winnerId === m.teamB?.id ? 'text-[#00F5D4] border border-[#00F5D4]/50' : 'text-slate-300'}">
-                  ${m.teamB ? escapeHtml(m.teamB.name) : 'TBD'}
-                </button>
-              </div>
-            </div>
-          `;
+      container.querySelectorAll('.join-req-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          requestToJoin(btn.getAttribute('data-join-team'));
         });
       });
-      
-      list.innerHTML = html || '<div class="text-xs text-slate-500 italic">No matches generated yet.</div>';
     }
 
-    function renderEditMatchupsList() {
-      const list = document.getElementById('edit-matchups-list');
-      const activeTeams = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== "");
-      
-      const bracketSize = getBracketSize(activeTeams.length);
-      const matchCount = bracketSize / 2;
-      
-      let html = '';
-      for (let m = 0; m < matchCount; m++) {
-        const matchId = `r0_m${m}`;
-        const matchup = state.matchups && state.matchups[matchId] ? state.matchups[matchId] : ['', ''];
-        
-        html += `
-          <div class="p-2 rounded-lg bg-[#07090F] border border-white/10 flex flex-col gap-1">
-            <div class="text-[10px] font-mono text-slate-500 uppercase">Round 1 - Match ${m + 1}</div>
-            <div class="flex gap-2">
-              <select onchange="updateMatchup('${matchId}', 0, this.value)" class="flex-1 h-8 bg-[#101522] border border-white/15 text-xs text-white rounded px-2">
-                <option value="">Select Team</option>
-                ${activeTeams.map(t => `<option value="${t.id}" ${matchup[0] === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
-              </select>
-              <span class="text-slate-500 text-xs self-center">vs</span>
-              <select onchange="updateMatchup('${matchId}', 1, this.value)" class="flex-1 h-8 bg-[#101522] border border-white/15 text-xs text-white rounded px-2">
-                <option value="">Select Team</option>
-                ${activeTeams.map(t => `<option value="${t.id}" ${matchup[1] === t.id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
-              </select>
-            </div>
-          </div>
-        `;
-      }
-      list.innerHTML = html || '<div class="text-xs text-slate-500 italic">No active teams to match up.</div>';
-    }
+    function requestToJoin(teamId) {
+      if (deviceHasTeam()) { showToast('This device already has a team in this room', 'error'); return; }
 
-    window.forceMatchWinner = function (matchId, teamId) {
-      if (!teamId) return;
-      const prevResults = { ...state.results };
-      const nextResults = { ...state.results, [matchId]: teamId };
-      
-      publishState({ ...state, results: nextResults, history: [...state.history, prevResults] });
-      renderEditMatchesList();
-      showToast("Match winner forced", "info");
-    };
+      const input = document.getElementById('join-name-' + teamId);
+      const name = input ? input.value.trim() : '';
+      if (!name) { showToast('Enter your name first', 'error'); if (input) input.focus(); return; }
 
-    window.updateMatchup = function(matchId, slotIdx, teamId) {
-      const newMatchups = { ...(state.matchups || {}) };
-      if (!newMatchups[matchId]) newMatchups[matchId] = ['', ''];
-      newMatchups[matchId][slotIdx] = teamId;
-      publishState({ ...state, matchups: newMatchups });
-    };
+      const team = state.teams.find(function (t) { return t.id === teamId; });
+      if (!team || !team.needsTeammate) { showToast('That team is no longer available', 'error'); return; }
 
-    window.declareMatchWinner = function (matchId, winningTeamId) {
-      if (!isAdminMode) {
-        showToast("Enable Host Mode in header to declare winners", "error");
+      const reqs = team.requests || [];
+      if (reqs.some(function (r) { return r.deviceId === clientInstanceId; })) {
+        showToast('Request already sent — waiting for the captain', 'info');
         return;
       }
 
-      const prevResults = { ...state.results };
-      const nextResults = { ...state.results, [matchId]: winningTeamId };
-
-      const nextTimers = { ...(state.matchTimers || {}) };
-      if (nextTimers[matchId] && !nextTimers[matchId].end) {
-        nextTimers[matchId].end = Date.now();
-      }
-
-      const team = state.teams.find(t => t.id === winningTeamId);
-      
-      const { rounds } = buildPyramidModel();
-      const totalRounds = rounds.length;
-      const matchRound = rounds.findIndex(rd => rd.some(m => m.id === matchId));
-      const fromTop = totalRounds - 1 - matchRound;
-
-      publishState({ 
-        ...state, 
-        results: nextResults, 
-        history: [...state.history, prevResults],
-        matchTimers: nextTimers 
+      const newReqs = reqs.concat([{ deviceId: clientInstanceId, name: name, at: Date.now() }]);
+      const teams = state.teams.map(function (t) {
+        return t.id === teamId ? Object.assign({}, t, { requests: newReqs }) : t;
       });
 
-      if (team) {
-        if (fromTop === 0) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
-        else if (fromTop === 1) showToast(`🍺 ${team.name} advance to the Final! Free Beers earned!`, "success");
-        else showToast(`🎱 ${team.name} advance to the next round!`, "success");
-      }
-    };
+      setPendingTeamId(teamId);
+      closeJoinDrawer();
+      publishState(Object.assign({}, state, { teams: teams }));
+      showToast('Request sent to ' + team.name + '. Waiting for captain…', 'success');
+    }
 
-    window.undoLastMatch = function () {
-      if (!isAdminMode || state.history.length === 0) return;
-      const previousResults = state.history[state.history.length - 1];
-      const nextHistory = state.history.slice(0, -1);
-      celebratedChampionId = null;
+    window.openMyTeamModal = function () {
+      const myId = getMyTeamId();
+      const team = state.teams.find(function (t) { return t.id === myId; });
+      const modal = document.getElementById('my-team-modal');
 
-      const nextTimers = { ...(state.matchTimers || {}) };
-      Object.keys(state.results).forEach(mid => {
-        if (!previousResults[mid]) {
-          delete nextTimers[mid];
+      if (!team) {
+        document.getElementById('my-team-title').textContent = 'My Team';
+        document.getElementById('my-team-details').innerHTML =
+          '<p class="text-slate-400 text-xs">You are not on a team in room <span class="font-mono font-bold text-[#00F5D4]">' +
+          escapeHtml(state.roomCode) + '</span>.</p>';
+      } else {
+        const isCaptain = team.deviceId === clientInstanceId;
+        document.getElementById('my-team-title').textContent = (team.emblem || '🎱') + ' ' + team.name;
+
+        let html = '';
+        html += '<div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10"><span class="text-slate-400">Captain</span><span class="text-white font-semibold">' + escapeHtml(team.p1) + '</span></div>';
+        html += '<div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' +
+          (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-300">Looking…</span>') + '</span></div>';
+        html += '<div class="flex items-center justify-between text-xs py-1.5"><span class="text-slate-400">Status</span><span class="font-semibold ' +
+          (team.dq ? 'text-rose-300' : (team.needsTeammate || !team.p2) ? 'text-amber-300' : 'text-emerald-300') + '">' +
+          (team.dq ? 'Disqualified' : (team.needsTeammate || !team.p2) ? 'Needs teammate' : 'Ready to play') + '</span></div>';
+
+        if (team.needsTeammate) {
+          html += '<p class="text-[11px] text-slate-400 mt-3 leading-relaxed">Waiting for someone to request to join your team. Share the code <span class="font-mono font-bold text-[#00F5D4]">' +
+            escapeHtml(state.roomCode) + '</span>!</p>';
         }
-      });
 
-      publishState({ ...state, results: previousResults, history: nextHistory, matchTimers: nextTimers });
-      showToast("Reverted last match result", "info");
-    };
+        if (isCaptain && team.requests && team.requests.length) {
+          html += '<button id="view-reqs-btn" class="w-full mt-3 py-2 rounded-xl bg-[#FFD166] text-[#07090F] font-bold text-xs transition active:scale-95">View ' +
+            team.requests.length + ' Join Request(s)</button>';
+        }
+        if (isCaptain && (team.needsTeammate || !team.p2)) {
+          html += '<button id="disband-btn" class="w-full mt-2 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 font-bold text-xs transition active:scale-95">Disband Team</button>';
+        }
 
-    window.populateDemoTournament = function () {
-      if (!isAdminMode) {
-        showToast("Enable Host Mode in header to load demo", "error");
-        return;
-      }
+        document.getElementById('my-team-details').innerHTML = html;
 
-      const demoTeams = [
-        { id: 'demo_1', name: 'Chalk Dirty', p1: 'Alex', p2: 'Mia', emblem: '🎱', joinedAt: 1 },
-        { id: 'demo_2', name: 'Cue Tang Clan', p1: 'Marcus', p2: 'Devon', emblem: '🥢', joinedAt: 2 },
-        { id: 'demo_3', name: '8-Ballers', p1: 'Liam', p2: 'Chloe', emblem: '⚡', joinedAt: 3 },
-        { id: 'demo_4', name: 'Felt Up', p1: 'Noah', p2: 'Zoe', emblem: '🔥', joinedAt: 4 },
-        { id: 'demo_5', name: 'Bank Rollers', p1: 'Ethan', p2: 'Maya', emblem: '👑', joinedAt: 5 },
-        { id: 'demo_6', name: 'Scratch That', p1: 'Lucas', p2: 'Ava', emblem: '💀', joinedAt: 6 },
-        { id: 'demo_7', name: 'Rail Sharks', p1: 'Leo', p2: 'Ruby', emblem: '🦈', joinedAt: 7 },
-        { id: 'demo_8', name: 'Break & Run', p1: 'Owen', p2: 'Nora', emblem: '🎯', joinedAt: 8 },
-      ];
-
-      celebratedChampionId = null;
-      lastBracketSize = 0;
-
-      publishState({
-        ...state,
-        title: '1he One Hostel Pool Tournament',
-        teams: demoTeams,
-        results: { 'r0_m0': 'demo_1' },
-        history: [{}],
-        matchTimers: {}
-      });
-
-      showToast("⚡ Loaded 8-Team Demo!", "success");
-      setTimeout(() => fitAllToViewport(true), 120);
-    };
-
-    // --- OTHER MODALS ---
-    function updateRoomCodeUI(code) {
-      document.getElementById('header-room-code').textContent = code;
-      document.getElementById('empty-room-code').textContent = code;
-      document.getElementById('modal-current-code').textContent = code;
-      const resetLabel = document.getElementById('reset-room-label');
-      if (resetLabel) resetLabel.textContent = code;
-      const qrCodeLabel = document.getElementById('qr-modal-room-code');
-      if (qrCodeLabel) qrCodeLabel.textContent = code;
-    }
-
-    window.openQrModal = function () {
-      const modal = document.getElementById('qr-modal');
-      const target = document.getElementById('qr-code-target');
-      const baseUrl = getBaseWebsiteUrl();
-
-      document.getElementById('qr-modal-room-code').textContent = state.roomCode;
-      document.getElementById('qr-base-url-display').textContent = baseUrl;
-
-      target.innerHTML = '';
-      try {
-        if (typeof QRCode !== 'undefined') {
-          new QRCode(target, {
-            text: baseUrl, width: 210, height: 210,
-            colorDark: '#07090F', colorLight: '#FFFFFF',
-            correctLevel: QRCode.CorrectLevel.H
-          });
-        } else throw new Error('QRCode library unavailable');
-      } catch (err) {
-        const fallbackImg = document.createElement('img');
-        fallbackImg.alt = '1he One HOSTEL Pool Tournament Website QR';
-        fallbackImg.className = 'w-[210px] h-[210px] object-contain';
-        fallbackImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=210x210&color=07090F&bgcolor=FFFFFF&data=${encodeURIComponent(baseUrl)}`;
-        target.appendChild(fallbackImg);
+        const vr = document.getElementById('view-reqs-btn');
+        if (vr) vr.addEventListener('click', function () { closeMyTeamModal(); openRequestsModal(); });
+        const db = document.getElementById('disband-btn');
+        if (db) db.addEventListener('click', leaveMyTeam);
       }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     };
 
-    window.closeQrModal = function () {
-      document.getElementById('qr-modal').classList.add('hidden');
-      document.getElementById('qr-modal').classList.remove('flex');
+    window.closeMyTeamModal = function () {
+      const m = document.getElementById('my-team-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
     };
 
-    window.downloadQrPng = function () {
-      const target = document.getElementById('qr-code-target');
-      const qrCanvas = target.querySelector('canvas');
-      const qrImg = target.querySelector('img');
+    function leaveMyTeam() {
+      const myId = getMyTeamId();
+      if (!myId) { closeMyTeamModal(); return; }
+      const team = state.teams.find(function (t) { return t.id === myId; });
+      if (!team) { setMyTeamId(null); closeMyTeamModal(); renderApp(); return; }
 
-      const drawSource = qrCanvas || (qrImg && qrImg.complete ? qrImg : null);
-      if (!drawSource) {
-        showToast("QR not ready yet — try again in a moment", "error");
+      if (!(team.needsTeammate || !team.p2)) {
+        showToast('Your team is in the bracket — ask the host to DQ or remove you', 'error');
         return;
       }
 
-      const outCanvas = document.createElement('canvas');
-      outCanvas.width = 440; outCanvas.height = 540;
-      const ctx = outCanvas.getContext('2d');
+      setMyTeamId(null);
+      setPendingTeamId(null);
+      closeMyTeamModal();
+      publishState(Object.assign({}, state, {
+        teams: state.teams.filter(function (t) { return t.id !== myId; })
+      }));
+      showToast('Team disbanded', 'info');
+    }
 
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-      ctx.drawImage(drawSource, 65, 45, 310, 310);
+    window.openRequestsModal = function () {
+      const myId = getMyTeamId();
+      const team = state.teams.find(function (t) { return t.id === myId; });
+      const list = document.getElementById('requests-list');
+      const modal = document.getElementById('requests-modal');
 
-      ctx.fillStyle = '#07090F';
-      ctx.font = 'bold 34px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('1he One HOSTEL', 220, 412);
+      if (!team || !team.requests || team.requests.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No pending requests.</p>';
+      } else {
+        list.innerHTML = team.requests.map(function (r) {
+          return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+            '<div class="min-w-0">' +
+              '<div class="text-sm font-semibold text-white truncate">' + escapeHtml(r.name) + '</div>' +
+              '<div class="text-[10px] text-slate-500 font-mono">wants to join</div>' +
+            '</div>' +
+            '<div class="flex gap-1.5 shrink-0">' +
+              '<button data-accept-dev="' + r.deviceId + '" data-accept-team="' + team.id + '" class="accept-btn px-2.5 py-1.5 rounded-lg bg-[#00F5D4] text-[#07090F] font-bold text-[11px] active:scale-95 transition">Accept</button>' +
+              '<button data-decline-dev="' + r.deviceId + '" data-decline-team="' + team.id + '" class="decline-btn px-2.5 py-1.5 rounded-lg bg-white/10 text-rose-300 font-bold text-[11px] active:scale-95 transition">Decline</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
 
-      ctx.fillStyle = '#334155';
-      ctx.font = 'bold 16px monospace';
-      ctx.fillText('RACK//UP • 2V2 POOL TOURNAMENT', 220, 446);
+        list.querySelectorAll('.accept-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            acceptRequest(b.getAttribute('data-accept-team'), b.getAttribute('data-accept-dev'));
+          });
+        });
+        list.querySelectorAll('.decline-btn').forEach(function (b) {
+          b.addEventListener('click', function () {
+            declineRequest(b.getAttribute('data-decline-team'), b.getAttribute('data-decline-dev'));
+          });
+        });
+      }
 
-      ctx.fillStyle = '#0F172A';
-      ctx.font = 'bold 20px monospace';
-      ctx.fillText('SCAN TO JOIN & WATCH LIVE', 220, 488);
-
-      const link = document.createElement('a');
-      link.download = '1he-One-Hostel-Pool-QR.png';
-      link.href = outCanvas.toDataURL('image/png');
-      link.click();
-      showToast("Downloaded printable QR PNG!", "success");
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     };
 
-    window.copyBaseWebsiteUrl = function () {
-      const baseUrl = getBaseWebsiteUrl();
-      const tempInput = document.createElement('textarea');
-      tempInput.value = baseUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast("Copied website URL!", "success");
-      } catch (e) { showToast(baseUrl, "info"); }
-      document.body.removeChild(tempInput);
+    window.closeRequestsModal = function () {
+      const m = document.getElementById('requests-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
     };
 
-    window.copyRoomCode = function () {
-      const tempInput = document.createElement('textarea');
-      tempInput.value = state.roomCode;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Copied code: ${state.roomCode}`, "success");
-      } catch (e) { showToast(`Code: ${state.roomCode}`, "info"); }
-      document.body.removeChild(tempInput);
+    function acceptRequest(teamId, deviceId) {
+      const team = state.teams.find(function (t) { return t.id === teamId; });
+      if (!team) return;
+      const req = (team.requests || []).find(function (r) { return r.deviceId === deviceId; });
+      if (!req) { showToast('That request no longer exists', 'error'); closeRequestsModal(); return; }
+
+      const teams = state.teams.map(function (t) {
+        if (t.id !== teamId) return t;
+        return Object.assign({}, t, {
+          p2: req.name,
+          p2DeviceId: deviceId,
+          needsTeammate: false,
+          requests: []
+        });
+      });
+
+      closeRequestsModal();
+      publishState(Object.assign({}, state, { teams: teams }));
+      showToast(req.name + ' joined ' + team.name + '!', 'success');
+    }
+
+    function declineRequest(teamId, deviceId) {
+      const teams = state.teams.map(function (t) {
+        if (t.id !== teamId) return t;
+        return Object.assign({}, t, {
+          requests: (t.requests || []).filter(function (r) { return r.deviceId !== deviceId; })
+        });
+      });
+      publishState(Object.assign({}, state, { teams: teams }));
+      setTimeout(openRequestsModal, 120);
+    }
+
+    /* ==========================================================
+       11. HOST / ADMIN
+       ========================================================== */
+    window.updateAdminUI = function () {
+      const hostActions = document.getElementById('host-inline-actions');
+      const scheduleControls = document.getElementById('host-schedule-controls');
+      const lockIcon = document.getElementById('admin-lock-icon');
+      const btnLabel = document.getElementById('admin-btn-label');
+      const demoBtn = document.getElementById('dock-demo-btn');
+      const adminBtn = document.getElementById('admin-toggle-btn');
+
+      if (isAdminMode) {
+        hostActions.classList.remove('hidden');
+        scheduleControls.classList.remove('hidden');
+        lockIcon.textContent = '🔓';
+        if (btnLabel) btnLabel.textContent = 'HOST ON';
+        adminBtn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/60 text-[#FFD166] text-xs font-bold transition active:scale-95';
+        demoBtn.classList.remove('hidden');
+      } else {
+        hostActions.classList.add('hidden');
+        scheduleControls.classList.add('hidden');
+        lockIcon.textContent = isHost ? '🔑' : '🔒';
+        if (btnLabel) btnLabel.textContent = isHost ? 'HOST' : 'HOST';
+        adminBtn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
+        demoBtn.classList.add('hidden');
+      }
     };
 
+    window.toggleAdminMode = function () {
+      if (isAdminMode) {
+        isAdminMode = false;
+        updateAdminUI();
+        renderApp();
+        showToast('Host mode off', 'info');
+        return;
+      }
+      if (isHost) {
+        isAdminMode = true;
+        updateAdminUI();
+        renderApp();
+        showToast('👑 Host mode ON', 'gold');
+        return;
+      }
+      document.getElementById('pin-modal').classList.remove('hidden');
+      document.getElementById('pin-modal').classList.add('flex');
+      const pin = document.getElementById('host-pin-input');
+      pin.value = '';
+      setTimeout(function () { pin.focus(); }, 120);
+    };
+
+    window.closePinModal = function () {
+      const m = document.getElementById('pin-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    window.verifyHostPin = function () {
+      const pin = document.getElementById('host-pin-input').value.trim();
+      if (pin && pin === String(state.hostPin)) {
+        isHost = true;
+        isAdminMode = true;
+        localStorage.setItem('rackup_host_' + state.roomCode, 'true');
+        closePinModal();
+        updateAdminUI();
+        renderApp();
+        showToast('👑 Host mode unlocked', 'gold');
+      } else {
+        showToast('Incorrect PIN', 'error');
+        document.getElementById('host-pin-input').value = '';
+        document.getElementById('host-pin-input').focus();
+      }
+    };
+
+    window.declareMatchWinner = function (matchId, teamId) {
+      if (!isAdminMode || !matchId || !teamId) return;
+
+      const allMatches = buildPyramidModel().rounds.reduce(function (a, r) { return a.concat(r); }, []);
+      const match = allMatches.find(function (m) { return m.id === matchId; });
+      if (!match) return;
+      if (!match.teamA || !match.teamB) { showToast('Both teams must be set', 'error'); return; }
+      if (match.winnerId === teamId) return;
+
+      state.history = state.history || [];
+      state.history.push({ matchId: matchId, prevWinner: state.results[matchId] || null });
+      state.results[matchId] = teamId;
+
+      if (!state.matchTimers[matchId]) state.matchTimers[matchId] = { start: Date.now() };
+      state.matchTimers[matchId].end = Date.now();
+
+      pruneResults();
+      publishState(state);
+      showToast('Winner recorded', 'success');
+
+      if (isEditModalOpen()) {
+        renderEditMatchesList();
+        renderEditMatchupsList();
+        renderEditTeamsList();
+      }
+    };
+
+    window.clearMatchResult = function (matchId) {
+      if (!isAdminMode) return;
+      delete state.results[matchId];
+      if (state.matchTimers[matchId]) delete state.matchTimers[matchId].end;
+      pruneResults();
+      publishState(state);
+      if (isEditModalOpen()) renderEditMatchesList();
+    };
+
+    window.undoLastMatch = function () {
+      if (!isAdminMode || !state.history || state.history.length === 0) return;
+      const last = state.history.pop();
+      if (last.prevWinner) state.results[last.matchId] = last.prevWinner;
+      else delete state.results[last.matchId];
+      if (state.matchTimers[last.matchId]) delete state.matchTimers[last.matchId].end;
+      pruneResults();
+      publishState(state);
+      showToast('Undid last match result', 'info');
+      if (isEditModalOpen()) renderEditMatchesList();
+    };
+
+    function isEditModalOpen() {
+      const m = document.getElementById('edit-teams-modal');
+      return m && !m.classList.contains('hidden');
+    }
+
+    window.openEditModal = function () {
+      if (!isAdminMode) { showToast('Unlock Host Mode first', 'error'); return; }
+      renderEditTeamsList();
+      renderEditMatchesList();
+      renderEditMatchupsList();
+      switchEditTab('teams');
+      const m = document.getElementById('edit-teams-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeEditModal = function () {
+      const m = document.getElementById('edit-teams-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    window.switchEditTab = function (tab) {
+      const tabs = { teams: 'edit-teams-content', matches: 'edit-matches-content', matchups: 'edit-matchups-content' };
+      const btns = { teams: 'tab-teams', matches: 'tab-matches', matchups: 'tab-matchups' };
+
+      Object.keys(tabs).forEach(function (k) {
+        document.getElementById(tabs[k]).classList.toggle('hidden', k !== tab);
+        const b = document.getElementById(btns[k]);
+        if (k === tab) b.className = 'px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap';
+        else b.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap';
+      });
+    };
+
+    function renderEditTeamsList() {
+      const list = document.getElementById('edit-teams-list');
+      if (!state.teams.length) {
+        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-3">No teams yet.</p>';
+        return;
+      }
+      list.innerHTML = state.teams.map(function (t) {
+        return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+          '<div class="min-w-0 flex items-center gap-2">' +
+            '<span class="text-base">' + escapeHtml(t.emblem || '🎱') + '</span>' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-bold text-white truncate ' + (t.dq ? 'line-through opacity-60' : '') + '">' + escapeHtml(t.name) + '</div>' +
+              '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.p1) + (t.p2 ? ' &amp; ' + escapeHtml(t.p2) : ' · needs teammate') + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex gap-1.5 shrink-0">' +
+            '<button data-dq-team="' + t.id + '" class="dq-btn px-2 py-1 rounded-lg text-[10px] font-bold ' +
+              (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/15 text-rose-300 border border-rose-500/40') + '">' +
+              (t.dq ? 'RESTORE' : 'DQ') + '</button>' +
+            '<button data-remove-team="' + t.id + '" class="rm-btn px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[10px] font-bold">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('.dq-btn').forEach(function (b) {
+        b.addEventListener('click', function () { toggleTeamDQ(b.getAttribute('data-dq-team')); });
+      });
+      list.querySelectorAll('.rm-btn').forEach(function (b) {
+        b.addEventListener('click', function () { removeTeam(b.getAttribute('data-remove-team')); });
+      });
+    }
+
+    function toggleTeamDQ(id) {
+      if (!isAdminMode) return;
+      const teams = state.teams.map(function (t) {
+        return t.id === id ? Object.assign({}, t, { dq: !t.dq }) : t;
+      });
+      state = Object.assign({}, state, { teams: teams });
+      pruneResults();
+      publishState(state);
+      renderEditTeamsList();
+      renderEditMatchesList();
+      renderEditMatchupsList();
+    }
+
+    function removeTeam(id) {
+      if (!isAdminMode) return;
+      state = Object.assign({}, state, {
+        teams: state.teams.filter(function (t) { return t.id !== id; })
+      });
+      pruneResults();
+      publishState(state);
+      renderEditTeamsList();
+      renderEditMatchesList();
+      renderEditMatchupsList();
+      showToast('Team removed', 'info');
+    }
+
+    window.adminAddTeam = function () {
+      if (!isAdminMode) return;
+      const name = document.getElementById('add-team-name').value.trim();
+      const p1 = document.getElementById('add-team-p1').value.trim();
+      const p2 = document.getElementById('add-team-p2').value.trim();
+      if (!name || !p1) { showToast('Team name and Player 1 required', 'error'); return; }
+
+      const team = {
+        id: 't_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name, p1: p1, p2: p2,
+        emblem: EMBLEMS[Math.floor(Math.random() * EMBLEMS.length)],
+        dq: false, needsTeammate: !p2,
+        deviceId: 'host_' + clientInstanceId, p2DeviceId: null,
+        requests: [], createdAt: Date.now()
+      };
+
+      document.getElementById('add-team-name').value = '';
+      document.getElementById('add-team-p1').value = '';
+      document.getElementById('add-team-p2').value = '';
+
+      publishState(Object.assign({}, state, { teams: state.teams.concat([team]) }));
+      renderEditTeamsList();
+      renderEditMatchesList();
+      renderEditMatchupsList();
+      showToast(name + ' added', 'success');
+    };
+
+    window.updateHostPin = function () {
+      if (!isAdminMode) return;
+      const input = document.getElementById('new-host-pin');
+      const pin = input.value.trim();
+      if (!/^\d{4}$/.test(pin)) { showToast('PIN must be exactly 4 digits', 'error'); return; }
+      publishState(Object.assign({}, state, { hostPin: pin }));
+      input.value = '';
+      showToast('Host PIN updated', 'success');
+    };
+
+    function renderEditMatchesList() {
+      const list = document.getElementById('edit-matches-list');
+      const rounds = buildPyramidModel().rounds;
+      if (!rounds.length) { list.innerHTML = '<p class="text-xs text-slate-500">No matches yet.</p>'; return; }
+
+      let html = '';
+      rounds.forEach(function (round) {
+        round.forEach(function (m) {
+          if (!m.teamA && !m.teamB) return;
+          const label = getShortRoundLabel(m.roundIdx, rounds.length);
+          const aId = m.teamA ? m.teamA.id : '';
+          const bId = m.teamB ? m.teamB.id : '';
+          const aName = m.teamA ? escapeHtml(m.teamA.name) : 'TBD';
+          const bName = m.teamB ? escapeHtml(m.teamB.name) : 'TBD';
+
+          html += '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+            '<div class="flex items-center justify-between mb-1.5">' +
+              '<span class="text-[10px] font-mono uppercase text-slate-400">' + label + ' · ' + m.id + '</span>' +
+              (m.winnerId && !m.isBye ? '<button data-clear-match="' + m.id + '" class="clear-btn text-[10px] font-mono text-rose-300">CLEAR</button>' : '') +
+            '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<button data-force-match="' + m.id + '" data-force-team="' + aId + '" ' + (!aId ? 'disabled' : '') +
+                ' class="force-btn flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold ' +
+                (m.winnerId === aId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30">' + aName + '</button>' +
+              '<button data-force-match="' + m.id + '" data-force-team="' + bId + '" ' + (!bId ? 'disabled' : '') +
+                ' class="force-btn flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold ' +
+                (m.winnerId === bId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30">' + bName + '</button>' +
+            '</div>' +
+          '</div>';
+        });
+      });
+
+      list.innerHTML = html;
+
+      list.querySelectorAll('.force-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          declareMatchWinner(b.getAttribute('data-force-match'), b.getAttribute('data-force-team'));
+        });
+      });
+      list.querySelectorAll('.clear-btn').forEach(function (b) {
+        b.addEventListener('click', function () { clearMatchResult(b.getAttribute('data-clear-match')); });
+      });
+    }
+
+    function getMatchupOverride(matchId, match) {
+      if (state.matchups && Array.isArray(state.matchups[matchId])) return state.matchups[matchId];
+      return [match.teamA ? match.teamA.id : null, match.teamB ? match.teamB.id : null];
+    }
+
+    function renderEditMatchupsList() {
+      const list = document.getElementById('edit-matchups-list');
+      const model = buildPyramidModel();
+      const rounds = model.rounds;
+      const activeTeams = model.activeTeams;
+
+      if (!rounds.length) { list.innerHTML = '<p class="text-xs text-slate-500">No teams in the bracket yet.</p>'; return; }
+
+      const round0 = rounds[0];
+
+      function optionsFor(selectedId) {
+        let s = '<option value="">— empty —</option>';
+        activeTeams.forEach(function (t) {
+          s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
+        });
+        return s;
+      }
+
+      list.innerHTML = round0.map(function (m, i) {
+        const ov = getMatchupOverride(m.id, m);
+        return '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+          '<div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">Match ' + (i + 1) + '</div>' +
+          '<div class="grid grid-cols-2 gap-2">' +
+            '<select data-matchup-id="' + m.id + '" data-matchup-slot="0" class="matchup-sel w-full h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + optionsFor(ov[0]) + '</select>' +
+            '<select data-matchup-id="' + m.id + '" data-matchup-slot="1" class="matchup-sel w-full h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + optionsFor(ov[1]) + '</select>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      list.querySelectorAll('.matchup-sel').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          setMatchupSlot(sel.getAttribute('data-matchup-id'), Number(sel.getAttribute('data-matchup-slot')), sel.value);
+        });
+      });
+    }
+
+    function setMatchupSlot(matchId, slot, teamId) {
+      if (!isAdminMode) return;
+      const rounds = buildPyramidModel().rounds;
+      if (!rounds.length) return;
+      const m = rounds[0].find(function (x) { return x.id === matchId; });
+      if (!m) return;
+
+      const base = getMatchupOverride(matchId, m).slice();
+      base[slot] = teamId || null;
+
+      const matchups = Object.assign({}, state.matchups);
+      if (!base[0] && !base[1]) delete matchups[matchId];
+      else matchups[matchId] = base;
+
+      state = Object.assign({}, state, { matchups: matchups });
+      pruneResults();
+      publishState(state);
+    }
+
+    /* ==========================================================
+       12. ROOM / QR / RESET / DEMO
+       ========================================================== */
     window.openRoomModal = function () {
-      document.getElementById('room-modal').classList.remove('hidden');
-      document.getElementById('room-modal').classList.add('flex');
+      const m = document.getElementById('room-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('modal-current-code').textContent = state.roomCode;
     };
     window.closeRoomModal = function () {
-      document.getElementById('room-modal').classList.add('hidden');
-      document.getElementById('room-modal').classList.remove('flex');
+      const m = document.getElementById('room-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve();
+        } catch (e) { reject(e); }
+      });
+    }
+
+    window.copyRoomCode = function () {
+      copyText(state.roomCode).then(function () {
+        showToast('Room code copied: ' + state.roomCode, 'success');
+      }).catch(function () { showToast('Copy failed', 'error'); });
     };
 
     window.switchToCode = function () {
       const input = document.getElementById('join-code-input');
       const code = input.value.trim().toUpperCase();
-      if (!/^[A-Z0-9]{4}$/.test(code)) {
-        showToast("Enter a valid 4-character code", "error");
-        return;
-      }
-      input.value = '';
+      if (!/^[A-Z0-9]{4}$/.test(code)) { showToast('Enter a 4-character code', 'error'); return; }
       closeRoomModal();
       isAdminMode = false;
-      connectToRoom(code);
-      showToast(`Joined room ${code}`, "success");
+      connectToRoom(code, false);
+      input.value = '';
+      showToast('Switched to room ' + code, 'success');
     };
 
     window.createNewRoom = function () {
-      const codeInput = document.getElementById('new-room-code-custom');
-      const rawCode = codeInput.value.trim().toUpperCase();
-      const newCode = /^[A-Z0-9]{4}$/.test(rawCode) ? rawCode : generateRoomCode();
-
-      codeInput.value = '';
-      closeRoomModal();
-
+      const input = document.getElementById('new-room-code-custom');
+      const raw = input.value.trim().toUpperCase();
+      const code = /^[A-Z0-9]{4}$/.test(raw) ? raw : generateRoomCode();
       isAdminMode = true;
-      connectToRoom(newCode, true);
-      showToast(`👑 Hosting ${newCode} — Host Mode ON`, "gold");
+      closeRoomModal();
+      connectToRoom(code, true);
+      input.value = '';
+      showToast('👑 Hosting new room ' + code, 'gold');
+    };
+
+    window.openQrModal = function () {
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+
+      document.getElementById('qr-modal-room-code').textContent = state.roomCode;
+      const baseUrl = getBaseWebsiteUrl();
+      document.getElementById('qr-base-url-display').textContent = baseUrl;
+
+      const target = document.getElementById('qr-code-target');
+      target.innerHTML = '';
+
+      if (typeof QRCode === 'undefined') {
+        target.innerHTML = '<span class="text-[10px] text-slate-500 text-center px-2">QR library failed to load</span>';
+        return;
+      }
+
+      try {
+        new QRCode(target, {
+          text: baseUrl,
+          width: 210,
+          height: 210,
+          colorDark: '#07090F',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        target.innerHTML = '<span class="text-[10px] text-slate-500">QR error</span>';
+      }
+    };
+
+    window.closeQrModal = function () {
+      const m = document.getElementById('qr-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    };
+
+    window.downloadQrPng = function () {
+      const target = document.getElementById('qr-code-target');
+      const canvas = target.querySelector('canvas');
+      if (!canvas) { showToast('QR not ready yet', 'error'); return; }
+      try {
+        const link = document.createElement('a');
+        link.download = 'rackup-qr-' + state.roomCode + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('QR downloaded', 'success');
+      } catch (e) {
+        showToast('Download failed — long-press the QR to save', 'error');
+      }
+    };
+
+    window.copyBaseWebsiteUrl = function () {
+      copyText(getBaseWebsiteUrl()).then(function () {
+        showToast('Website link copied', 'success');
+      }).catch(function () { showToast('Copy failed', 'error'); });
     };
 
     window.openResetConfirm = function () {
       if (!isAdminMode) return;
-      document.getElementById('reset-modal').classList.remove('hidden');
-      document.getElementById('reset-modal').classList.add('flex');
+      document.getElementById('reset-room-label').textContent = state.roomCode;
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
     };
     window.closeResetConfirm = function () {
-      document.getElementById('reset-modal').classList.add('hidden');
-      document.getElementById('reset-modal').classList.remove('flex');
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
     };
 
     window.confirmResetBracket = function () {
-      if (!isAdminMode) return;
       closeResetConfirm();
+      setMyTeamId(null);
+      setPendingTeamId(null);
       celebratedChampionId = null;
       lastBracketSize = 0;
-      publishState({ ...state, teams: [], results: {}, history: [], matchTimers: {}, matchups: {} });
-      showToast("Bracket cleared", "info");
+      publishState(Object.assign({}, state, {
+        teams: [], results: {}, history: [], matchTimers: {}, matchups: {}
+      }));
+      showToast('Bracket cleared', 'info');
     };
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-[#101522]/95 border-[#00F5D4]/60 text-[#00F5D4] shadow-[0_0_20px_rgba(0,245,212,0.28)]',
-        gold: 'bg-[#101522]/95 border-[#FFD166]/70 text-[#FFD166] shadow-[0_0_25px_rgba(255,209,102,0.38)]',
-        error: 'bg-[#101522]/95 border-rose-500/60 text-rose-300 shadow-[0_0_20px_rgba(255,42,95,0.28)]',
-        info: 'bg-[#101522]/95 border-white/20 text-slate-200'
-      };
-      toast.className = `px-4 py-2.5 rounded-2xl border backdrop-blur-xl text-xs font-semibold tracking-wide transition-all duration-300 ${styles[type] || styles.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
+    window.populateDemoTournament = function () {
+      if (!isAdminMode) return;
+      if (state.teams.length > 0) { showToast('Clear the bracket first', 'error'); return; }
 
-      setTimeout(() => {
-        toast.classList.add('opacity-0', '-translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
-    }
+      const demo = [
+        ['Chalk Dirty', 'Alex', 'Sam', '🎱'],
+        ['Break & Run', 'Jordan', 'Riley', '⚡'],
+        ['Cue Tang Clan', 'Casey', 'Morgan', '👑'],
+        ['English Side', 'Taylor', 'Devon', '🔥'],
+        ['Bank Shots', 'Quinn', 'Avery', '🎯'],
+        ['Snap City', 'Reese', 'Skyler', '💀'],
+        ['Rack Attack', 'Drew', 'Parker', '🦈'],
+        ['Corner Pocket', 'Rowan', 'Emerson', '🍸']
+      ];
+
+      const teams = demo.map(function (d, i) {
+        return {
+          id: 'demo_' + i + '_' + Date.now().toString(36),
+          name: d[0], p1: d[1], p2: d[2], emblem: d[3],
+          dq: false, needsTeammate: false,
+          deviceId: 'demo_' + i, p2DeviceId: null,
+          requests: [], createdAt: Date.now() + i
+        };
+      });
+
+      publishState(Object.assign({}, state, { teams: teams }));
+      showToast('8 demo teams loaded', 'success');
+    };
+
+    /* ==========================================================
+       13. TOASTS + CONFETTI
+       ========================================================== */
+    window.showToast = function (msg, type) {
+      type = type || 'info';
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-500/15 border-rose-400/50 text-rose-200',
+        gold: 'bg-[#FFD166]/15 border-[#FFD166]/50 text-[#FFD166]',
+        info: 'bg-white/10 border-white/25 text-slate-100'
+      };
+
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl border backdrop-blur-xl text-xs font-semibold shadow-lg transition-all duration-300 opacity-0 -translate-y-2 ' +
+        (styles[type] || styles.info);
+      el.textContent = msg;
+      container.appendChild(el);
+
+      requestAnimationFrame(function () {
+        el.classList.remove('opacity-0', '-translate-y-2');
+      });
+
+      setTimeout(function () {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(function () { el.remove(); }, 320);
+      }, 2600);
+    };
+
+    let confettiParticles = [];
+    let confettiRaf = null;
 
     function triggerConfetti() {
       const canvas = document.getElementById('confetti-canvas');
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ['#FFD166', '#00F5D4', '#FF2A5F', '#9D4EDD', '#FFFFFF'];
-      const particles = Array.from({ length: 120 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height - canvas.height,
-        w: Math.random() * 8 + 4,
-        h: Math.random() * 5 + 3,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        speedY: Math.random() * 3.5 + 2,
-        speedX: (Math.random() - 0.5) * 2.5,
-        rot: Math.random() * 360,
-        rotSpeed: (Math.random() - 0.5) * 8
-      }));
-
-      let frames = 0;
-      function animateConfetti() {
-        frames++;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-          p.y += p.speedY;
-          p.x += p.speedX;
-          p.rot += p.rotSpeed;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          ctx.restore();
+      const colors = ['#00F5D4', '#FFD166', '#FF2A5F', '#7C5CFF', '#FFFFFF'];
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: canvas.width / 2 + (Math.random() - 0.5) * 240,
+          y: canvas.height * 0.28 + (Math.random() - 0.5) * 90,
+          vx: (Math.random() - 0.5) * 9,
+          vy: Math.random() * -9 - 2,
+          size: 4 + Math.random() * 7,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.3,
+          life: 1
         });
-        if (frames < 210) requestAnimationFrame(animateConfetti);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
-      animateConfetti();
+      if (!confettiRaf) confettiLoop();
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+    function confettiLoop() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach(function (p) {
+        p.vy += 0.22;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.995;
+        p.rot += p.vr;
+        p.life -= 0.006;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(function (p) {
+        return p.life > 0 && p.y < canvas.height + 60;
+      });
+
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(confettiLoop);
+      } else {
+        confettiRaf = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
-    // Keyboard shortcuts on Entry Gate
-    document.getElementById('entry-code-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') enterRoomFromGate();
-    });
-    document.getElementById('host-new-code').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') hostNewFromGate();
-    });
+    /* ==========================================================
+       14. ANIMATED SPACE BACKGROUND (cues + billiard balls)
+       ========================================================== */
+    function initBackground() {
+      const canvas = document.getElementById('bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
 
-    // --- 12. GLOBAL CLOCK & TIMERS ---
-    setInterval(() => {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const clockEl = document.getElementById('real-time-clock');
-      if (clockEl) clockEl.textContent = timeStr;
-      
-      document.querySelectorAll('.match-timer').forEach(el => {
-        const start = parseInt(el.getAttribute('data-start'));
-        if (start) {
-          const diff = Math.floor((Date.now() - start) / 1000);
-          if (diff >= 0) {
-            const m = String(Math.floor(diff / 60)).padStart(2, '0');
-            const s = String(diff % 60).padStart(2, '0');
-            el.textContent = `⏱ ${m}:${s}`;
+      let W = 0, H = 0, DPR = 1;
+      let balls = [];
+      let cues = [];
+
+      const BALL_COLORS = ['#FFD166', '#00F5D4', '#FF2A5F', '#7C5CFF', '#4ADE80', '#F59E0B', '#38BDF8'];
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function spawn() {
+        const ballCount = Math.max(4, Math.min(10, Math.round((W * H) / 210000)));
+        balls = [];
+        for (let i = 0; i < ballCount; i++) {
+          balls.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: (Math.random() - 0.5) * 0.18,
+            r: 12 + Math.random() * 26,
+            color: BALL_COLORS[i % BALL_COLORS.length],
+            num: String((i % 15) + 1),
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+
+        const cueCount = Math.max(3, Math.round(ballCount * 0.9));
+        cues = [];
+        for (let i = 0; i < cueCount; i++) {
+          cues.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            len: 160 + Math.random() * 300,
+            angle: Math.random() * Math.PI * 2,
+            va: (Math.random() - 0.5) * 0.0007,
+            vx: (Math.random() - 0.5) * 0.1,
+            vy: (Math.random() - 0.5) * 0.1
+          });
+        }
+      }
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        spawn();
+      }
+
+      function step() {
+        // --- cues (minimalistic lines) ---
+        cues.forEach(function (c) {
+          c.angle += c.va;
+          c.x += c.vx;
+          c.y += c.vy;
+
+          if (c.x < -c.len) c.x = W + c.len;
+          if (c.x > W + c.len) c.x = -c.len;
+          if (c.y < -c.len) c.y = H + c.len;
+          if (c.y > H + c.len) c.y = -c.len;
+        });
+
+        // --- balls ---
+        balls.forEach(function (b) {
+          b.x += b.vx;
+          b.y += b.vy;
+
+          if (b.x < -b.r * 2) b.x = W + b.r * 2;
+          if (b.x > W + b.r * 2) b.x = -b.r * 2;
+          if (b.y < -b.r * 2) b.y = H + b.r * 2;
+          if (b.y > H + b.r * 2) b.y = -b.r * 2;
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // faint constellation lines between nearby balls
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i], b = balls[j];
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d < 280) {
+              const alpha = (1 - d / 280) * 0.07;
+              ctx.strokeStyle = 'rgba(0,245,212,' + alpha.toFixed(3) + ')';
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
           }
         }
-      });
-    }, 1000);
 
-    window.addEventListener('load', () => {
-      initMqttClient();
-      updateAdminUI();
+        // cues
+        cues.forEach(function (c) {
+          const dx = Math.cos(c.angle);
+          const dy = Math.sin(c.angle);
+          const x1 = c.x - dx * c.len / 2;
+          const y1 = c.y - dy * c.len / 2;
+          const x2 = c.x + dx * c.len / 2;
+          const y2 = c.y + dy * c.len / 2;
+
+          const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+          grad.addColorStop(0, 'rgba(255,255,255,0)');
+          grad.addColorStop(0.45, 'rgba(226,232,240,0.09)');
+          grad.addColorStop(0.9, 'rgba(0,245,212,0.15)');
+          grad.addColorStop(1, 'rgba(0,245,212,0)');
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          // cue tip
+          ctx.fillStyle = 'rgba(0,245,212,0.22)';
+          ctx.beginPath();
+          ctx.arc(x2, y2, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // billiard balls
+        balls.forEach(function (b) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+
+          // soft glow
+          const glow = ctx.createRadialGradient(0, 0, b.r * 0.2, 0, 0, b.r * 1.7);
+          glow.addColorStop(0, b.color + '55');
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = 0.16;
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 1.7, 0, Math.PI * 2);
+          ctx.fill();
+
+          // ball body
+          ctx.globalAlpha = 0.13;
+          ctx.fillStyle = b.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // rim
+          ctx.globalAlpha = 0.24;
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // white number circle
+          ctx.globalAlpha = 0.16;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(0, 0, b.r * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+
+          // number
+          ctx.globalAlpha = 0.45;
+          ctx.fillStyle = '#07090F';
+          ctx.font = 'bold ' + Math.round(b.r * 0.52) + 'px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.num, 0, b.r * 0.03);
+
+          ctx.restore();
+        });
+      }
+
+      function loop() {
+        step();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      if (reduceMotion) { draw(); } else { loop(); }
+    }
+
+    /* ==========================================================
+       15. CLOCK + TIMERS
+       ========================================================== */
+    function updateClock() {
+      const el = document.getElementById('real-time-clock');
+      if (!el) return;
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      el.textContent = hh + ':' + mm + ':' + ss;
+    }
+
+    function tickMatchTimers() {
+      document.querySelectorAll('.match-timer').forEach(function (el) {
+        const start = Number(el.getAttribute('data-start'));
+        if (!start) return;
+        const diff = Math.max(0, Math.floor((Date.now() - start) / 1000));
+        const mm = String(Math.floor(diff / 60)).padStart(2, '0');
+        const ss = String(diff % 60).padStart(2, '0');
+        el.textContent = '⏱ ' + mm + ':' + ss;
+      });
+    }
+
+    /* ==========================================================
+       16. BOOT
+       ========================================================== */
+    function boot() {
+      updateWorldTransform();
       getTopHudOffset();
-    });
+
+      initBackground();
+
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(tickMatchTimers, 1000);
+
+      // Pre-fill code from ?room=XXXX
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const room = (params.get('room') || '').toUpperCase();
+        if (/^[A-Z0-9]{4}$/.test(room)) {
+          const input = document.getElementById('entry-code-input');
+          if (input) input.value = room;
+        }
+      } catch (e) {}
+
+      // Enter key on the code gate
+      const entryInput = document.getElementById('entry-code-input');
+      if (entryInput) {
+        entryInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); enterRoomFromGate(); }
+        });
+      }
+
+      // Enter key on PIN
+      const pinInput = document.getElementById('host-pin-input');
+      if (pinInput) {
+        pinInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); verifyHostPin(); }
+        });
+        pinInput.addEventListener('input', function () {
+          if (pinInput.value.length === 4) verifyHostPin();
+        });
+      }
+
+      // Global escape closes top-most modal
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        ['pin-modal', 'edit-teams-modal', 'room-modal', 'qr-modal', 'reset-modal',
+         'requests-modal', 'my-team-modal', 'action-modal'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
+        closeDrawer('create-team-drawer');
+        closeDrawer('join-drawer');
+      });
+
+      updateAdminUI();
+      renderApp();
+      initMqttClient();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+
+  })();
   </script>
 </body>
 </html>
-```
