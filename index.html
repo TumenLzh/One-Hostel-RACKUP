@@ -94,7 +94,7 @@
       display: flex;
       flex-direction: column;
       max-height: 60vh;
-      pointer-events: auto; /* Allow scrolling */
+      pointer-events: auto;
     }
     .floating-panel-header {
       padding: 12px 16px;
@@ -116,9 +116,31 @@
     .floating-panel-body::-webkit-scrollbar { width: 4px; }
     .floating-panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
 
-    /* Position panels relative to the pyramid */
-    #team-panel { left: -280px; top: 20px; }
-    #queue-panel { right: -280px; top: 20px; }
+    /* Desktop Layout */
+    @media (min-width: 1024px) {
+      #team-panel { left: -300px; top: 20px; }
+      #queue-panel { right: -300px; top: 20px; }
+    }
+
+    /* Mobile Layout - Stack them vertically */
+    @media (max-width: 1023px) {
+      #pyramid-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #team-panel, #queue-panel {
+        position: relative;
+        left: auto; right: auto; top: auto;
+        width: 100%;
+        max-width: 340px;
+        margin: 0 auto;
+        max-height: 250px; 
+      }
+      #team-panel { margin-bottom: 30px; }
+      #queue-panel { margin-top: 30px; }
+      #bracket-connectors { display: none; } /* Hide SVG lines on mobile stacked view */
+    }
 
     /* ---- GLASS CARDS & MATCH STATES ---- */
     .glass-card {
@@ -450,7 +472,7 @@
   </div>
 
   <!-- BOTTOM FLOATING ACTION DOCK -->
-  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)]">
+  <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
     <button onclick="openJoinDrawer()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
       <svg class="w-4 h-4 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
       <span>Create Team</span>
@@ -499,7 +521,7 @@
 
   <!-- HOST EDIT TEAMS MODAL -->
   <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-    <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
+    <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
@@ -521,10 +543,10 @@
         
         <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
           <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team manually</div>
-          <div class="flex gap-2 mb-2">
-            <input type="text" id="add-team-name" placeholder="Team Name" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-            <input type="text" id="add-team-p1" placeholder="Player 1" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-            <input type="text" id="add-team-p2" placeholder="Player 2" class="w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <div class="flex flex-col sm:flex-row gap-2 mb-2">
+            <input type="text" id="add-team-name" placeholder="Team Name" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+            <input type="text" id="add-team-p1" placeholder="Player 1" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+            <input type="text" id="add-team-p2" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
           </div>
           <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
         </div>
@@ -732,7 +754,7 @@
         } else {
           animFrameId = null;
           const { rounds } = buildPyramidModel();
-          if (rounds.length > 0) drawPyramidConnectors(rounds);
+          if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
         }
       }
       animFrameId = requestAnimationFrame(tick);
@@ -774,11 +796,12 @@
       const worldEl = document.getElementById('world');
       if (!worldEl || worldEl.offsetWidth === 0) return;
 
+      const isMobile = window.innerWidth < 1024;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       
       // Calculate actual size including floating panels
-      const ww = worldEl.offsetWidth + 560; // Accounts for 280px panels on each side
+      const ww = isMobile ? worldEl.offsetWidth : worldEl.offsetWidth + 600; // 300px per side
       const wh = worldEl.offsetHeight;
 
       const topSafe = getTopHudOffset();
@@ -788,8 +811,8 @@
 
       const fitScale = Math.max(MIN_ZOOM, Math.min(1.05, Math.min(usableW / ww, usableH / wh)));
       
-      // Center the pyramid, but offset it slightly to account for the panels
-      const targetX = (vw - ww * fitScale) / 2 + (280 * fitScale);
+      // Center the pyramid
+      const targetX = isMobile ? (vw - ww * fitScale) / 2 : (vw - ww * fitScale) / 2 + (300 * fitScale);
       const targetY = topSafe + (usableH - wh * fitScale) / 2;
 
       updateTierPillHighlight();
@@ -1061,7 +1084,7 @@
     window.addEventListener('resize', () => {
       getTopHudOffset();
       const { rounds } = buildPyramidModel();
-      if (rounds.length > 0) drawPyramidConnectors(rounds);
+      if (rounds.length > 0 && window.innerWidth >= 1024) drawPyramidConnectors(rounds);
     });
 
     // --- 5. MQTT REAL-TIME SYNC & LOCALSTORAGE PERSISTENCE ---
@@ -1613,7 +1636,7 @@
 
       requestAnimationFrame(() => {
         getTopHudOffset();
-        drawPyramidConnectors(rounds);
+        if (window.innerWidth >= 1024) drawPyramidConnectors(rounds);
         if (lastBracketSize !== bracketSize) {
           lastBracketSize = bracketSize;
           fitAllToViewport(false);
@@ -2008,12 +2031,16 @@
 
       list.innerHTML = state.teams.map(t => `
         <div class="flex flex-col gap-2 p-2.5 rounded-xl bg-[#07090F] border border-white/10">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">${escapeHtml(t.emblem)}</span>
-            <input type="text" id="edit-name-${t.id}" value="${escapeHtml(t.name)}" class="flex-1 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Team Name" />
-            <button onclick="saveTeamEdit('${t.id}')" class="px-2 py-1 rounded bg-[#00F5D4]/20 text-[#00F5D4] text-[10px] font-bold">Save</button>
-            <button onclick="dqTeam('${t.id}')" class="px-2 py-1 rounded ${t.dq ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold" title="${t.dq ? 'Un-DQ' : 'Disqualify'}">${t.dq ? 'UN-DQ' : 'DQ'}</button>
-            <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold" title="Delete">🗑️</button>
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <span class="text-lg">${escapeHtml(t.emblem)}</span>
+              <input type="text" id="edit-name-${t.id}" value="${escapeHtml(t.name)}" class="flex-1 min-w-0 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Team Name" />
+            </div>
+            <div class="flex gap-1 w-full sm:w-auto justify-end">
+              <button onclick="saveTeamEdit('${t.id}')" class="px-2 py-1 rounded bg-[#00F5D4]/20 text-[#00F5D4] text-[10px] font-bold">Save</button>
+              <button onclick="dqTeam('${t.id}')" class="px-2 py-1 rounded ${t.dq ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'} text-[10px] font-bold" title="${t.dq ? 'Un-DQ' : 'Disqualify'}">${t.dq ? 'UN-DQ' : 'DQ'}</button>
+              <button onclick="deleteTeam('${t.id}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold" title="Delete">🗑️</button>
+            </div>
           </div>
           <div class="flex gap-2">
             <input type="text" id="edit-p1-${t.id}" value="${escapeHtml(t.p1)}" class="w-1/2 h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" placeholder="Player 1" />
