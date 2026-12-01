@@ -286,11 +286,9 @@
           <span class="hidden sm:inline font-display font-extrabold text-sm tracking-tight text-white leading-none">
             RACK<span class="text-[#00F5D4]">//</span>UP
           </span>
-          <span id="live-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">
-            ● CONNECTING...
-          </span>
+          <!-- Live Sync Badge Removed Here -->
         </div>
-        <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate mt-0.5">2v2 Pyramid Open</span>
+        <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate mt-0.5">1he One Hostel Pool Tournament</span>
       </div>
     </div>
 
@@ -561,7 +559,7 @@
 
     let state = {
       roomCode: 'POOL',
-      title: '2v2 Pyramid Open',
+      title: '1he One Hostel Pool Tournament',
       tableCount: 1,
       avgDuration: 15,
       teams: [],
@@ -974,27 +972,16 @@
 
     function setConnectionStatus(status) {
       connectionStatus = status;
-      const badge = document.getElementById('live-sync-badge');
       const modalBadge = document.getElementById('modal-sync-status');
 
-      if (status === 'connected') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 whitespace-nowrap';
-        badge.textContent = '● LIVE SYNC';
-        if (modalBadge) {
+      if (modalBadge) {
+        if (status === 'connected') {
           modalBadge.className = 'text-[11px] font-mono text-emerald-400';
           modalBadge.textContent = '● Live MQTT Sync';
-        }
-      } else if (status === 'connecting') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap';
-        badge.textContent = '● CONNECTING...';
-        if (modalBadge) {
+        } else if (status === 'connecting') {
           modalBadge.className = 'text-[11px] font-mono text-amber-300';
           modalBadge.textContent = '● Connecting...';
-        }
-      } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-rose-500/15 text-rose-300 border border-rose-500/35 whitespace-nowrap';
-        badge.textContent = '● OFFLINE';
-        if (modalBadge) {
+        } else {
           modalBadge.className = 'text-[11px] font-mono text-rose-300';
           modalBadge.textContent = '● Offline (Local Cache)';
         }
@@ -1038,7 +1025,7 @@
             if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
               state = {
                 roomCode: state.roomCode,
-                title: incoming.title || '2v2 Pyramid Open',
+                title: incoming.title || '1he One Hostel Pool Tournament',
                 tableCount: incoming.tableCount === 2 ? 2 : 1,
                 avgDuration: [10, 15, 20].includes(incoming.avgDuration) ? incoming.avgDuration : 15,
                 teams: Array.isArray(incoming.teams) ? incoming.teams : [],
@@ -1067,12 +1054,12 @@
 
       const cached = loadCachedRoom(code);
       if (isFreshHost) {
-        state = { roomCode: code, title: '2v2 Pyramid Open', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: Date.now() };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: Date.now() };
         saveCachedRoom(state);
       } else if (cached) {
         state = {
           roomCode: code,
-          title: cached.title || '2v2 Pyramid Open',
+          title: cached.title || '1he One Hostel Pool Tournament',
           tableCount: cached.tableCount === 2 ? 2 : 1,
           avgDuration: [10, 15, 20].includes(cached.avgDuration) ? cached.avgDuration : 15,
           teams: Array.isArray(cached.teams) ? cached.teams : [],
@@ -1081,7 +1068,7 @@
           updatedAt: cached.updatedAt || 0
         };
       } else {
-        state = { roomCode: code, title: '2v2 Pyramid Open', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: 0 };
+        state = { roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: 0 };
       }
 
       if (mqttClient && mqttClient.connected) {
@@ -1721,7 +1708,7 @@
 
       publishState({
         ...state,
-        title: '1he One Hostel Open',
+        title: '1he One Hostel Pool Tournament',
         teams: demoTeams,
         results: { 'r0_m0': 'demo_1' },
         history: [{}]
