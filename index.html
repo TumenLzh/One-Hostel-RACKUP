@@ -1,11 +1,158 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RACK//UP × 1he One HOSTEL — Doubles Pool Tournament</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.16.1/mqtt.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-<!-- ... existing code ... -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; background: #07090F; color: #E2E8F0; margin: 0; }
+    body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
+
+    .font-display { font-family: 'Outfit', system-ui, sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* ---- SPATIAL STAGE ---- */
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+      z-index: 0;
+    }
+    #stage.is-panning { cursor: grabbing; }
+
+    #spatial-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      z-index: 1;
+      padding: 40px;
+      width: max-content;
+      height: max-content;
+    }
+
+    #pyramid-stage {
+      position: relative;
+      display: inline-block;
+    }
+
+    #bracket-connectors {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    #pyramid-tiers {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 56px;
+      z-index: 1;
+      padding: 20px 60px;
+    }
+
+    /* ---- GLASS CARDS & MATCH STATES ---- */
+    .glass-card {
+      background: rgba(16, 21, 34, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.10);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.45);
+    }
+
+    .card-float {
+      animation: cardFloat 6.5s ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .match-active {
+      border-color: rgba(0,245,212,0.55) !important;
+      box-shadow: 0 0 0 1px rgba(0,245,212,0.35), 0 0 28px rgba(0,245,212,0.28);
+    }
+
+    .team-winner {
+      background: rgba(0,245,212,0.12) !important;
+      border-color: rgba(0,245,212,0.5) !important;
+    }
+    .team-champion {
+      background: linear-gradient(135deg, rgba(255,209,102,0.20), rgba(255,209,102,0.06)) !important;
+      border-color: rgba(255,209,102,0.65) !important;
+      box-shadow: 0 0 22px rgba(255,209,102,0.30);
+    }
+    .team-loser {
+      opacity: 0.55;
+      filter: grayscale(0.5);
+    }
+
+    .loser-x-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .neon-red-x {
+      color: #FF2A5F;
+      text-shadow: 0 0 12px rgba(255,42,95,0.9), 0 0 26px rgba(255,42,95,0.55);
+    }
+
+    .glow-cyan { text-shadow: 0 0 18px rgba(0,245,212,0.55); }
+    .glow-gold { text-shadow: 0 0 18px rgba(255,209,102,0.55); }
+
+    .hostel-logo-glow { filter: drop-shadow(0 0 12px rgba(0,245,212,0.28)); }
+
+    .eight-ball-pulse { animation: eightBallPulse 2.4s ease-in-out infinite; }
+    @keyframes eightBallPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,245,212,0.35); }
+      50% { box-shadow: 0 0 0 14px rgba(0,245,212,0); }
+    }
+
+    /* ---- UTILITIES ---- */
+    .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
@@ -65,7 +212,17 @@
   </div>
 
   <!-- FULL-BLEED UNRESTRICTED 2D SPATIAL CANVAS -->
-<!-- ... existing code ... -->
+  <div id="stage">
+    <div id="spatial-grid"></div>
+    <div id="world">
+      <div id="pyramid-stage">
+        <svg id="bracket-connectors" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="pyramid-tiers"></div>
+      </div>
+    </div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
   <!-- LOADING OVERLAY -->
   <div id="loading-state" class="fixed inset-0 flex flex-col items-center justify-center z-30 bg-[#07090F]/85 backdrop-blur-sm pointer-events-none hidden">
     <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#00F5D4] to-purple-500 p-0.5 animate-spin mb-3">
@@ -79,7 +236,6 @@
   <!-- EMPTY STATE OVERLAY (When 0 teams are registered) -->
   <div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 text-center z-20 pointer-events-none">
     <div class="pointer-events-auto max-w-md flex flex-col items-center bg-[#101522]/85 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
-      <!-- Precision Inline SVG: "1he One HOSTEL" Brand Mark -->
       <div class="mb-4 hostel-logo-glow">
         <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
           <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
@@ -112,7 +268,6 @@
 
   <!-- FLOATING TOP HEADER BAR (Co-Branded: 1he One HOSTEL × RACK//UP) -->
   <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
-    <!-- Left: Custom "1he One HOSTEL" SVG Logo + Live Sync Status -->
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <div class="shrink-0 hostel-logo-glow flex items-center">
         <svg viewBox="0 0 330 112" class="h-8 sm:h-10 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
@@ -139,7 +294,6 @@
       </div>
     </div>
 
-    <!-- Right Controls: Code Switcher + Website QR + Host Toggle -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
         <div class="text-left">
@@ -164,7 +318,6 @@
 
   <!-- COLLAPSIBLE LIVE TABLES & APPROX. PLAY TIME QUEUE HUD BAR -->
   <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
-    <!-- Compact Summary Strip -->
     <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
       <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
@@ -175,7 +328,6 @@
         <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
       </button>
 
-      <!-- Host Quick Controls (Undo / Reset when Host unlocked) -->
       <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
         <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
           ↩ UNDO
@@ -186,9 +338,7 @@
       </div>
     </div>
 
-    <!-- Expandable Queue Drawer: Playing Now + Up Next & Est. Wait + Host Table/Duration Controls -->
     <div id="queue-expanded-body" class="hidden px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[42vh] overflow-y-auto">
-      <!-- Host Schedule Settings (Visible when Host is unlocked) -->
       <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2.5 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
         <div class="flex items-center gap-1.5">
           <span class="font-mono text-slate-400 uppercase text-[10px]">Tables:</span>
@@ -204,7 +354,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <!-- Playing Now -->
         <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-emerald-500/25">
           <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center justify-between">
             <span>🎱 PLAYING NOW</span>
@@ -213,7 +362,6 @@
           <div id="playing-now-list" class="space-y-1.5 text-xs text-slate-300"></div>
         </div>
 
-        <!-- Up Next & Approx. Wait -->
         <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-white/10">
           <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00F5D4] mb-1.5 flex items-center justify-between">
             <span>⏱ UP NEXT &amp; EST. WAIT</span>
@@ -252,7 +400,41 @@
   </div>
 
   <!-- SLIDE-UP TEAM REGISTRATION DRAWER -->
-<!-- ... existing code ... -->
+  <div id="join-drawer" class="fixed inset-0 z-40 hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
+    <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
+      <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="font-display font-extrabold text-xl text-white">Join the Bracket</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Enter your doubles team — takes 10 seconds</p>
+        </div>
+        <button onclick="closeJoinDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form onsubmit="handleTeamRegistration(event)" class="space-y-3">
+        <div class="flex items-center gap-3">
+          <button type="button" id="emblem-cycle-btn" onclick="cycleEmblem()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-2xl shrink-0 active:scale-95 transition">🎱</button>
+          <div class="flex-1">
+            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Team Name</label>
+            <input type="text" id="input-team-name" maxlength="24" placeholder="e.g. Chalk Dirty" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Player 1</label>
+            <input type="text" id="input-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Player 2</label>
+            <input type="text" id="input-p2" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">+ Rack Up Team</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ROOM CODE SWITCHER / NEW HOST MODAL -->
   <div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
     <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl">
@@ -308,11 +490,9 @@
       <h3 class="font-display font-extrabold text-xl text-white mb-1">Scan to Open Website</h3>
       <p class="text-xs text-slate-400 mb-4">Guests scan to open the app, then enter tonight's 4-letter code.</p>
 
-      <!-- High-Contrast White Padded Card -->
       <div class="bg-white rounded-2xl p-5 mx-auto inline-flex flex-col items-center shadow-[0_0_30px_rgba(255,255,255,0.18)] mb-3">
         <div id="qr-code-target" class="w-[210px] h-[210px] flex items-center justify-center bg-white"></div>
 
-        <!-- 1he One HOSTEL Dark Mark on White Card -->
         <div class="mt-3 pt-2.5 border-t border-slate-200 w-full flex flex-col items-center">
           <svg viewBox="0 0 330 112" class="h-7 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
             <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#07090F"/>
@@ -330,7 +510,6 @@
 
       <div id="qr-base-url-display" class="text-[10px] font-mono text-slate-400 truncate px-3 py-1.5 rounded-lg bg-[#07090F] border border-white/10 mb-4"></div>
 
-      <!-- Download QR PNG & Copy Website URL -->
       <div class="grid grid-cols-2 gap-2.5">
         <button onclick="downloadQrPng()" class="py-3 px-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_18px_rgba(0,245,212,0.35)] transition active:scale-95">
           <span>⬇️</span>
@@ -345,7 +524,22 @@
   </div>
 
   <!-- RESET CONFIRMATION MODAL -->
-<!-- ... existing code ... -->
+  <div id="reset-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#101522] border border-rose-500/40 rounded-3xl p-6 shadow-2xl text-center">
+      <div class="text-3xl mb-2">⚠️</div>
+      <h3 class="font-display font-bold text-xl text-white mb-1">Clear Bracket?</h3>
+      <p class="text-xs text-slate-400 mb-5">
+        This wipes all teams and results from room
+        <span id="reset-room-label" class="font-mono font-bold text-rose-300">POOL</span>.
+        This can't be undone.
+      </p>
+      <div class="flex gap-2.5">
+        <button onclick="closeResetConfirm()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition active:scale-95">Cancel</button>
+        <button onclick="confirmResetBracket()" class="flex-1 py-3 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white font-display font-bold text-sm transition active:scale-95">Clear It</button>
+      </div>
+    </div>
+  </div>
+
   <!-- APPLICATION & UNRESTRICTED 2D SPATIAL CAMERA + MQTT REAL-TIME SYNC LOGIC -->
   <script>
     // --- 1. ZERO-CONFIG MQTT OVER SECURE WEBSOCKETS SYNC ENGINE ---
@@ -358,7 +552,7 @@
     let mqttClient = null;
     let brokerIndex = 0;
     let activeTopic = '';
-    let connectionStatus = 'connecting'; // 'connected' | 'connecting' | 'offline'
+    let connectionStatus = 'connecting';
     const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 
     // --- 2. APPLICATION STATE ---
@@ -378,11 +572,11 @@
 
     let isAdminMode = false;
     let isQueueExpanded = false;
-    let activeTierFilter = -1; // -1 = Fit All
+    let activeTierFilter = -1;
     let celebratedChampionId = null;
     let lastBracketSize = 0;
 
-    // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE (0.15x to 3.0x, zero boundary locks) ---
+    // --- 3. UNRESTRICTED 2D SPATIAL CAMERA STATE ---
     const MIN_ZOOM = 0.15;
     const MAX_ZOOM = 3.0;
     let camX = 0;
@@ -410,22 +604,14 @@
     }
 
     function stopAllCameraMotion() {
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
-      if (inertiaFrameId) {
-        cancelAnimationFrame(inertiaFrameId);
-        inertiaFrameId = null;
-      }
+      if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+      if (inertiaFrameId) { cancelAnimationFrame(inertiaFrameId); inertiaFrameId = null; }
     }
 
     function animateCameraTo(targetX, targetY, targetZ, duration = 360) {
       stopAllCameraMotion();
       const clampedZ = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZ));
-      const startX = camX;
-      const startY = camY;
-      const startZ = camZ;
+      const startX = camX, startY = camY, startZ = camZ;
       const startTime = performance.now();
 
       function tick(now) {
@@ -503,9 +689,7 @@
         animateCameraTo(targetX, targetY, fitScale, 380);
       } else {
         stopAllCameraMotion();
-        camX = targetX;
-        camY = targetY;
-        camZ = fitScale;
+        camX = targetX; camY = targetY; camZ = fitScale;
         updateWorldTransform();
       }
     };
@@ -539,7 +723,7 @@
       });
     };
 
-    // --- 4. GESTURE CONTROLLER (Mouse Drag, Wheel Zoom, Double-Click, 1-Finger Pan, 2-Finger Pinch + Pan) ---
+    // --- 4. GESTURE CONTROLLER ---
     const stageEl = document.getElementById('stage');
     const DRAG_THRESHOLD_PX = 8;
 
@@ -600,11 +784,9 @@
       startPointerY = e.clientY;
       originCamX = camX;
       originCamY = camY;
-      lastX = e.clientX;
-      lastY = e.clientY;
+      lastX = e.clientX; lastY = e.clientY;
       lastTime = performance.now();
-      velX = 0;
-      velY = 0;
+      velX = 0; velY = 0;
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -623,9 +805,7 @@
         const dt = Math.max(8, now - lastTime);
         velX = (e.clientX - lastX) / dt;
         velY = (e.clientY - lastY) / dt;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        lastTime = now;
+        lastX = e.clientX; lastY = e.clientY; lastTime = now;
 
         camX = originCamX + dx;
         camY = originCamY + dy;
@@ -664,40 +844,29 @@
     function getTouchDist(t1, t2) {
       return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
     }
-
     function getTouchMid(t1, t2) {
-      return {
-        x: (t1.clientX + t2.clientX) / 2,
-        y: (t1.clientY + t2.clientY) / 2
-      };
+      return { x: (t1.clientX + t2.clientX) / 2, y: (t1.clientY + t2.clientY) / 2 };
     }
 
     stageEl.addEventListener('touchstart', (e) => {
       stopAllCameraMotion();
-
       if (e.touches.length === 1) {
         const t = e.touches[0];
         touchState = 'pan';
         isDragging = false;
-        startPointerX = t.clientX;
-        startPointerY = t.clientY;
-        originCamX = camX;
-        originCamY = camY;
-        lastX = t.clientX;
-        lastY = t.clientY;
+        startPointerX = t.clientX; startPointerY = t.clientY;
+        originCamX = camX; originCamY = camY;
+        lastX = t.clientX; lastY = t.clientY;
         lastTime = performance.now();
-        velX = 0;
-        velY = 0;
+        velX = 0; velY = 0;
       } else if (e.touches.length >= 2) {
         touchState = 'pinch';
         isDragging = true;
-        const t1 = e.touches[0];
-        const t2 = e.touches[1];
+        const t1 = e.touches[0], t2 = e.touches[1];
         pinchStartDist = Math.max(10, getTouchDist(t1, t2));
         pinchStartZoom = camZ;
         const mid = getTouchMid(t1, t2);
-        prevPinchMidX = mid.x;
-        prevPinchMidY = mid.y;
+        prevPinchMidX = mid.x; prevPinchMidY = mid.y;
       }
     }, { passive: true });
 
@@ -717,9 +886,7 @@
           const dt = Math.max(8, now - lastTime);
           velX = (t.clientX - lastX) / dt;
           velY = (t.clientY - lastY) / dt;
-          lastX = t.clientX;
-          lastY = t.clientY;
-          lastTime = now;
+          lastX = t.clientX; lastY = t.clientY; lastTime = now;
 
           camX = originCamX + dx;
           camY = originCamY + dy;
@@ -727,15 +894,13 @@
         }
       } else if (e.touches.length >= 2) {
         e.preventDefault();
-        const t1 = e.touches[0];
-        const t2 = e.touches[1];
+        const t1 = e.touches[0], t2 = e.touches[1];
         const dist = Math.max(10, getTouchDist(t1, t2));
         const mid = getTouchMid(t1, t2);
 
         camX += mid.x - prevPinchMidX;
         camY += mid.y - prevPinchMidY;
-        prevPinchMidX = mid.x;
-        prevPinchMidY = mid.y;
+        prevPinchMidX = mid.x; prevPinchMidY = mid.y;
 
         const targetZ = pinchStartZoom * (dist / pinchStartDist);
         zoomAtFocalPoint(targetZ, mid.x, mid.y);
@@ -772,15 +937,11 @@
       } else if (e.touches.length === 1) {
         const t = e.touches[0];
         touchState = 'pan';
-        startPointerX = t.clientX;
-        startPointerY = t.clientY;
-        originCamX = camX;
-        originCamY = camY;
-        lastX = t.clientX;
-        lastY = t.clientY;
+        startPointerX = t.clientX; startPointerY = t.clientY;
+        originCamX = camX; originCamY = camY;
+        lastX = t.clientX; lastY = t.clientY;
         lastTime = performance.now();
-        velX = 0;
-        velY = 0;
+        velX = 0; velY = 0;
       }
     });
 
@@ -794,34 +955,21 @@
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 4; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
       return code;
     }
 
-    function getBaseWebsiteUrl() {
-      return `${window.location.origin}${window.location.pathname}`;
-    }
-
-    function getLocalStorageKey(code) {
-      return `rackup_1heone_room_${code.toUpperCase()}`;
-    }
+    function getBaseWebsiteUrl() { return `${window.location.origin}${window.location.pathname}`; }
+    function getLocalStorageKey(code) { return `rackup_1heone_room_${code.toUpperCase()}`; }
 
     function loadCachedRoom(code) {
       try {
         const raw = localStorage.getItem(getLocalStorageKey(code));
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
-
     function saveCachedRoom(roomState) {
-      try {
-        localStorage.setItem(getLocalStorageKey(roomState.roomCode), JSON.stringify(roomState));
-      } catch (e) {}
+      try { localStorage.setItem(getLocalStorageKey(roomState.roomCode), JSON.stringify(roomState)); } catch (e) {}
     }
 
     function setConnectionStatus(status) {
@@ -854,15 +1002,8 @@
     }
 
     function initMqttClient() {
-      if (typeof mqtt === 'undefined') {
-        setConnectionStatus('offline');
-        return;
-      }
-
-      if (mqttClient) {
-        try { mqttClient.end(true); } catch (e) {}
-        mqttClient = null;
-      }
+      if (typeof mqtt === 'undefined') { setConnectionStatus('offline'); return; }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} mqttClient = null; }
 
       setConnectionStatus('connecting');
       const brokerUrl = MQTT_BROKERS[brokerIndex % MQTT_BROKERS.length];
@@ -879,23 +1020,13 @@
           setConnectionStatus('connected');
           if (activeTopic) {
             mqttClient.subscribe(activeTopic, { qos: 1 });
-            // FIX: If we're a fresh host whose publish was queued before connect, announce now
             if (!state.updatedAt) publishState(state);
           }
         });
 
-        mqttClient.on('reconnect', () => {
-          setConnectionStatus('connecting');
-        });
-
-        mqttClient.on('offline', () => {
-          setConnectionStatus('offline');
-        });
-
-        mqttClient.on('error', () => {
-          brokerIndex++;
-          setConnectionStatus('offline');
-        });
+        mqttClient.on('reconnect', () => setConnectionStatus('connecting'));
+        mqttClient.on('offline', () => setConnectionStatus('offline'));
+        mqttClient.on('error', () => { brokerIndex++; setConnectionStatus('offline'); });
 
         mqttClient.on('message', (topic, payloadBuffer) => {
           if (topic !== activeTopic) return;
@@ -904,7 +1035,6 @@
             if (!incoming || incoming.roomCode !== state.roomCode) return;
             if (incoming.senderId === clientInstanceId && incoming.updatedAt <= state.updatedAt) return;
 
-            // Accept fresher remote state or merge teams safely
             if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
               state = {
                 roomCode: state.roomCode,
@@ -937,16 +1067,7 @@
 
       const cached = loadCachedRoom(code);
       if (isFreshHost) {
-        state = {
-          roomCode: code,
-          title: '2v2 Pyramid Open',
-          tableCount: 1,
-          avgDuration: 15,
-          teams: [],
-          results: {},
-          history: [],
-          updatedAt: Date.now()
-        };
+        state = { roomCode: code, title: '2v2 Pyramid Open', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: Date.now() };
         saveCachedRoom(state);
       } else if (cached) {
         state = {
@@ -960,26 +1081,13 @@
           updatedAt: cached.updatedAt || 0
         };
       } else {
-        state = {
-          roomCode: code,
-          title: '2v2 Pyramid Open',
-          tableCount: 1,
-          avgDuration: 15,
-          teams: [],
-          results: {},
-          history: [],
-          updatedAt: 0
-        };
+        state = { roomCode: code, title: '2v2 Pyramid Open', tableCount: 1, avgDuration: 15, teams: [], results: {}, history: [], updatedAt: 0 };
       }
 
       if (mqttClient && mqttClient.connected) {
-        if (prevTopic && prevTopic !== activeTopic) {
-          mqttClient.unsubscribe(prevTopic);
-        }
+        if (prevTopic && prevTopic !== activeTopic) mqttClient.unsubscribe(prevTopic);
         mqttClient.subscribe(activeTopic, { qos: 1 });
-        if (isFreshHost) {
-          publishState(state);
-        }
+        if (isFreshHost) publishState(state);
       } else if (!mqttClient) {
         initMqttClient();
       }
@@ -989,20 +1097,13 @@
     }
 
     function publishState(nextState) {
-      state = {
-        ...nextState,
-        updatedAt: Date.now(),
-        senderId: clientInstanceId
-      };
+      state = { ...nextState, updatedAt: Date.now(), senderId: clientInstanceId };
       saveCachedRoom(state);
       renderApp();
 
       if (mqttClient && mqttClient.connected && activeTopic) {
         try {
-          mqttClient.publish(activeTopic, JSON.stringify(state), {
-            qos: 1,
-            retain: true
-          });
+          mqttClient.publish(activeTopic, JSON.stringify(state), { qos: 1, retain: true });
         } catch (e) {}
       }
     }
@@ -1033,7 +1134,7 @@
       showToast(`👑 Hosting ${code} — Host Mode ON`, "gold");
     };
 
-    // --- 7. PYRAMID BRACKET & LIVE QUEUE / APPROX. WAIT TIME COMPUTATION ---
+    // --- 7. PYRAMID BRACKET & QUEUE ---
     function getBracketSize(teamCount) {
       if (teamCount <= 4) return 4;
       if (teamCount <= 8) return 8;
@@ -1079,14 +1180,7 @@
       const round0 = [];
       for (let m = 0; m < bracketSize / 2; m++) {
         const matchId = `r0_m${m}`;
-        round0.push({
-          id: matchId,
-          roundIdx: 0,
-          matchIdx: m,
-          teamA: slots[m * 2],
-          teamB: slots[m * 2 + 1],
-          winnerId: state.results[matchId] || null
-        });
+        round0.push({ id: matchId, roundIdx: 0, matchIdx: m, teamA: slots[m * 2], teamB: slots[m * 2 + 1], winnerId: state.results[matchId] || null });
       }
       rounds.push(round0);
 
@@ -1103,26 +1197,15 @@
           const teamB = rightFeeder.winnerId ? state.teams.find(t => t.id === rightFeeder.winnerId) || null : null;
 
           let winnerId = state.results[matchId] || null;
-          if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) {
-            winnerId = null;
-          }
+          if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
 
-          curr.push({
-            id: matchId,
-            roundIdx: r,
-            matchIdx: m,
-            teamA,
-            teamB,
-            winnerId
-          });
+          curr.push({ id: matchId, roundIdx: r, matchIdx: m, teamA, teamB, winnerId });
         }
         rounds.push(curr);
       }
 
       const finalMatch = rounds[rounds.length - 1][0];
-      const champion = finalMatch && finalMatch.winnerId
-        ? state.teams.find(t => t.id === finalMatch.winnerId) || null
-        : null;
+      const champion = finalMatch && finalMatch.winnerId ? state.teams.find(t => t.id === finalMatch.winnerId) || null : null;
 
       return { rounds, bracketSize, champion };
     }
@@ -1136,47 +1219,29 @@
       const scheduleMap = {};
       const playingNow = [];
       const upNext = [];
-
-      if (!rounds || rounds.length === 0) {
-        return { scheduleMap, playingNow, upNext };
-      }
+      if (!rounds || rounds.length === 0) return { scheduleMap, playingNow, upNext };
 
       const tables = state.tableCount === 2 ? 2 : 1;
       const avgMin = [10, 15, 20].includes(state.avgDuration) ? state.avgDuration : 15;
       const totalRounds = rounds.length;
 
-      // Order undecided matches in natural bracket progression: round 0 -> final
       const undecidedQueue = [];
       for (let r = 0; r < totalRounds; r++) {
         for (let m = 0; m < rounds[r].length; m++) {
           const match = rounds[r][m];
-          if (match.winnerId) {
-            scheduleMap[match.id] = { status: 'complete' };
-            continue;
-          }
-          // Skip completely empty slots with no teams yet
-          if (!match.teamA && !match.teamB && r === 0) {
-            scheduleMap[match.id] = { status: 'open' };
-            continue;
-          }
+          if (match.winnerId) { scheduleMap[match.id] = { status: 'complete' }; continue; }
+          if (!match.teamA && !match.teamB && r === 0) { scheduleMap[match.id] = { status: 'open' }; continue; }
           undecidedQueue.push(match);
         }
       }
 
-      // First `tables` ready matches (both teams present) are ON TABLE NOW
       let assignedTables = 0;
       const waitingMatches = [];
-
       for (const match of undecidedQueue) {
         const isReady = Boolean(match.teamA && match.teamB);
         if (isReady && assignedTables < tables) {
           assignedTables++;
-          const info = {
-            status: 'playing',
-            tableNum: assignedTables,
-            roundLabel: getShortRoundLabel(match.roundIdx, totalRounds),
-            match
-          };
+          const info = { status: 'playing', tableNum: assignedTables, roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match };
           scheduleMap[match.id] = info;
           playingNow.push(info);
         } else {
@@ -1184,18 +1249,11 @@
         }
       }
 
-      // Calculate approximate wait time in waves of `tables` concurrent matches
       waitingMatches.forEach((match, idx) => {
         const wave = Math.floor(idx / tables) + 1;
         const waitMinutes = wave * avgMin;
         const clockStr = formatClockTime(waitMinutes);
-        const info = {
-          status: 'upcoming',
-          waitMinutes,
-          clockStr,
-          roundLabel: getShortRoundLabel(match.roundIdx, totalRounds),
-          match
-        };
+        const info = { status: 'upcoming', waitMinutes, clockStr, roundLabel: getShortRoundLabel(match.roundIdx, totalRounds), match };
         scheduleMap[match.id] = info;
         upNext.push(info);
       });
@@ -1203,18 +1261,13 @@
       return { scheduleMap, playingNow, upNext };
     }
 
-    // --- 8. RENDERING QUEUE HUD, PYRAMID & CARDS ---
+    // --- 8. RENDERING ---
     window.toggleQueueExpanded = function () {
       isQueueExpanded = !isQueueExpanded;
       const body = document.getElementById('queue-expanded-body');
       const chevron = document.getElementById('queue-chevron');
-      if (isQueueExpanded) {
-        body.classList.remove('hidden');
-        chevron.textContent = '▲';
-      } else {
-        body.classList.add('hidden');
-        chevron.textContent = '▼';
-      }
+      if (isQueueExpanded) { body.classList.remove('hidden'); chevron.textContent = '▲'; }
+      else { body.classList.add('hidden'); chevron.textContent = '▼'; }
       requestAnimationFrame(() => getTopHudOffset());
     };
 
@@ -1240,7 +1293,6 @@
       const tables = state.tableCount === 2 ? 2 : 1;
       const avgMin = [10, 15, 20].includes(state.avgDuration) ? state.avgDuration : 15;
 
-      // Update Host table & duration buttons
       [1, 2].forEach(n => {
         const btn = document.getElementById(`tbl-btn-${n}`);
         if (btn) {
@@ -1348,7 +1400,6 @@
 
       const totalRounds = rounds.length;
 
-      // Render Quick-Focus Pills (Apex down to Base)
       tierPillsEl.innerHTML = '';
       for (let r = totalRounds - 1; r >= 0; r--) {
         const btn = document.createElement('button');
@@ -1359,7 +1410,6 @@
       }
       updateTierPillHighlight();
 
-      // Render Pyramid Tiers (Apex at top -> Base at bottom)
       const tiersContainer = document.getElementById('pyramid-tiers');
       tiersContainer.innerHTML = '';
 
@@ -1436,9 +1486,8 @@
       } ${isPlaying ? 'match-active' : ''}`;
 
       let statusBadgeHtml = `<span class="text-slate-500">○ WAITING</span>`;
-      if (isDecided) {
-        statusBadgeHtml = `<span class="text-emerald-400">● COMPLETE</span>`;
-      } else if (isPlaying) {
+      if (isDecided) statusBadgeHtml = `<span class="text-emerald-400">● COMPLETE</span>`;
+      else if (isPlaying) {
         const tableLabel = state.tableCount === 2 ? `TABLE ${sched.tableNum}` : 'ON TABLE NOW';
         statusBadgeHtml = `<span class="text-[#00F5D4] font-bold">🎱 ${tableLabel}</span>`;
       } else if (sched.status === 'upcoming') {
@@ -1447,10 +1496,7 @@
 
       const topMeta = document.createElement('div');
       topMeta.className = 'flex items-center justify-between text-[10px] font-mono text-slate-400 mb-2 px-1 gap-1';
-      topMeta.innerHTML = `
-        <span>${isGrandFinal ? 'FINAL' : `MATCH #${match.matchIdx + 1}`}</span>
-        ${statusBadgeHtml}
-      `;
+      topMeta.innerHTML = `<span>${isGrandFinal ? 'FINAL' : `MATCH #${match.matchIdx + 1}`}</span>${statusBadgeHtml}`;
       card.appendChild(topMeta);
 
       const slotsWrapper = document.createElement('div');
@@ -1489,11 +1535,8 @@
       slot.className = `relative rounded-xl px-3 py-2 border transition-all duration-300 overflow-hidden ${stateClasses}`;
 
       let badgeHtml = '';
-      if (isWinner && isGrandFinal) {
-        badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>`;
-      } else if (isWinner) {
-        badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEER</span>`;
-      }
+      if (isWinner && isGrandFinal) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>`;
+      else if (isWinner) badgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEER</span>`;
 
       slot.innerHTML = `
         <div class="flex items-center justify-between gap-2">
@@ -1502,22 +1545,13 @@
               ${escapeHtml(team.emblem || '🎱')}
             </div>
             <div class="min-w-0">
-              <div class="font-display font-bold text-sm text-white truncate leading-tight">
-                ${escapeHtml(team.name)}
-              </div>
-              <div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">
-                ${escapeHtml(team.p1)} &amp; ${escapeHtml(team.p2)}
-              </div>
+              <div class="font-display font-bold text-sm text-white truncate leading-tight">${escapeHtml(team.name)}</div>
+              <div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">${escapeHtml(team.p1)} &amp; ${escapeHtml(team.p2)}</div>
             </div>
           </div>
-
           <div class="shrink-0 flex items-center gap-1.5">
             ${badgeHtml}
-            ${canDeclare ? `
-              <button onclick="declareMatchWinner('${match.id}', '${team.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#00F5D4] hover:bg-emerald-300 text-[#07090F] font-mono font-extrabold text-[11px] shadow-[0_0_12px_rgba(0,245,212,0.45)] transition active:scale-90">
-                WIN
-              </button>
-            ` : ''}
+            ${canDeclare ? `<button onclick="declareMatchWinner('${match.id}', '${team.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#00F5D4] hover:bg-emerald-300 text-[#07090F] font-mono font-extrabold text-[11px] shadow-[0_0_12px_rgba(0,245,212,0.45)] transition active:scale-90">WIN</button>` : ''}
           </div>
         </div>
       `;
@@ -1526,7 +1560,6 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'relative';
         wrapper.appendChild(slot);
-
         const xOverlay = document.createElement('div');
         xOverlay.className = 'loser-x-overlay';
         xOverlay.innerHTML = `<span class="neon-red-x font-display font-black text-4xl sm:text-5xl select-none leading-none">✕</span>`;
@@ -1611,8 +1644,10 @@
       const name = nameInput.value.trim();
       const p1 = p1Input.value.trim();
       const p2 = p2Input.value.trim();
-      if (!name || !p1 || !p2) return;
-
+      if (!name || !p1 || !p2) {
+        showToast("Fill in team name and both players", "error");
+        return;
+      }
       if (state.teams.length >= 16) {
         showToast("Tournament is full (16 teams max)", "error");
         return;
@@ -1620,9 +1655,7 @@
 
       const newTeam = {
         id: 't_' + Math.random().toString(36).substring(2, 9),
-        name,
-        p1,
-        p2,
+        name, p1, p2,
         emblem: EMBLEMS[selectedEmblemIdx],
         joinedAt: Date.now()
       };
@@ -1632,11 +1665,7 @@
       p2Input.value = '';
       closeJoinDrawer();
 
-      publishState({
-        ...state,
-        teams: [...state.teams, newTeam]
-      });
-
+      publishState({ ...state, teams: [...state.teams, newTeam] });
       showToast(`${newTeam.emblem} ${newTeam.name} racked up!`, "success");
     };
 
@@ -1653,18 +1682,11 @@
       const { rounds } = buildPyramidModel();
       const isFinalMatch = matchId === `r${rounds.length - 1}_m0`;
 
-      publishState({
-        ...state,
-        results: nextResults,
-        history: [...state.history, prevResults]
-      });
+      publishState({ ...state, results: nextResults, history: [...state.history, prevResults] });
 
       if (team) {
-        if (isFinalMatch) {
-          showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
-        } else {
-          showToast(`🍺 ${team.name} advance! Free Beer earned!`, "success");
-        }
+        if (isFinalMatch) showToast(`🏆 ${team.name} win the Grand Final! Free Cocktails!`, "gold");
+        else showToast(`🍺 ${team.name} advance! Free Beer earned!`, "success");
       }
     };
 
@@ -1673,12 +1695,7 @@
       const previousResults = state.history[state.history.length - 1];
       const nextHistory = state.history.slice(0, -1);
       celebratedChampionId = null;
-
-      publishState({
-        ...state,
-        results: previousResults,
-        history: nextHistory
-      });
+      publishState({ ...state, results: previousResults, history: nextHistory });
       showToast("Reverted last match result", "info");
     };
 
@@ -1714,16 +1731,13 @@
       setTimeout(() => fitAllToViewport(true), 120);
     };
 
-    // --- 11. HOST MODE (ZERO PIN), ROOMS, QR CODE & MODALS ---
+    // --- 11. HOST MODE, ROOMS, QR CODE & MODALS ---
     window.toggleAdminMode = function () {
       isAdminMode = !isAdminMode;
       updateAdminUI();
       renderApp();
-      if (isAdminMode) {
-        showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
-      } else {
-        showToast("Host Mode OFF (Spectator/Player view)", "info");
-      }
+      if (isAdminMode) showToast("👑 Host Mode ON — Tap any team to crown winner", "gold");
+      else showToast("Host Mode OFF (Spectator/Player view)", "info");
     };
 
     function updateAdminUI() {
@@ -1777,16 +1791,11 @@
       try {
         if (typeof QRCode !== 'undefined') {
           new QRCode(target, {
-            text: baseUrl,
-            width: 210,
-            height: 210,
-            colorDark: '#07090F',
-            colorLight: '#FFFFFF',
+            text: baseUrl, width: 210, height: 210,
+            colorDark: '#07090F', colorLight: '#FFFFFF',
             correctLevel: QRCode.CorrectLevel.H
           });
-        } else {
-          throw new Error('QRCode library unavailable');
-        }
+        } else throw new Error('QRCode library unavailable');
       } catch (err) {
         const fallbackImg = document.createElement('img');
         fallbackImg.alt = '1he One HOSTEL Pool Tournament Website QR';
@@ -1809,7 +1818,6 @@
       const qrCanvas = target.querySelector('canvas');
       const qrImg = target.querySelector('img');
 
-      // FIX: Guard against missing/not-yet-loaded QR source
       const drawSource = qrCanvas || (qrImg && qrImg.complete ? qrImg : null);
       if (!drawSource) {
         showToast("QR not ready yet — try again in a moment", "error");
@@ -1817,18 +1825,13 @@
       }
 
       const outCanvas = document.createElement('canvas');
-      outCanvas.width = 440;
-      outCanvas.height = 540;
+      outCanvas.width = 440; outCanvas.height = 540;
       const ctx = outCanvas.getContext('2d');
 
-      // White card background
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-
-      // Draw QR code centered
       ctx.drawImage(drawSource, 65, 45, 310, 310);
 
-      // Draw brand footer text
       ctx.fillStyle = '#07090F';
       ctx.font = 'bold 34px Georgia, serif';
       ctx.textAlign = 'center';
@@ -1858,9 +1861,7 @@
       try {
         document.execCommand('copy');
         showToast("Copied website URL!", "success");
-      } catch (e) {
-        showToast(baseUrl, "info");
-      }
+      } catch (e) { showToast(baseUrl, "info"); }
       document.body.removeChild(tempInput);
     };
 
@@ -1872,9 +1873,7 @@
       try {
         document.execCommand('copy');
         showToast(`Copied code: ${state.roomCode}`, "success");
-      } catch (e) {
-        showToast(`Code: ${state.roomCode}`, "info");
-      }
+      } catch (e) { showToast(`Code: ${state.roomCode}`, "info"); }
       document.body.removeChild(tempInput);
     };
 
@@ -1882,7 +1881,6 @@
       document.getElementById('room-modal').classList.remove('hidden');
       document.getElementById('room-modal').classList.add('flex');
     };
-
     window.closeRoomModal = function () {
       document.getElementById('room-modal').classList.add('hidden');
       document.getElementById('room-modal').classList.remove('flex');
@@ -1920,7 +1918,6 @@
       document.getElementById('reset-modal').classList.remove('hidden');
       document.getElementById('reset-modal').classList.add('flex');
     };
-
     window.closeResetConfirm = function () {
       document.getElementById('reset-modal').classList.add('hidden');
       document.getElementById('reset-modal').classList.remove('flex');
@@ -1931,12 +1928,7 @@
       closeResetConfirm();
       celebratedChampionId = null;
       lastBracketSize = 0;
-      publishState({
-        ...state,
-        teams: [],
-        results: {},
-        history: []
-      });
+      publishState({ ...state, teams: [], results: {}, history: [] });
       showToast("Bracket cleared", "info");
     };
 
@@ -1982,6 +1974,7 @@
 
     function triggerConfetti() {
       const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -2014,11 +2007,8 @@
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
         });
-        if (frames < 210) {
-          requestAnimationFrame(animateConfetti);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (frames < 210) requestAnimationFrame(animateConfetti);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       animateConfetti();
     }
@@ -2032,6 +2022,9 @@
     // Keyboard shortcuts on Entry Gate
     document.getElementById('entry-code-input').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') enterRoomFromGate();
+    });
+    document.getElementById('host-new-code').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') hostNewFromGate();
     });
 
     window.addEventListener('load', () => {
