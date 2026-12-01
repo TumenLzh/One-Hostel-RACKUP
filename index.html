@@ -256,12 +256,13 @@
         </div>
         <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
         <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
+        <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.0</div>
       </div>
 
       <div class="mb-5">
         <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">4-Character Code</label>
         <div class="flex gap-2">
-          <input type="text" id="entry-code-input" maxlength="4" value="POOL" placeholder="POOL" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
+          <input type="text" id="entry-code-input" maxlength="4" value="" placeholder="POOL" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
           <button onclick="enterRoomFromGate()" class="px-6 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95 shrink-0">
             WATCH / JOIN
           </button>
@@ -473,7 +474,10 @@
           </span>
           <span id="real-time-clock" class="font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap">--:--:--</span>
         </div>
-        <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate mt-0.5">1he One Hostel Pool Tournament</span>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
+          <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
+          <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.0</span>
+        </div>
       </div>
     </div>
 
@@ -801,6 +805,8 @@
     let activeTopic = '';
     let connectionStatus = 'connecting';
     let pendingInitialPublish = false;
+    let awaitingRoomData = false;
+    let roomCheckTimeout = null;
     const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 
     /* ==========================================================
@@ -819,7 +825,7 @@
       matchTimers: {},
       hostPin: '1234',
       matchups: {},
-      bracketSize: 8, // NEW: Default bracket size limit
+      bracketSize: 8,
       updatedAt: 0
     };
 
@@ -1288,6 +1294,9 @@
             if (incoming.senderId === clientInstanceId) return;
 
             if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
+              awaitingRoomData = false; // Room found!
+              if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
+              
               state = {
                 roomCode: state.roomCode,
                 title: incoming.title || '1he One Hostel Pool Tournament',
@@ -1335,6 +1344,7 @@
       hasEnteredRoom = true;
 
       const cached = loadCachedRoom(code);
+      
       if (isFreshHost) {
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
@@ -1342,7 +1352,8 @@
           hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: Date.now()
         };
         saveCachedRoom(state);
-      } else if (cached) {
+      } else if (cached && cached.updatedAt > 0) {
+        awaitingRoomData = false;
         state = {
           roomCode: code,
           title: cached.title || '1he One Hostel Pool Tournament',
@@ -1354,14 +1365,31 @@
           hostPin: cached.hostPin || '1234',
           matchups: cached.matchups || {},
           bracketSize: cached.bracketSize || 8,
-          updatedAt: cached.updatedAt || 0
+          updatedAt: cached.updatedAt
         };
       } else {
+        // Not a host, and no cache. We need to wait for a retained MQTT message to verify existence.
+        awaitingRoomData = true;
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
           teams: [], results: {}, history: [], matchTimers: {},
           hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: 0
         };
+
+        // Set a timeout to kick the user out if the room doesn't exist
+        if (roomCheckTimeout) clearTimeout(roomCheckTimeout);
+        roomCheckTimeout = setTimeout(function() {
+          if (awaitingRoomData) {
+            awaitingRoomData = false;
+            showToast('Room not found or tournament has ended', 'error');
+            document.getElementById('entry-modal').classList.remove('hidden');
+            activeTopic = '';
+            if (mqttClient) {
+              try { mqttClient.unsubscribe(TOPIC_PREFIX + code); } catch(e) {}
+            }
+            hasEnteredRoom = false;
+          }
+        }, 2500);
       }
 
       if (mqttClient && mqttClient.connected) {
@@ -1425,7 +1453,7 @@
       isAdminMode = false;
       document.getElementById('entry-modal').classList.add('hidden');
       connectToRoom(code, false);
-      showToast('Connected to room ' + code, 'success');
+      showToast('Connecting to room ' + code + '...', 'info');
     };
 
     window.hostNewFromGate = function () {
