@@ -108,6 +108,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   box-shadow: 0 0 0 1px rgba(0,245,212,0.35), 0 0 28px rgba(0,245,212,0.28);
 }
 
+/* Standard ("Bar Tab & Booze") winner row */
 .team-winner {
   background: linear-gradient(90deg, rgba(59,130,246,0.28), rgba(59,130,246,0.06)) !important;
   border-left-color: #3B82F6 !important;
@@ -115,14 +116,29 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 }
 .team-winner .team-name { color: #60A5FA !important; }
 
+/* Pot ("Winner-Takes-All Pot") winner row — PURPLE */
+body.mode-pot .team-winner {
+  background: linear-gradient(90deg, rgba(168,85,247,0.32), rgba(168,85,247,0.08)) !important;
+  border-left-color: #A855F7 !important;
+  box-shadow: inset 0 0 20px rgba(168,85,247,0.24), 0 0 14px rgba(168,85,247,0.22);
+}
+body.mode-pot .team-winner .team-name { color: #C084FC !important; }
+body.mode-pot .team-winner .team-badge {
+  background: rgba(168,85,247,0.20);
+  color: #D8B4FE;
+  border-color: rgba(192,132,252,0.45);
+}
+
+/* Grand Final champion row — stays GOLD in BOTH modes */
 .team-champion {
-  background: linear-gradient(135deg, rgba(255,209,102,0.24), rgba(255,209,102,0.06)) !important;
+  background: linear-gradient(135deg, rgba(255,209,102,0.26), rgba(255,209,102,0.07)) !important;
   border-left-color: rgba(255,209,102,0.95) !important;
-  box-shadow: inset 0 0 22px rgba(255,209,102,0.20), 0 0 14px rgba(255,209,102,0.18);
+  box-shadow: inset 0 0 22px rgba(255,209,102,0.22), 0 0 16px rgba(255,209,102,0.20);
 }
 .team-champion .team-name { color: #FFD166 !important; }
 .team-champion .team-badge { background: rgba(255,209,102,0.22); color: #FFD166; border-color: rgba(255,209,102,0.55); }
 
+/* Semifinal winner row */
 .team-semi-winner {
   background: linear-gradient(90deg, rgba(122,184,0,0.30), rgba(122,184,0,0.05)) !important;
   border-left-color: #7AB800 !important;
@@ -131,17 +147,27 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 .team-semi-winner .team-name { color: #9BE22B !important; }
 .team-semi-winner .team-badge { background: rgba(122,184,0,0.22); color: #B6F04A; border-color: rgba(122,184,0,0.55); }
 
+/* Semifinal winner in Pot mode — PURPLE */
+body.mode-pot .team-semi-winner {
+  background: linear-gradient(90deg, rgba(168,85,247,0.34), rgba(168,85,247,0.08)) !important;
+  border-left-color: #A855F7 !important;
+  box-shadow: inset 0 0 20px rgba(168,85,247,0.24), 0 0 14px rgba(168,85,247,0.22);
+}
+body.mode-pot .team-semi-winner .team-name { color: #C084FC !important; }
+body.mode-pot .team-semi-winner .team-badge {
+  background: rgba(168,85,247,0.22);
+  color: #E9D5FF;
+  border-color: rgba(192,132,252,0.5);
+}
+
 .team-loser { opacity: 0.55; filter: grayscale(0.5); }
 .team-dq { opacity: 0.4; text-decoration: line-through; filter: grayscale(1); }
 
-.loser-x-overlay {
-  position: absolute; inset: 0; display: flex; align-items: center;
-  justify-content: center; pointer-events: none; z-index: 2;
-}
 .neon-red-x { color: #FF2A5F; text-shadow: 0 0 12px rgba(255,42,95,0.9), 0 0 26px rgba(255,42,95,0.55); }
 
 .glow-cyan { text-shadow: 0 0 18px rgba(0,245,212,0.55); }
 .glow-gold { text-shadow: 0 0 18px rgba(255,209,102,0.55); }
+.glow-purple { text-shadow: 0 0 18px rgba(192,132,252,0.6); }
 
 .hostel-logo-glow { filter: drop-shadow(0 0 12px rgba(0,245,212,0.28)); }
 .rackup-logo-glow { filter: drop-shadow(0 0 14px rgba(0,245,212,0.32)); }
@@ -164,12 +190,60 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 #chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 4px; }
 </style>
 </head>
-<body class="antialiased">
+<body class="antialiased mode-standard">
 
 <canvas id="bg-canvas"></canvas>
 
 <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
+<!-- HOST MODE PICKER MODAL (Shown right after creating a room as Host) -->
+<div id="mode-select-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/88 backdrop-blur-xl">
+  <div class="w-full max-w-lg bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-[0_0_60px_rgba(0,245,212,0.18)] max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center justify-between gap-2 mb-3">
+      <div>
+        <div class="text-[10px] font-mono uppercase tracking-widest text-[#00F5D4]">Room <span id="mode-modal-room-code" class="font-extrabold">POOL</span> Ready</div>
+        <h3 class="font-display font-extrabold text-2xl text-white mt-0.5">Choose Tournament Mode</h3>
+      </div>
+      <span class="px-2.5 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] font-mono text-[10px] font-bold">👑 HOST SETUP</span>
+    </div>
+    <p class="text-xs text-slate-400 mb-5">Pick how tonight's rounds are settled. You can tweak the pot buy-in later in Host Edit.</p>
+
+    <div class="space-y-3 mb-5">
+      <!-- Mode 1: Standard Bar Tab & Booze -->
+      <button type="button" id="mode-card-standard" onclick="selectModeChoice('standard')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-[#00F5D4] shadow-[0_0_24px_rgba(0,245,212,0.18)] transition">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="font-display font-extrabold text-base text-white">🍻 Bar Tab &amp; Booze <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#00F5D4]/15 text-[#00F5D4] ml-1">Standard</span></span>
+          <span id="mode-check-standard" class="text-[#00F5D4] font-mono text-xs font-extrabold">● SELECTED</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-2">Classic hostel bracket with bar perks on the line:</p>
+        <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] text-slate-200 space-y-1">
+          <div>🍺 <strong class="text-[#9BE22B]">Semifinal Winners:</strong> Free beers on the bar tab.</div>
+          <div>🍸 <strong class="text-[#FFD166]">Grand Final Champions:</strong> Cocktails for the winning duo.</div>
+        </div>
+      </button>
+
+      <!-- Mode 2: Winner-Takes-All Pot -->
+      <button type="button" id="mode-card-pot" onclick="selectModeChoice('pot')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="font-display font-extrabold text-base text-white">💸 Winner-Takes-All Pot <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 ml-1">Cash Pot</span></span>
+          <span id="mode-check-pot" class="text-slate-500 font-mono text-xs font-bold">SELECT</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed mb-2">Every team puts money in the pot and the champions scoop the lot. Match winners glow <strong class="text-purple-300">purple</strong>, Grand Final champs stay <strong class="text-[#FFD166]">gold</strong>, and it rains <strong class="text-emerald-300">money bills</strong> instead of confetti.</p>
+        <div id="pot-buyin-box" class="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
+          <label class="text-[10px] font-mono uppercase text-purple-300 shrink-0">Buy-in / Team:</label>
+          <input type="text" id="mode-pot-buyin" value="$10" maxlength="14" placeholder="e.g. $10 or 200k" class="w-28 h-8 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-white" />
+          <span class="text-[10px] text-slate-400">Collected from every entering team</span>
+        </div>
+      </button>
+    </div>
+
+    <button type="button" onclick="confirmHostMode()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95">
+      Launch Tournament With This Mode
+    </button>
+  </div>
+</div>
+
+<!-- FIRST GATE MODAL -->
 <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
   <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
     <div class="flex flex-col items-center text-center mb-6">
@@ -203,7 +277,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.4</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.5</div>
     </div>
 
     <div class="mb-5">
@@ -225,22 +299,24 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <div class="p-4 rounded-2xl bg-[#07090F]/85 border border-white/10">
       <div class="flex items-center justify-between mb-2.5">
         <span class="text-xs font-display font-bold text-white">👑 Host New Tournament</span>
-        <span class="text-[10px] font-mono text-[#00F5D4]">Instant Host Controls</span>
+        <span class="text-[10px] font-mono text-[#00F5D4]">Pick Mode Next</span>
       </div>
       <div class="mb-3">
         <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Custom Code (Optional)</label>
         <input type="text" id="host-new-code" maxlength="4" placeholder="AUTO" onkeydown="if(event.key==='Enter'){event.preventDefault();hostNewFromGate();}" class="w-full h-11 px-3 rounded-xl bg-[#101522] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-base uppercase tracking-[0.25em] text-center text-white placeholder:text-slate-600" />
       </div>
       <button onclick="hostNewFromGate()" class="w-full py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-[#FFD166]/40 text-[#FFD166] font-display font-bold text-xs tracking-wide transition active:scale-95">
-        + Create &amp; Enable Host Mode
+        + Create Room &amp; Choose Mode
       </button>
     </div>
   </div>
 </div>
 
+<!-- ACTION MODAL -->
 <div id="action-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
-    <h3 class="font-display font-extrabold text-xl text-white mb-2">Join the Action</h3>
+    <h3 class="font-display font-extrabold text-xl text-white mb-1">Join the Action</h3>
+    <p id="action-mode-banner" class="text-[11px] font-mono text-[#00F5D4] mb-3">🍻 Bar Tab &amp; Booze • Semi = Free Beers • Champ = Cocktails</p>
     <p class="text-xs text-slate-400 mb-5">How would you like to participate tonight?</p>
 
     <div class="flex flex-col gap-2.5">
@@ -257,6 +333,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- CREATE TEAM DRAWER (Solo captain only, automatically starts on bench) -->
 <div id="create-team-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeCreateDrawer()"></div>
   <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
@@ -282,7 +359,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
         <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
       </div>
 
-      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
+      <div id="create-mode-note" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
         <div class="flex items-center gap-2 mb-1">
           <span class="text-amber-400 text-sm">🏋️</span>
           <span class="text-xs font-bold text-amber-300">Starts on Bench</span>
@@ -295,6 +372,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- JOIN TEAM DRAWER -->
 <div id="join-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
   <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
@@ -316,6 +394,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- MY TEAM MODAL -->
 <div id="my-team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
     <h3 class="font-display font-extrabold text-xl text-white mb-2" id="my-team-title">My Team</h3>
@@ -325,6 +404,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- REQUESTS MODAL -->
 <div id="requests-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
@@ -335,6 +415,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- MAIN BRACKET STAGE -->
 <div id="stage">
   <div id="spatial-grid"></div>
   <div id="world">
@@ -389,12 +470,13 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     </div>
 
     <h2 class="font-display font-bold text-2xl text-white mb-1.5">Table is Open</h2>
-    <p class="text-slate-400 text-xs sm:text-sm mb-6 leading-relaxed">
+    <p id="empty-mode-rules" class="text-slate-400 text-xs sm:text-sm mb-6 leading-relaxed">
       No doubles teams racked yet in room <span id="empty-room-code" class="font-mono font-bold text-[#00F5D4] px-1.5 py-0.5 rounded bg-[#00F5D4]/10">POOL</span>. Tap below to enter your duo!
     </p>
   </div>
 </div>
 
+<!-- HEADER -->
 <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
   <div class="flex items-center gap-2 sm:gap-3 min-w-0">
     <div class="shrink-0 hostel-logo-glow flex items-center">
@@ -410,9 +492,12 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <div class="h-5 w-[1px] bg-white/15 shrink-0 hidden sm:block"></div>
 
     <div class="min-w-0 flex flex-col">
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
           RACK<span class="text-[#00F5D4]">//</span>UP
+        </span>
+        <span id="mode-header-pill" class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#00F5D4]/15 text-[#00F5D4] border border-[#00F5D4]/30 whitespace-nowrap">
+          🍻 BAR TAB &amp; BOOZE
         </span>
         <span class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap" title="Hanoi time (GMT+7)">
           <span class="hidden sm:inline text-[8px] uppercase tracking-wider text-slate-400">HANOI</span>
@@ -421,7 +506,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.4</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.5</span>
       </div>
     </div>
   </div>
@@ -453,6 +538,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </header>
 
+<!-- QUEUE HUD -->
 <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
   <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
     <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
@@ -465,6 +551,9 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     </button>
 
     <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
+      <button onclick="openModeSelectModal()" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-[10px] font-mono font-bold transition">
+        🎛️ MODE
+      </button>
       <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
         ↩ UNDO
       </button>
@@ -478,6 +567,8 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 
   <div id="queue-expanded-body" class="hidden px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[42vh] overflow-y-auto">
+    <div id="mode-rules-strip" class="mb-2.5 px-3 py-2 rounded-xl bg-[#101522] border border-white/10 text-[11px] text-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
+
     <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2.5 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
       <div class="flex items-center gap-1.5">
         <span class="font-mono text-slate-400 uppercase text-[10px]">Tables:</span>
@@ -506,6 +597,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- ZOOM & TIER BAR -->
 <div id="zoom-hud-bar" class="fixed top-[92px] sm:top-[100px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#101522]/85 backdrop-blur-xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.65)] max-w-[96vw]">
   <div id="tier-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
 
@@ -519,6 +611,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- BOTTOM DOCK -->
 <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
   <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
     <span>Play Tournament</span>
@@ -537,6 +630,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </button>
 </div>
 
+<!-- CHAT PANEL -->
 <div id="chat-panel" class="hidden fixed z-40 right-3 bottom-20 w-[320px] max-w-[calc(100vw-1.5rem)] h-[380px] max-h-[60vh] bg-[#101522]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] flex-col overflow-hidden">
   <div class="flex items-center justify-between px-3 py-2 border-b border-white/10 shrink-0 bg-white/[0.03]">
     <div class="flex items-center gap-2">
@@ -555,6 +649,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- PIN MODAL -->
 <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl text-center">
     <div class="text-3xl mb-2">🔒</div>
@@ -570,6 +665,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- HOST EDIT MODAL -->
 <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
     <div class="flex items-center justify-between mb-4">
@@ -577,7 +673,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
         <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
           ⚙️ Bracket Management
         </h3>
-        <p class="text-xs text-slate-400 mt-1">Edit teams, assign from bench, or override matchups.</p>
+        <p class="text-xs text-slate-400 mt-1">Edit teams, mode &amp; pot, assign from bench, or override matchups.</p>
       </div>
       <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
@@ -599,6 +695,17 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
           <input type="text" id="add-team-p2" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
         </div>
         <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
+      </div>
+
+      <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-purple-400/25">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-purple-300">Tournament Mode &amp; Pot Buy-In</span>
+          <button onclick="openModeSelectModal()" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-mono font-bold">Open Mode Picker</button>
+        </div>
+        <div class="flex gap-2">
+          <input type="text" id="edit-pot-buyin-input" maxlength="14" placeholder="Buy-in e.g. $10" class="flex-1 h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <button onclick="saveEditPotBuyin()" class="px-3 py-2 rounded-lg bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 font-bold text-xs border border-purple-400/40 transition">Save Buy-In</button>
+        </div>
       </div>
 
       <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
@@ -641,6 +748,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- ROOM MODAL -->
 <div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
   <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
@@ -682,12 +790,13 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
         <input type="text" id="new-room-code-custom" maxlength="4" placeholder="Custom Code (Optional — Auto)" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewRoom();}" class="w-full h-11 px-3.5 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-sm uppercase tracking-[0.22em] text-center text-white placeholder:text-slate-600" />
       </div>
       <button onclick="createNewRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm transition active:scale-95">
-        + Host Fresh Tournament
+        + Create Room &amp; Choose Mode
       </button>
     </div>
   </div>
 </div>
 
+<!-- QR MODAL -->
 <div id="qr-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
     <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">✕</button>
@@ -732,6 +841,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
+<!-- RESET MODAL -->
 <div id="reset-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-rose-500/40 rounded-3xl p-6 shadow-2xl text-center">
     <div class="text-3xl mb-2">⚠️</div>
@@ -776,11 +886,14 @@ const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 ========================================================== */
 const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
 let selectedEmblemIdx = 0;
+let draftModeSelection = 'standard';
 
 const EMPTY_STATE = function (code) {
   return {
     roomCode: code || 'POOL',
     title: '1he One Hostel Pool Tournament',
+    gameMode: 'standard', // 'standard' ("Bar Tab & Booze") | 'pot' ("Winner-Takes-All Pot")
+    potBuyIn: '$10',
     tableCount: 1,
     teams: [],
     results: {},
@@ -809,6 +922,10 @@ let joinDrawerCloseTimer = null;
 let pendingWinConfirm = null;
 let pendingWinTimer = null;
 
+function isPotMode() {
+  return state.gameMode === 'pot';
+}
+
 /* ---------- tiny helpers ---------- */
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -836,6 +953,156 @@ function deviceHasTeam() {
   if (myId && state.teams.some(t => t.id === myId)) return true;
   return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
 }
+
+function parseBuyInAmount(str) {
+  const clean = String(str == null ? '' : str).trim();
+  if (!clean) return { symbol: '$', num: 10, raw: '$10' };
+  const match = clean.match(/([^\d.,\s]+)?\s*([\d.,]+)\s*([kKmM])?/);
+  if (!match) return { symbol: '', num: 0, raw: clean };
+  const sym = match[1] || '$';
+  const numPart = parseFloat(match[2].replace(/,/g, '')) || 0;
+  const mult = match[3] ? (match[3].toLowerCase() === 'k' ? 1000 : 1000000) : 1;
+  return { symbol: sym, num: numPart * mult, raw: clean };
+}
+
+function computeTotalPotText() {
+  const parsed = parseBuyInAmount(state.potBuyIn || '$10');
+  const count = state.teams.filter(t => !t.dq).length;
+  if (!parsed.num || count === 0) return state.potBuyIn || '$0';
+  const total = parsed.num * count;
+  const formatted = total >= 1000000
+    ? (total / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
+    : total >= 10000
+      ? Math.round(total).toLocaleString()
+      : String(total);
+  return (parsed.raw.trim().startsWith(parsed.symbol) ? parsed.symbol : '') + formatted + (!parsed.raw.trim().startsWith(parsed.symbol) && parsed.symbol ? ' ' + parsed.symbol : '');
+}
+
+/* ==========================================================
+   MODE SELECTION & THEME SYNC
+========================================================== */
+function applyModeVisuals() {
+  const body = document.body;
+  const pill = document.getElementById('mode-header-pill');
+  const rulesStrip = document.getElementById('mode-rules-strip');
+  const actionBanner = document.getElementById('action-mode-banner');
+  const emptyRules = document.getElementById('empty-mode-rules');
+
+  if (isPotMode()) {
+    body.classList.remove('mode-standard');
+    body.classList.add('mode-pot');
+    if (pill) {
+      pill.className = 'inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/40 whitespace-nowrap';
+      pill.textContent = '💸 POT: ' + computeTotalPotText();
+    }
+    if (rulesStrip) {
+      rulesStrip.innerHTML =
+        '<span>💸 <strong class="text-purple-300">Winner-Takes-All Pot</strong> — Buy-in: <strong class="text-white">' + escapeHtml(state.potBuyIn || '$10') + '</strong>/team · Total Pot: <strong class="text-purple-200">' + escapeHtml(computeTotalPotText()) + '</strong></span>' +
+        '<span class="text-[10px] font-mono text-amber-300">Match wins = Purple · Champ = Gold + Cash Rain</span>';
+    }
+    if (actionBanner) {
+      actionBanner.className = 'text-[11px] font-mono text-purple-300 mb-3';
+      actionBanner.textContent = '💸 Winner-Takes-All Pot (' + (state.potBuyIn || '$10') + '/team) • Champ takes ' + computeTotalPotText();
+    }
+    if (emptyRules) {
+      emptyRules.innerHTML =
+        'Winner-Takes-All Pot (<strong class="text-purple-300">' + escapeHtml(state.potBuyIn || '$10') + '</strong> per team) in room <span id="empty-room-code" class="font-mono font-bold text-purple-300 px-1.5 py-0.5 rounded bg-purple-500/15">' + escapeHtml(state.roomCode) + '</span>. Tap below to enter your duo!';
+    }
+  } else {
+    body.classList.remove('mode-pot');
+    body.classList.add('mode-standard');
+    if (pill) {
+      pill.className = 'inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#00F5D4]/15 text-[#00F5D4] border border-[#00F5D4]/30 whitespace-nowrap';
+      pill.textContent = '🍻 BAR TAB & BOOZE';
+    }
+    if (rulesStrip) {
+      rulesStrip.innerHTML =
+        '<span>🍻 <strong class="text-[#00F5D4]">Bar Tab &amp; Booze Rules:</strong> <strong class="text-[#9BE22B]">Semifinal winners = Free beers</strong> · <strong class="text-[#FFD166]">Grand Final champions = Cocktails</strong></span>' +
+        '<span class="text-[10px] font-mono text-slate-400">Standard Mode</span>';
+    }
+    if (actionBanner) {
+      actionBanner.className = 'text-[11px] font-mono text-[#00F5D4] mb-3';
+      actionBanner.textContent = '🍻 Bar Tab & Booze • Semi = Free Beers • Champ = Cocktails';
+    }
+    if (emptyRules) {
+      emptyRules.innerHTML =
+        'Bar Tab &amp; Booze rules: <strong class="text-[#9BE22B]">Semifinal winners get free beers</strong> &amp; <strong class="text-[#FFD166]">Champions get cocktails</strong> in room <span id="empty-room-code" class="font-mono font-bold text-[#00F5D4] px-1.5 py-0.5 rounded bg-[#00F5D4]/10">' + escapeHtml(state.roomCode) + '</span>.';
+    }
+  }
+}
+
+window.openModeSelectModal = function () {
+  if (!isAdminMode) { showToast('Host mode required.', 'error'); return; }
+  draftModeSelection = state.gameMode || 'standard';
+  const codeEl = document.getElementById('mode-modal-room-code');
+  if (codeEl) codeEl.textContent = state.roomCode;
+  const buyInEl = document.getElementById('mode-pot-buyin');
+  if (buyInEl) buyInEl.value = state.potBuyIn || '$10';
+  refreshModePickerUI();
+
+  const m = document.getElementById('mode-select-modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+};
+
+window.selectModeChoice = function (mode) {
+  draftModeSelection = mode === 'pot' ? 'pot' : 'standard';
+  refreshModePickerUI();
+};
+
+function refreshModePickerUI() {
+  const stdCard = document.getElementById('mode-card-standard');
+  const potCard = document.getElementById('mode-card-pot');
+  const stdCheck = document.getElementById('mode-check-standard');
+  const potCheck = document.getElementById('mode-check-pot');
+
+  if (draftModeSelection === 'pot') {
+    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-purple-400 shadow-[0_0_24px_rgba(168,85,247,0.24)] transition';
+    potCheck.className = 'text-purple-300 font-mono text-xs font-extrabold';
+    potCheck.textContent = '● SELECTED';
+
+    stdCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-[#00F5D4]/50 transition';
+    stdCheck.className = 'text-slate-500 font-mono text-xs font-bold';
+    stdCheck.textContent = 'SELECT';
+  } else {
+    stdCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-[#00F5D4] shadow-[0_0_24px_rgba(0,245,212,0.18)] transition';
+    stdCheck.className = 'text-[#00F5D4] font-mono text-xs font-extrabold';
+    stdCheck.textContent = '● SELECTED';
+
+    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition';
+    potCheck.className = 'text-slate-500 font-mono text-xs font-bold';
+    potCheck.textContent = 'SELECT';
+  }
+}
+
+window.confirmHostMode = function () {
+  const buyInInput = document.getElementById('mode-pot-buyin');
+  const buyInVal = (buyInInput && buyInInput.value.trim()) ? buyInInput.value.trim().slice(0, 14) : '$10';
+
+  const m = document.getElementById('mode-select-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+
+  publishState(Object.assign({}, state, {
+    gameMode: draftModeSelection,
+    potBuyIn: buyInVal
+  }));
+
+  if (draftModeSelection === 'pot') {
+    showToast('💸 Winner-Takes-All Pot active (' + buyInVal + '/team)', 'info');
+  } else {
+    showToast('🍻 Bar Tab & Booze active — Semi = Beers, Champ = Cocktails', 'gold');
+  }
+};
+
+window.saveEditPotBuyin = function () {
+  if (!isAdminMode) return;
+  const inp = document.getElementById('edit-pot-buyin-input');
+  if (!inp) return;
+  const val = inp.value.trim().slice(0, 14) || '$10';
+  publishState(Object.assign({}, state, { potBuyIn: val }));
+  showToast('Pot buy-in set to ' + val, 'success');
+};
 
 /* ==========================================================
    3. CAMERA
@@ -1225,6 +1492,8 @@ function normalizeState(src, code) {
   return {
     roomCode: (code || src.roomCode || 'POOL').toUpperCase(),
     title: src.title || base.title,
+    gameMode: src.gameMode === 'pot' ? 'pot' : 'standard',
+    potBuyIn: src.potBuyIn || '$10',
     tableCount: src.tableCount === 2 ? 2 : 1,
     teams: Array.isArray(src.teams) ? src.teams.filter(Boolean).map(function (t) {
       const hasP2 = Boolean(t.p2 && String(t.p2).trim() !== '');
@@ -1336,7 +1605,7 @@ function initMqttClient() {
   }
 }
 
-function connectToRoom(code, isFreshHost) {
+function connectToRoom(code, isFreshHost, openModePickerAfter) {
   code = code.toUpperCase();
   const prevTopic = activeTopic;
   activeTopic = TOPIC_PREFIX + code;
@@ -1414,6 +1683,10 @@ function connectToRoom(code, isFreshHost) {
 
   updateAdminUI();
   renderApp();
+
+  if (isFreshHost && openModePickerAfter) {
+    openModeSelectModal();
+  }
 }
 
 function publishState(nextState) {
@@ -1440,7 +1713,7 @@ function publishState(nextState) {
 }
 
 function updateRoomCodeUI(code) {
-  ['header-room-code', 'modal-current-code', 'empty-room-code', 'reset-room-label', 'qr-modal-room-code'].forEach(function (id) {
+  ['header-room-code', 'modal-current-code', 'empty-room-code', 'reset-room-label', 'qr-modal-room-code', 'mode-modal-room-code'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) el.textContent = code;
   });
@@ -1459,7 +1732,7 @@ window.enterRoomFromGate = function () {
   }
   isAdminMode = false;
   document.getElementById('entry-modal').classList.add('hidden');
-  connectToRoom(code, false);
+  connectToRoom(code, false, false);
   showToast('Connecting to room ' + code + '...', 'info');
 };
 
@@ -1470,8 +1743,8 @@ window.hostNewFromGate = function () {
 
   isAdminMode = true;
   document.getElementById('entry-modal').classList.add('hidden');
-  connectToRoom(code, true);
-  showToast('👑 Hosting ' + code + ' — Host Mode ON', 'gold');
+  connectToRoom(code, true, true);
+  showToast('👑 Room ' + code + ' created — pick your mode!', 'gold');
 };
 
 /* ==========================================================
@@ -1543,7 +1816,7 @@ function getSeedSlots(size) {
 function getRoundLabel(roundIdx, totalRounds) {
   const fromTop = totalRounds - 1 - roundIdx;
   if (fromTop === 0) return '👑 GRAND FINAL';
-  if (fromTop === 1) return '🔥 SEMIFINALS';
+  if (fromTop === 1) return isPotMode() ? '🔥 SEMIFINALS' : '🔥 SEMIFINALS · FREE BEERS';
   if (fromTop === 2) return '⚡ QUARTERFINALS';
   return '🎱 ROUND ' + (roundIdx + 1);
 }
@@ -1685,7 +1958,7 @@ function computeMatchSchedule(rounds) {
 }
 
 /* ==========================================================
-   8. STATS (TRACKED SILENTLY IN BACKGROUND)
+   8. STATS
 ========================================================== */
 function ensureStats() {
   if (!state.stats) state.stats = { games: 0, wins: {}, players: {} };
@@ -1777,8 +2050,13 @@ window.declareWinner = function (matchId, teamId) {
   const after = buildPyramidModel();
   if (after.champion && after.champion.id !== celebratedChampionId) {
     celebratedChampionId = after.champion.id;
-    fireConfetti();
-    showToast('👑 ' + after.champion.name + ' are the CHAMPIONS!', 'gold');
+    if (isPotMode()) {
+      fireMoneyBills();
+      showToast('💸 ' + after.champion.name + ' scoop the ' + computeTotalPotText() + ' pot!', 'gold');
+    } else {
+      fireConfetti();
+      showToast('👑🍸 ' + after.champion.name + ' win the Grand Final & cocktails!', 'gold');
+    }
   }
 };
 
@@ -1828,6 +2106,7 @@ function updateTierPillHighlight() {
 
 function renderTeamRow(match, team, info, ctx) {
   const isPlaying = info.status === 'playing';
+  const potMode = isPotMode();
 
   if (!team) {
     const emptyLabel = match.isBye ? 'BYE' : 'TBD';
@@ -1854,21 +2133,31 @@ function renderTeamRow(match, team, info, ctx) {
   const badgeCls = 'team-badge text-[8px] font-mono px-1 py-0.5 rounded border border-white/10 bg-white/5 text-slate-400 shrink-0';
 
   let badges = '';
-  if (isChampion) badges += '<span class="' + badgeCls + '">FREE COCKTAILS 🍸</span>';
-  else if (isSemiWinner) badges += '<span class="' + badgeCls + '">FREE BEERS 🍺</span>';
-  else if (match.isBye && isWinner) badges += '<span class="' + badgeCls + '">⚡ BYE</span>';
+  if (isChampion) {
+    badges += potMode
+      ? '<span class="' + badgeCls + '">💸 POT CHAMP</span>'
+      : '<span class="' + badgeCls + '">🍸 COCKTAILS</span>';
+  } else if (isSemiWinner) {
+    badges += potMode
+      ? '<span class="' + badgeCls + '">FINALIST</span>'
+      : '<span class="' + badgeCls + '">🍺 FREE BEERS</span>';
+  } else if (match.isBye && isWinner) {
+    badges += '<span class="' + badgeCls + '">⚡ BYE</span>';
+  }
 
   let winBtn = '';
   if (canWin) {
     if (isConfirming) {
       winBtn = '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-emerald-400 text-[#07090F] text-[9px] font-black tracking-wide shadow-[0_0_12px_rgba(52,211,153,0.7)] transition active:scale-95">SURE? ✓</button>';
     } else {
-      winBtn = '<button onclick="event.stopPropagation();requestWinConfirm(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95">WIN</button>';
+      const btnCls = potMode
+        ? 'shrink-0 px-1.5 py-0.5 rounded-md bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/60 text-purple-200 text-[9px] font-extrabold tracking-wide transition active:scale-95'
+        : 'shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95';
+      winBtn = '<button onclick="event.stopPropagation();requestWinConfirm(\'' + match.id + '\',\'' + team.id + '\')" class="' + btnCls + '">WIN</button>';
     }
   }
 
   const xMark = isLoser ? '<span class="neon-red-x text-[11px] font-black shrink-0">✕</span>' : '';
-
   const teammateStr = (team.p1 ? escapeHtml(team.p1) : '') + (team.p2 ? ' & ' + escapeHtml(team.p2) : '');
 
   return '<div class="' + cls + '">' +
@@ -1972,6 +2261,7 @@ function drawPyramidConnectors(rounds) {
   svg.setAttribute('height', h);
 
   const totalRounds = rounds.length;
+  const potMode = isPotMode();
   let paths = '';
   for (let r = 0; r < totalRounds - 1; r++) {
     for (let m = 0; m < rounds[r].length; m++) {
@@ -1992,7 +2282,8 @@ function drawPyramidConnectors(rounds) {
       const fromTop = totalRounds - 1 - r;
       let stroke = 'rgba(255,255,255,0.14)';
       if (won) {
-        if (fromTop === 1) stroke = 'rgba(122,184,0,0.55)';
+        if (potMode) stroke = 'rgba(168,85,247,0.62)';
+        else if (fromTop === 1) stroke = 'rgba(122,184,0,0.55)';
         else stroke = 'rgba(59,130,246,0.55)';
       }
 
@@ -2045,7 +2336,9 @@ function renderQueueHud(playingNow, upNext, champion) {
 
   if (summaryEl) {
     if (champion) {
-      summaryEl.innerHTML = '<span class="text-[#FFD166] font-bold">🏆 ' + escapeHtml(champion.name) + ' are Champions!</span>';
+      summaryEl.innerHTML = isPotMode()
+        ? '<span class="text-[#FFD166] font-bold">👑💸 ' + escapeHtml(champion.name) + ' take the ' + escapeHtml(computeTotalPotText()) + ' pot!</span>'
+        : '<span class="text-[#FFD166] font-bold">👑🍸 ' + escapeHtml(champion.name) + ' are Champions (Cocktails)!</span>';
     } else if (playingNow.length > 0) {
       const first = playingNow[0].match;
       const extra = playingNow.length > 1 ? ' (+' + (playingNow.length - 1) + ' more)' : '';
@@ -2054,7 +2347,9 @@ function renderQueueHud(playingNow, upNext, champion) {
     } else if (getActiveTeams().length === 1) {
       summaryEl.textContent = '1 team active — waiting for a 2nd team to start!';
     } else {
-      summaryEl.textContent = 'Tap "Play Tournament" to enter tonight\'s bracket';
+      summaryEl.textContent = isPotMode()
+        ? 'Pot Mode (' + (state.potBuyIn || '$10') + '/team) — tap Play Tournament to enter'
+        : 'Bar Tab & Booze — Semi = Free Beers · Champ = Cocktails';
     }
   }
 
@@ -2170,6 +2465,7 @@ function renderApp() {
   if (!state.matchTimers) state.matchTimers = {};
   if (!Array.isArray(state.teams)) state.teams = [];
   ensureStats();
+  applyModeVisuals();
 
   let myTeamId = getMyTeamId();
   let myTeam = state.teams.find(function (t) { return t.id === myTeamId; });
@@ -2329,6 +2625,7 @@ window.showToast = showToast;
 window.openActionModal = function () {
   localStorage.removeItem('rackup_watch_' + state.roomCode);
   actionPromptShown = true;
+  applyModeVisuals();
   const m = document.getElementById('action-modal');
   m.classList.remove('hidden');
   m.classList.add('flex');
@@ -2351,6 +2648,24 @@ window.chooseAction = function (which) {
 
 function openCreateDrawer() {
   if (createDrawerCloseTimer) { clearTimeout(createDrawerCloseTimer); createDrawerCloseTimer = null; }
+  const noteEl = document.getElementById('create-mode-note');
+  if (noteEl) {
+    if (isPotMode()) {
+      noteEl.innerHTML =
+        '<div class="flex items-center gap-2 mb-1">' +
+          '<span class="text-purple-300 text-sm">💸🏋️</span>' +
+          '<span class="text-xs font-bold text-purple-200">Starts on Bench · Pot Buy-In: ' + escapeHtml(state.potBuyIn || '$10') + '</span>' +
+        '</div>' +
+        '<p class="text-[11px] text-slate-300">You start on the bench until a teammate joins. Winner-takes-all pot (' + escapeHtml(computeTotalPotText()) + ') goes to the champions.</p>';
+    } else {
+      noteEl.innerHTML =
+        '<div class="flex items-center gap-2 mb-1">' +
+          '<span class="text-amber-400 text-sm">🏋️</span>' +
+          '<span class="text-xs font-bold text-amber-300">Starts on Bench · Semi = Beers, Champ = Cocktails</span>' +
+        '</div>' +
+        '<p class="text-[11px] text-slate-300">You\'ll start on the bench right away. Once a teammate joins and you accept them, your duo enters the bracket.</p>';
+    }
+  }
   const d = document.getElementById('create-team-drawer');
   d.classList.remove('hidden');
   const panel = d.querySelector('.drawer-panel');
@@ -2603,6 +2918,7 @@ window.openMyTeamModal = function () {
         '<div class="flex justify-between"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' + (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-400">Waiting for join request…</span>') + '</span></div>' +
         '<div class="flex justify-between"><span class="text-slate-400">Status</span><span class="' + (team.dq ? 'text-rose-400' : (team.onBench || isBenchedSolo) ? 'text-amber-300' : 'text-emerald-300') + ' font-semibold">' +
           (team.dq ? 'Disqualified' : (team.onBench || isBenchedSolo) ? 'Bench' : 'Active') + '</span></div>' +
+        (isPotMode() ? '<div class="flex justify-between"><span class="text-slate-400">Pot Buy-In</span><span class="text-purple-300 font-mono font-bold">' + escapeHtml(state.potBuyIn || '$10') + '</span></div>' : '') +
       '</div>';
 
     if (actions) {
@@ -2704,6 +3020,8 @@ window.openEditModal = function () {
   m.classList.add('flex');
   const sel = document.getElementById('bracket-size-select');
   if (sel) sel.value = String(state.bracketSize || 8);
+  const buyInp = document.getElementById('edit-pot-buyin-input');
+  if (buyInp) buyInp.value = state.potBuyIn || '$10';
   switchEditTab('teams');
 };
 
@@ -2796,6 +3114,9 @@ function renderEditMatchesList() {
 
   const schedule = computeMatchSchedule(rounds);
   const totalRounds = rounds.length;
+  const winBtnCls = isPotMode()
+    ? 'px-2 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-bold'
+    : 'px-2 py-1 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/45 text-[#00F5D4] text-[10px] font-bold';
 
   let html = '';
   for (let r = 0; r < totalRounds; r++) {
@@ -2815,8 +3136,8 @@ function renderEditMatchesList() {
       let actions = '<span class="text-[10px] text-slate-500 italic">Locked — not on table</span>';
       if (isPlaying) {
         actions = '<div class="flex gap-1.5">' +
-          '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamA.id + '\')" class="px-2 py-1 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/45 text-[#00F5D4] text-[10px] font-bold">' + nameA + '</button>' +
-          '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamB.id + '\')" class="px-2 py-1 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/45 text-[#00F5D4] text-[10px] font-bold">' + nameB + '</button>' +
+          '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamA.id + '\')" class="' + winBtnCls + '">' + nameA + '</button>' +
+          '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamB.id + '\')" class="' + winBtnCls + '">' + nameB + '</button>' +
         '</div>';
       } else if (info.status === 'bye') {
         const w = m.teamA || m.teamB;
@@ -3080,6 +3401,8 @@ window.confirmResetBracket = function () {
   if (!isAdminMode) return;
   const fresh = EMPTY_STATE(state.roomCode);
   fresh.hostPin = state.hostPin;
+  fresh.gameMode = state.gameMode;
+  fresh.potBuyIn = state.potBuyIn;
   fresh.updatedAt = Date.now();
   celebratedChampionId = null;
   closeResetConfirm();
@@ -3113,7 +3436,7 @@ window.switchToCode = function () {
   if (!/^[A-Z0-9]{4}$/.test(raw)) { showToast('Enter a 4-character code', 'error'); return; }
   closeRoomModal();
   isAdminMode = false;
-  connectToRoom(raw, false);
+  connectToRoom(raw, false, false);
   showToast('Switched to room ' + raw, 'info');
 };
 
@@ -3122,8 +3445,8 @@ window.createNewRoom = function () {
   const code = /^[A-Z0-9]{4}$/.test(raw) ? raw : generateRoomCode();
   closeRoomModal();
   isAdminMode = true;
-  connectToRoom(code, true);
-  showToast('👑 Hosting ' + code + ' — Host Mode ON', 'gold');
+  connectToRoom(code, true, true);
+  showToast('👑 Room ' + code + ' created — pick your mode!', 'gold');
 };
 
 window.openQrModal = function () {
@@ -3212,13 +3535,13 @@ window.populateDemoTournament = function () {
 
   const demo = [
     ['Chalk Dirty', 'Ivan', 'Esther', '🎱'],
-    ['Cue Tang Clan', 'Charlie', 'Tia', '🥢'],
-    ['Break Room', 'Ducky', 'Hieu', '⚡'],
-    ['Eight Ballers', 'Winnie', 'Reece', '🔥'],
-    ['Snooker Loopy', 'Sandro', 'Sandra', '🍸'],
-    ['Pocket Rockets', 'Amine', 'Kennedy', '🎯'],
-    ['Felt Good', 'Emilia', 'Euan', '🦈'],
-    ['The Side Pockets', 'Ivarnka', 'Lisa', '👑']
+    ['Cue Tang Clan', 'Minh', 'Linh', '🥢'],
+    ['Break Room', 'Tuan', 'Hoa', '⚡'],
+    ['Eight Ballers', 'Khanh', 'Nam', '🔥'],
+    ['Snooker Loopy', 'Trang', 'Mai', '🍸'],
+    ['Pocket Rockets', 'Duc', 'Phong', '🎯'],
+    ['Felt Good', 'An', 'Bao', '🦈'],
+    ['The Side Pockets', 'Vy', 'Son', '👑']
   ];
 
   const now = Date.now();
@@ -3390,7 +3713,7 @@ window.sendChat = function () {
 };
 
 /* ==========================================================
-   19. CONFETTI
+   19. CONFETTI & MONEY BILLS RAIN
 ========================================================== */
 function fireConfetti() {
   const canvas = document.getElementById('confetti-canvas');
@@ -3434,6 +3757,80 @@ function fireConfetti() {
       ctx.restore();
     });
     if (elapsed < 4200) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(draw);
+}
+
+function fireMoneyBills() {
+  const canvas = document.getElementById('confetti-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const parsed = parseBuyInAmount(state.potBuyIn || '$10');
+  const billLabel = parsed.raw || '$100';
+  const bills = [];
+
+  for (let i = 0; i < 85; i++) {
+    bills.push({
+      x: Math.random() * canvas.width,
+      y: -30 - Math.random() * canvas.height * 0.5,
+      w: 44 + Math.random() * 14,
+      h: 22 + Math.random() * 6,
+      vy: 1.8 + Math.random() * 3.1,
+      vx: -1.2 + Math.random() * 2.4,
+      swayPhase: Math.random() * Math.PI * 2,
+      rot: (Math.random() - 0.5) * 0.6,
+      vr: (Math.random() - 0.5) * 0.04,
+      shade: i % 2 === 0 ? '#166534' : '#15803D',
+      trim: i % 2 === 0 ? '#86EFAC' : '#BBF7D0'
+    });
+  }
+
+  const start = performance.now();
+
+  function draw(now) {
+    const elapsed = now - start;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const alpha = Math.max(0, 1 - elapsed / 4800);
+
+    bills.forEach(function (b) {
+      b.swayPhase += 0.05;
+      b.x += b.vx + Math.sin(b.swayPhase) * 0.7;
+      b.y += b.vy;
+      b.rot += b.vr;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+
+      // Banknote body
+      ctx.fillStyle = b.shade;
+      ctx.strokeStyle = b.trim;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-b.w / 2, -b.h / 2, b.w, b.h, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner medallion & denomination
+      ctx.strokeStyle = 'rgba(220,252,231,0.55)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-b.w / 2 + 4, -b.h / 2 + 4, b.w - 8, b.h - 8);
+
+      ctx.fillStyle = '#ECFDF5';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(billLabel, 0, 0.5);
+
+      ctx.restore();
+    });
+
+    if (elapsed < 4800) requestAnimationFrame(draw);
     else ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
   requestAnimationFrame(draw);
