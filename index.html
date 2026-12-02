@@ -144,6 +144,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 .glow-gold { text-shadow: 0 0 18px rgba(255,209,102,0.55); }
 
 .hostel-logo-glow { filter: drop-shadow(0 0 12px rgba(0,245,212,0.28)); }
+.rackup-logo-glow { filter: drop-shadow(0 0 14px rgba(0,245,212,0.32)); }
 
 .eight-ball-pulse { animation: eightBallPulse 2.4s ease-in-out infinite; }
 @keyframes eightBallPulse {
@@ -172,21 +173,37 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
   <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
     <div class="flex flex-col items-center text-center mb-6">
-      <div class="hostel-logo-glow mb-3">
-        <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
-          <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
-          <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
-          <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
-          <text x="160" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="0">One</text>
-          <text x="172" y="104" fill="#FFD166" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
-        </svg>
+      <div class="w-full flex items-center justify-center gap-3 sm:gap-4 mb-3 pb-3 border-b border-white/10">
+        <div class="rackup-logo-glow flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#07090F]/90 border border-[#00F5D4]/35">
+          <svg viewBox="0 0 40 40" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="8-Ball">
+            <circle cx="20" cy="20" r="18" fill="#07090F" stroke="#00F5D4" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="9.5" fill="#FFFFFF"/>
+            <text x="20" y="23.5" font-family="'JetBrains Mono', monospace" font-size="11" font-weight="800" fill="#07090F" text-anchor="middle">8</text>
+          </svg>
+          <div class="text-left leading-none">
+            <div class="font-display font-black text-sm sm:text-base tracking-tight text-white">
+              RACK<span class="text-[#00F5D4] font-mono">//</span>UP
+            </div>
+            <div class="text-[8px] font-mono font-bold uppercase tracking-[0.2em] text-[#00F5D4]/85 mt-0.5">2V2 ARENA</div>
+          </div>
+        </div>
+
+        <div class="h-8 w-[1px] bg-white/15 shrink-0"></div>
+
+        <div class="hostel-logo-glow flex items-center">
+          <svg viewBox="0 0 330 112" class="h-10 sm:h-12 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+            <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
+            <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
+            <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
+            <text x="160" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="0">One</text>
+            <text x="172" y="104" fill="#FFD166" font-family="'Cormorant Garamond', Georgia, serif" font-size="19" font-weight="700" letter-spacing="8.5">HOSTEL</text>
+          </svg>
+        </div>
       </div>
-      <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#00F5D4]/15 border border-[#00F5D4]/35 text-[#00F5D4] font-mono font-bold text-[10px] uppercase tracking-widest mb-1.5">
-        RACK//UP • 2V2 POOL BRACKET
-      </div>
+
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.3</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.4</div>
     </div>
 
     <div class="mb-5">
@@ -247,7 +264,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <div class="flex items-center justify-between mb-4">
       <div>
         <h3 class="font-display font-extrabold text-xl text-white">Create a Team</h3>
-        <p class="text-xs text-slate-400 mt-0.5">Register your duo or go solo to find a partner.</p>
+        <p class="text-xs text-slate-400 mt-0.5">Start your team on the bench until a teammate joins.</p>
       </div>
       <button onclick="closeCreateDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
@@ -260,26 +277,20 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
           <input type="text" id="create-team-name" maxlength="24" placeholder="e.g. Chalk Dirty" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
         </div>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
-          <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
-        </div>
-        <div>
-          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Teammate (Optional)</label>
-          <input type="text" id="create-p2" maxlength="20" placeholder="Leave blank if solo" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
-        </div>
+      <div>
+        <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
+        <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
       </div>
 
       <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
         <div class="flex items-center gap-2 mb-1">
-          <span class="text-amber-400 text-sm">🔔</span>
-          <span class="text-xs font-bold text-amber-300">Solo or Duo</span>
+          <span class="text-amber-400 text-sm">🏋️</span>
+          <span class="text-xs font-bold text-amber-300">Starts on Bench</span>
         </div>
-        <p class="text-[11px] text-slate-300">Enter both names to enter the bracket right away, or leave teammate blank so another guest can request to join you.</p>
+        <p class="text-[11px] text-slate-300">You'll start on the bench right away. Another player can request to join your team via "Join a Team" — once you accept them, your duo enters the bracket.</p>
       </div>
 
-      <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Rack Up Team</button>
+      <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create Team (On Bench)</button>
     </form>
   </div>
 </div>
@@ -410,7 +421,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.3</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.4</span>
       </div>
     </div>
   </div>
@@ -1216,6 +1227,7 @@ function normalizeState(src, code) {
     title: src.title || base.title,
     tableCount: src.tableCount === 2 ? 2 : 1,
     teams: Array.isArray(src.teams) ? src.teams.filter(Boolean).map(function (t) {
+      const hasP2 = Boolean(t.p2 && String(t.p2).trim() !== '');
       return {
         id: t.id || uid(),
         name: t.name || 'Team',
@@ -1225,8 +1237,8 @@ function normalizeState(src, code) {
         deviceId: t.deviceId || null,
         p2DeviceId: t.p2DeviceId || null,
         dq: !!t.dq,
-        onBench: !!t.onBench,
-        needsTeammate: !!t.needsTeammate,
+        onBench: !hasP2 ? true : !!t.onBench,
+        needsTeammate: !hasP2,
         requests: Array.isArray(t.requests) ? t.requests : [],
         createdAt: t.createdAt || 0
       };
@@ -1479,10 +1491,14 @@ function getForcedIds() {
   return s;
 }
 
+function isTeamEligibleForBracket(t) {
+  return Boolean(t && !t.dq && !t.needsTeammate && t.p2 && String(t.p2).trim() !== '');
+}
+
 function getActiveTeams() {
   const maxSize = state.bracketSize || 8;
   const ready = state.teams
-    .filter(function (t) { return t.p2 && t.p2.trim() !== ''; })
+    .filter(isTeamEligibleForBracket)
     .slice()
     .sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); });
 
@@ -1490,7 +1506,7 @@ function getActiveTeams() {
   const out = [];
 
   function push(t) {
-    if (!t || t.dq) return;
+    if (!isTeamEligibleForBracket(t)) return;
     if (out.length >= maxSize) return;
     if (out.some(function (x) { return x.id === t.id; })) return;
     out.push(t);
@@ -1699,9 +1715,13 @@ function revertWinStats(entry) {
 }
 
 /* ==========================================================
-   9. DECLARING WINNERS (TWO-TAP SAFE CONFIRMATION)
+   9. DECLARING WINNERS (HOST ONLY + TWO-TAP CONFIRMATION)
 ========================================================== */
 window.requestWinConfirm = function (matchId, teamId) {
+  if (!isAdminMode) {
+    showToast('Only the Host can declare a winner.', 'error');
+    return;
+  }
   if (pendingWinTimer) { clearTimeout(pendingWinTimer); pendingWinTimer = null; }
   pendingWinConfirm = { matchId: matchId, teamId: teamId };
   renderApp();
@@ -1714,6 +1734,10 @@ window.requestWinConfirm = function (matchId, teamId) {
 
 window.declareWinner = function (matchId, teamId) {
   if (!hasEnteredRoom) return;
+  if (!isAdminMode) {
+    showToast('Only the Host can declare a winner.', 'error');
+    return;
+  }
 
   pendingWinConfirm = null;
   if (pendingWinTimer) { clearTimeout(pendingWinTimer); pendingWinTimer = null; }
@@ -1816,7 +1840,7 @@ function renderTeamRow(match, team, info, ctx) {
   const fromTop = (ctx.totalRounds || 1) - 1 - match.roundIdx;
   const isChampion = isWinner && fromTop === 0;
   const isSemiWinner = isWinner && fromTop === 1;
-  const canWin = isPlaying && !match.winnerId && match.teamA && match.teamB;
+  const canWin = isAdminMode && isPlaying && !match.winnerId && match.teamA && match.teamB;
   const isConfirming = canWin && pendingWinConfirm && pendingWinConfirm.matchId === match.id && pendingWinConfirm.teamId === team.id;
 
   let cls = 'flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px] transition-colors ';
@@ -2246,17 +2270,17 @@ function renderApp() {
     const myTeamForMsg = state.teams.find(function (t) { return t.id === getMyTeamId(); });
     if (myTeamForMsg && !myTeamForMsg.dq && (!myTeamForMsg.p2 || myTeamForMsg.p2.trim() === '')) {
       tiersContainer.innerHTML =
-        '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-emerald-400/35">' +
-          '<div class="text-3xl mb-2">✅</div>' +
-          '<h3 class="font-display font-bold text-lg text-white mb-1">Team "' + escapeHtml(myTeamForMsg.name) + '" created!</h3>' +
-          '<p class="text-xs text-slate-400 leading-relaxed">Your duo needs a teammate before it can enter the bracket. Share the room code <span class="font-mono font-bold text-[#00F5D4]">' + escapeHtml(state.roomCode) + '</span> so a friend can join via "Join a Team", or tap "My Team" below to add your partner.</p>' +
+        '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/35">' +
+          '<div class="text-3xl mb-2">🏋️</div>' +
+          '<h3 class="font-display font-bold text-lg text-white mb-1">Team "' + escapeHtml(myTeamForMsg.name) + '" is on the bench</h3>' +
+          '<p class="text-xs text-slate-400 leading-relaxed">You\'re on the bench until someone joins your team. Share code <span class="font-mono font-bold text-[#00F5D4]">' + escapeHtml(state.roomCode) + '</span> so a teammate can request to join via "Join a Team".</p>' +
         '</div>';
     } else {
       tiersContainer.innerHTML =
         '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/35">' +
           '<div class="text-3xl mb-2">🏋️</div>' +
           '<h3 class="font-display font-bold text-lg text-white mb-1">No teams on the bracket yet</h3>' +
-          '<p class="text-xs text-slate-400">Every rostered team is on the bench. Activate one from the Host panel to start playing.</p>' +
+          '<p class="text-xs text-slate-400">Rostered teams are on the bench waiting for teammates or Host activation.</p>' +
         '</div>';
     }
     lastBracketSize = 0;
@@ -2361,12 +2385,10 @@ window.handleCreateTeam = function (event) {
 
   const nameEl = document.getElementById('create-team-name');
   const p1El = document.getElementById('create-p1');
-  const p2El = document.getElementById('create-p2');
   if (!nameEl || !p1El) return;
 
   const name = nameEl.value.trim();
   const p1 = p1El.value.trim();
-  const p2 = p2El ? p2El.value.trim() : '';
   if (!name || !p1) {
     showToast('Team name and your name are required', 'error');
     return;
@@ -2384,12 +2406,12 @@ window.handleCreateTeam = function (event) {
     name: name.slice(0, 24),
     emblem: EMBLEMS[selectedEmblemIdx],
     p1: p1.slice(0, 20),
-    p2: p2.slice(0, 20),
+    p2: '',
     deviceId: clientInstanceId,
     p2DeviceId: null,
     dq: false,
-    onBench: false,
-    needsTeammate: !p2,
+    onBench: true,
+    needsTeammate: true,
     requests: [],
     createdAt: Date.now()
   };
@@ -2398,14 +2420,10 @@ window.handleCreateTeam = function (event) {
   setMyTeamId(team.id);
   closeCreateDrawer();
   publishState(next);
-  showToast(
-    p2 ? 'Team "' + team.name + '" is racked up and ready!' : 'Team "' + team.name + '" created — waiting for a teammate',
-    'success'
-  );
+  showToast('Team "' + team.name + '" created — moved to bench until a teammate joins', 'info');
 
   nameEl.value = '';
   p1El.value = '';
-  if (p2El) p2El.value = '';
 };
 
 function openJoinDrawer() {
@@ -2440,7 +2458,7 @@ function renderJoinTeamList() {
   if (!el) return;
 
   const open = state.teams.filter(function (t) {
-    return !t.dq && t.needsTeammate && (!t.p2 || t.p2.trim() === '');
+    return !t.dq && (t.needsTeammate || !t.p2 || t.p2.trim() === '');
   });
 
   if (!open.length) {
@@ -2532,13 +2550,14 @@ window.acceptRequest = function (deviceId) {
       p2: req.name,
       p2DeviceId: deviceId,
       needsTeammate: false,
+      onBench: false,
       requests: []
     });
   });
 
   closeRequestsModal();
   publishState(Object.assign({}, state, { teams: teams }));
-  showToast('Teammate added — your duo is complete!', 'success');
+  showToast('Teammate joined — moved off bench into the bracket!', 'success');
 };
 
 window.declineRequest = function (deviceId) {
@@ -2551,22 +2570,6 @@ window.declineRequest = function (deviceId) {
   });
   publishState(Object.assign({}, state, { teams: teams }));
   openRequestsModal();
-};
-
-window.addLocalPartnerToMyTeam = function () {
-  const myTeamId = getMyTeamId();
-  const input = document.getElementById('my-team-add-p2');
-  if (!input) return;
-  const p2 = input.value.trim().slice(0, 20);
-  if (!p2) { showToast('Enter your teammate\'s name', 'error'); return; }
-
-  const teams = state.teams.map(function (t) {
-    if (t.id !== myTeamId) return t;
-    return Object.assign({}, t, { p2: p2, needsTeammate: false, requests: [] });
-  });
-  publishState(Object.assign({}, state, { teams: teams }));
-  closeMyTeamModal();
-  showToast('Teammate added — your duo is in!', 'success');
 };
 
 window.leaveSoloTeam = function () {
@@ -2592,22 +2595,19 @@ window.openMyTeamModal = function () {
     details.innerHTML = '<p class="text-slate-400">You are not on a team yet.</p>';
     if (actions) actions.innerHTML = '';
   } else {
+    const isBenchedSolo = !team.dq && (!team.p2 || team.p2.trim() === '');
     title.textContent = team.emblem + ' ' + team.name;
     details.innerHTML =
       '<div class="space-y-1.5 text-left">' +
         '<div class="flex justify-between"><span class="text-slate-400">Captain</span><span class="text-white font-semibold">' + escapeHtml(team.p1 || '—') + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' + (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-400">Looking…</span>') + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-400">Status</span><span class="' + (team.dq ? 'text-rose-400' : team.onBench ? 'text-amber-300' : 'text-emerald-300') + ' font-semibold">' +
-          (team.dq ? 'Disqualified' : team.onBench ? 'Bench' : (!team.p2 ? 'Waiting for Partner' : 'Active')) + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' + (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-400">Waiting for join request…</span>') + '</span></div>' +
+        '<div class="flex justify-between"><span class="text-slate-400">Status</span><span class="' + (team.dq ? 'text-rose-400' : (team.onBench || isBenchedSolo) ? 'text-amber-300' : 'text-emerald-300') + ' font-semibold">' +
+          (team.dq ? 'Disqualified' : (team.onBench || isBenchedSolo) ? 'Bench' : 'Active') + '</span></div>' +
       '</div>';
 
     if (actions) {
-      if (!team.p2 && team.deviceId === clientInstanceId) {
+      if (isBenchedSolo && team.deviceId === clientInstanceId) {
         actions.innerHTML =
-          '<div class="flex gap-1.5 mb-2">' +
-            '<input type="text" id="my-team-add-p2" maxlength="20" placeholder="Add teammate name..." class="flex-1 h-9 px-2.5 rounded-xl bg-[#07090F] border border-white/15 text-xs text-white focus:border-[#00F5D4] focus:outline-none" />' +
-            '<button onclick="addLocalPartnerToMyTeam()" class="px-3 h-9 rounded-xl bg-[#00F5D4]/20 border border-[#00F5D4]/45 text-[#00F5D4] text-xs font-bold">Add</button>' +
-          '</div>' +
           '<button onclick="leaveSoloTeam()" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition">Cancel Solo Team</button>';
       } else {
         actions.innerHTML = '';
@@ -2632,6 +2632,7 @@ window.closeMyTeamModal = function () {
 window.toggleAdminMode = function () {
   if (isAdminMode) {
     isAdminMode = false;
+    pendingWinConfirm = null;
     updateAdminUI();
     renderApp();
     showToast('Host mode OFF', 'info');
@@ -2743,13 +2744,14 @@ function renderEditTeamsList() {
 
   el.innerHTML = state.teams.map(function (t) {
     const active = getActiveTeams().some(function (x) { return x.id === t.id; });
+    const hasPartner = Boolean(t.p2 && t.p2.trim() !== '');
     return '<div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-[#07090F] border ' + (t.dq ? 'border-rose-500/40' : 'border-white/10') + '">' +
       '<div class="flex items-center gap-2 min-w-0 flex-1">' +
         '<span class="text-lg">' + escapeHtml(t.emblem || '🎱') + '</span>' +
         '<div class="min-w-0">' +
           '<div class="text-xs font-bold text-white truncate ' + (t.dq ? 'line-through opacity-60' : '') + '">' + escapeHtml(t.name) + '</div>' +
           '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.p1 || '?') +
-            (t.p2 ? ' &amp; ' + escapeHtml(t.p2) : ' <span class="text-amber-400">(needs teammate)</span>') +
+            (hasPartner ? ' &amp; ' + escapeHtml(t.p2) : ' <span class="text-amber-400">(needs teammate)</span>') +
             ' · <span class="' + (active ? 'text-emerald-400' : 'text-amber-300') + '">' + (active ? 'In bracket' : 'Bench') + '</span>' +
           '</div>' +
         '</div>' +
@@ -2758,8 +2760,10 @@ function renderEditTeamsList() {
         '<button onclick="toggleTeamDq(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold ' +
           (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40') + '">' +
           (t.dq ? 'REINSTATE' : 'DQ') + '</button>' +
-        '<button onclick="toggleBench(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">' +
-          (t.onBench ? 'ACTIVATE' : 'BENCH') + '</button>' +
+        (hasPartner
+          ? '<button onclick="toggleBench(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">' +
+              (t.onBench ? 'ACTIVATE' : 'BENCH') + '</button>'
+          : '') +
         '<button onclick="removeTeam(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10">✕</button>' +
       '</div>' +
     '</div>';
@@ -2858,8 +2862,9 @@ function renderEditMatchupsList() {
     benchEl.innerHTML = '<span class="text-[10px] text-slate-500 italic">Bench is empty — everyone is in the bracket.</span>';
   } else {
     benchEl.innerHTML = bench.map(function (t) {
+      const soloTag = (!t.p2 || t.p2.trim() === '') ? ' (solo)' : '';
       return '<span class="px-2 py-1 rounded-lg bg-[#FFD166]/15 border border-[#FFD166]/35 text-[10px] text-[#FFD166] font-semibold">' +
-        escapeHtml(t.emblem || '🎱') + ' ' + escapeHtml(t.name) + '</span>';
+        escapeHtml(t.emblem || '🎱') + ' ' + escapeHtml(t.name) + soloTag + '</span>';
     }).join('');
   }
 
@@ -2976,6 +2981,12 @@ window.toggleTeamDq = function (teamId) {
 
 window.toggleBench = function (teamId) {
   if (!isAdminMode) return;
+  const team = state.teams.find(function (t) { return t.id === teamId; });
+  if (!team) return;
+  if (!team.p2 || team.p2.trim() === '') {
+    showToast('Solo teams stay on the bench until a teammate joins.', 'info');
+    return;
+  }
   const teams = state.teams.map(function (t) {
     if (t.id !== teamId) return t;
     return Object.assign({}, t, { onBench: !t.onBench });
@@ -3009,6 +3020,7 @@ window.adminAddTeam = function () {
   const p2 = document.getElementById('add-team-p2').value.trim();
   if (!name || !p1) { showToast('Team name and player 1 are required', 'error'); return; }
 
+  const hasP2 = Boolean(p2);
   const team = {
     id: uid('t_'),
     name: name.slice(0, 24),
@@ -3018,8 +3030,8 @@ window.adminAddTeam = function () {
     deviceId: null,
     p2DeviceId: null,
     dq: false,
-    onBench: false,
-    needsTeammate: !p2,
+    onBench: !hasP2,
+    needsTeammate: !hasP2,
     requests: [],
     createdAt: Date.now()
   };
