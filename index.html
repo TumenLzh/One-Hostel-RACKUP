@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>RACK//UP × 1he One HOSTEL — Doubles Pool Tournament</title>
 
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2307090F' stroke='%2300F5D4' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='24' fill='%23FFFFFF'/%3E%3Ctext x='50' y='62' font-family='sans-serif' font-size='36' font-weight='900' fill='%2307090F' text-anchor='middle'%3E8%3C/text%3E%3C/svg%3E">
@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
 
 <style>
-* { -webkit-tap-highlight-color: transparent; }
+* { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
 html, body { height: 100%; overflow: hidden; background: #07090F; color: #E2E8F0; margin: 0; }
 body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 
@@ -38,7 +38,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 
 #world {
   position: absolute; top: 0; left: 0; transform-origin: 0 0;
-  will-change: transform; z-index: 1; padding: 40px;
+  will-change: transform; z-index: 1; padding: 36px;
   width: max-content; height: max-content;
 }
 
@@ -51,12 +51,12 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 
 #pyramid-tiers {
   position: relative; display: flex; flex-direction: column;
-  align-items: center; gap: 56px; z-index: 1; padding: 20px 60px;
+  align-items: center; gap: 52px; z-index: 1; padding: 18px 56px;
 }
 
 .floating-panel {
   position: absolute; width: 260px;
-  background: rgba(16, 21, 34, 0.85);
+  background: rgba(16, 21, 34, 0.88);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -64,12 +64,12 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   max-height: 60vh; pointer-events: auto;
 }
 .floating-panel-header {
-  padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 11px 15px; border-bottom: 1px solid rgba(255,255,255,0.08);
   font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
   letter-spacing: 0.05em; display: flex; align-items: center; justify-content: space-between;
 }
 .floating-panel-body {
-  padding: 12px; overflow-y: auto; font-size: 0.8rem; scrollbar-width: thin;
+  padding: 11px; overflow-y: auto; font-size: 0.8rem; scrollbar-width: thin;
 }
 .floating-panel-body::-webkit-scrollbar { width: 4px; }
 .floating-panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
@@ -80,18 +80,20 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 }
 
 @media (max-width: 1023px) {
-  #pyramid-stage { display: flex; flex-direction: column; align-items: center; }
+  #world { padding: 16px; }
+  #pyramid-tiers { gap: 36px; padding: 12px 10px; }
+  #pyramid-stage { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 92vw; }
   #team-panel, #queue-panel {
     position: relative; left: auto; right: auto; top: auto;
-    width: 100%; max-width: 340px; margin: 0 auto; max-height: 250px;
+    width: 100%; max-width: 350px; margin: 0 auto; max-height: 210px;
   }
-  #team-panel { margin-bottom: 30px; }
-  #queue-panel { margin-top: 30px; }
+  #team-panel { margin-bottom: 22px; }
+  #queue-panel { margin-top: 22px; }
   #bracket-connectors { display: none; }
 }
 
 .glass-card {
-  background: rgba(16, 21, 34, 0.84);
+  background: rgba(16, 21, 34, 0.86);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.10);
   box-shadow: 0 8px 26px rgba(0,0,0,0.45);
@@ -196,16 +198,16 @@ body.mode-pot .team-semi-winner .team-badge {
 <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
 <!-- HOST MODE PICKER MODAL -->
-<div id="mode-select-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/88 backdrop-blur-xl">
-  <div class="w-full max-w-lg bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-[0_0_60px_rgba(0,245,212,0.18)] max-h-[92vh] overflow-y-auto">
+<div id="mode-select-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-3 sm:p-4 bg-black/88 backdrop-blur-xl">
+  <div class="w-full max-w-lg bg-[#101522] border border-white/15 rounded-3xl p-5 sm:p-6 shadow-[0_0_60px_rgba(0,245,212,0.18)] max-h-[90vh] overflow-y-auto">
     <div class="flex items-center justify-between gap-2 mb-3">
       <div>
         <div class="text-[10px] font-mono uppercase tracking-widest text-[#00F5D4]">Room <span id="mode-modal-room-code" class="font-extrabold">POOL</span> Ready</div>
-        <h3 class="font-display font-extrabold text-2xl text-white mt-0.5">Choose Tournament Mode</h3>
+        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-white mt-0.5">Choose Tournament Mode</h3>
       </div>
-      <span class="px-2.5 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] font-mono text-[10px] font-bold">👑 HOST SETUP</span>
+      <span class="px-2.5 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] font-mono text-[10px] font-bold shrink-0">👑 HOST SETUP</span>
     </div>
-    <p class="text-xs text-slate-400 mb-5">Pick how tonight's rounds are settled. You can tweak the currency or buy-in later in Host Edit.</p>
+    <p class="text-xs text-slate-400 mb-4">Pick how tonight's rounds are settled. You can tweak the currency or buy-in later in Host Edit.</p>
 
     <div class="space-y-3 mb-5">
       <button type="button" id="mode-card-standard" onclick="selectModeChoice('standard')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-[#00F5D4] shadow-[0_0_24px_rgba(0,245,212,0.18)] transition">
@@ -234,12 +236,12 @@ body.mode-pot .team-semi-winner .team-badge {
         <p class="text-xs text-slate-300 leading-relaxed">Single-elimination 2v2 8-ball bracket where each team chips in a buy-in and the unbeaten champions win the combined pot.</p>
         <div class="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2" onclick="event.stopPropagation(); selectModeChoice('pot');">
           <label class="text-[10px] font-mono uppercase text-purple-300 shrink-0">Buy-in:</label>
-          <select id="mode-pot-currency" onchange="onCurrencyChange('mode-pot-currency', 'mode-pot-buyin', this.value)" class="h-8 px-2 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-purple-200">
+          <select id="mode-pot-currency" onchange="onCurrencyChange('mode-pot-currency', 'mode-pot-buyin', this.value)" class="h-9 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-purple-200">
             <option value="VND" selected>VND</option>
             <option value="$">$ USD</option>
             <option value="€">€ EUR</option>
           </select>
-          <input type="text" inputmode="numeric" id="mode-pot-buyin" value="0" maxlength="16" placeholder="0" onfocus="prepareZeroInput(this)" oninput="handleZeroReplaceInput(this)" class="w-28 h-8 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-white" />
+          <input type="text" inputmode="numeric" id="mode-pot-buyin" value="0" maxlength="16" placeholder="0" onfocus="prepareZeroInput(this)" oninput="handleZeroReplaceInput(this)" class="w-28 h-9 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-white" />
           <span class="text-[10px] text-slate-400">Default 0 VND · Type straight over 0</span>
         </div>
       </div>
@@ -252,11 +254,11 @@ body.mode-pot .team-semi-winner .team-badge {
 </div>
 
 <!-- FIRST GATE MODAL -->
-<div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
-  <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
-    <div class="flex flex-col items-center text-center mb-6">
-      <div class="w-full flex items-center justify-center gap-3 sm:gap-4 mb-3 pb-3 border-b border-white/10">
-        <div class="rackup-logo-glow flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#07090F]/90 border border-[#00F5D4]/35">
+<div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#07090F]/95 backdrop-blur-xl overflow-y-auto">
+  <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-5 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)] my-auto">
+    <div class="flex flex-col items-center text-center mb-5">
+      <div class="w-full flex items-center justify-center gap-2.5 sm:gap-4 mb-3 pb-3 border-b border-white/10">
+        <div class="rackup-logo-glow flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-[#07090F]/90 border border-[#00F5D4]/35">
           <svg viewBox="0 0 40 40" class="w-7 h-7 sm:w-8 sm:h-8 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="8-Ball">
             <circle cx="20" cy="20" r="18" fill="#07090F" stroke="#00F5D4" stroke-width="2.2"/>
             <circle cx="20" cy="20" r="9.5" fill="#FFFFFF"/>
@@ -273,7 +275,7 @@ body.mode-pot .team-semi-winner .team-badge {
         <div class="h-8 w-[1px] bg-white/15 shrink-0"></div>
 
         <div class="hostel-logo-glow flex items-center">
-          <svg viewBox="0 0 330 112" class="h-10 sm:h-12 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+          <svg viewBox="0 0 330 112" class="h-9 sm:h-12 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
             <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
             <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
             <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
@@ -285,20 +287,20 @@ body.mode-pot .team-semi-winner .team-badge {
 
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.7</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.8</div>
     </div>
 
-    <div class="mb-5">
+    <div class="mb-4">
       <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">4-Character Code</label>
-      <div class="flex gap-2">
-        <input type="text" id="entry-code-input" maxlength="4" value="" placeholder="POOL" onkeydown="if(event.key==='Enter'){event.preventDefault();enterRoomFromGate();}" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
-        <button onclick="enterRoomFromGate()" class="px-6 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95 shrink-0">
+      <div class="flex flex-col xs:flex-row sm:flex-row gap-2">
+        <input type="text" id="entry-code-input" maxlength="4" value="" placeholder="POOL" onkeydown="if(event.key==='Enter'){event.preventDefault();enterRoomFromGate();}" class="w-full h-12 sm:h-13 py-2.5 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-xl sm:text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
+        <button onclick="enterRoomFromGate()" class="h-12 sm:h-13 px-5 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-xs sm:text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95 shrink-0">
           WATCH / JOIN
         </button>
       </div>
     </div>
 
-    <div class="relative flex py-2 items-center mb-5">
+    <div class="relative flex py-2 items-center mb-4">
       <div class="flex-grow border-t border-white/10"></div>
       <span class="flex-shrink mx-3 text-[10px] font-mono uppercase tracking-widest text-slate-500">OR ORGANIZE TONIGHT</span>
       <div class="flex-grow border-t border-white/10"></div>
@@ -344,14 +346,14 @@ body.mode-pot .team-semi-winner .team-badge {
 <!-- CREATE TEAM DRAWER -->
 <div id="create-team-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeCreateDrawer()"></div>
-  <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
+  <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-5 sm:p-6 pb-[max(2rem,env(safe-area-inset-bottom))] transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
     <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
     <div class="flex items-center justify-between mb-4">
       <div>
         <h3 class="font-display font-extrabold text-xl text-white">Create a Team</h3>
         <p class="text-xs text-slate-400 mt-0.5">Start your team on the bench until a teammate joins.</p>
       </div>
-      <button onclick="closeCreateDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      <button onclick="closeCreateDrawer()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
 
     <form onsubmit="handleCreateTeam(event)" class="space-y-3">
@@ -383,14 +385,14 @@ body.mode-pot .team-semi-winner .team-badge {
 <!-- JOIN TEAM DRAWER -->
 <div id="join-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
-  <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
+  <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-5 sm:p-6 pb-[max(2rem,env(safe-area-inset-bottom))] transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
     <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-4"></div>
     <div class="flex items-center justify-between mb-4">
       <div>
         <h3 class="font-display font-extrabold text-xl text-white">Join a Team</h3>
         <p class="text-xs text-slate-400 mt-0.5">Find a team looking for a teammate.</p>
       </div>
-      <button onclick="closeJoinDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      <button onclick="closeJoinDrawer()" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
 
     <div class="mb-4">
@@ -461,10 +463,10 @@ body.mode-pot .team-semi-winner .team-badge {
   <p class="font-display text-sm text-slate-300 tracking-wide">Syncing Live Bracket...</p>
 </div>
 
-<div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 text-center z-20 pointer-events-none">
-  <div class="pointer-events-auto max-w-md flex flex-col items-center bg-[#101522]/85 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
+<div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-4 sm:p-6 text-center z-20 pointer-events-none">
+  <div class="pointer-events-auto max-w-md w-full flex flex-col items-center bg-[#101522]/88 backdrop-blur-xl border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
     <div class="mb-4 hostel-logo-glow">
-      <svg viewBox="0 0 330 112" class="h-12 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
+      <svg viewBox="0 0 330 112" class="h-11 sm:h-14 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
         <path d="M12 31 C34 31 46 21 48 6 L61 6 C59 29 41 44 12 44 Z" fill="#FFFFFF"/>
         <path d="M40 42 C49 38 56 32 61 23 L61 82 L40 82 Z" fill="#FFFFFF"/>
         <text x="72" y="81" fill="#FFFFFF" font-family="'Cormorant Garamond', Georgia, serif" font-size="76" font-weight="600" letter-spacing="-1">he</text>
@@ -473,19 +475,19 @@ body.mode-pot .team-semi-winner .team-badge {
       </svg>
     </div>
 
-    <div class="w-16 h-16 rounded-full bg-[#07090F] border border-[#00F5D4]/45 flex items-center justify-center mb-4 eight-ball-pulse">
+    <div class="w-15 h-15 sm:w-16 sm:h-16 rounded-full bg-[#07090F] border border-[#00F5D4]/45 flex items-center justify-center mb-3.5 eight-ball-pulse">
       <div class="w-9 h-9 rounded-full bg-white text-[#07090F] flex items-center justify-center font-mono font-extrabold text-lg">8</div>
     </div>
 
-    <h2 class="font-display font-bold text-2xl text-white mb-1.5">Table is Open</h2>
-    <p id="empty-mode-rules" class="text-slate-400 text-xs sm:text-sm mb-6 leading-relaxed">
+    <h2 class="font-display font-bold text-xl sm:text-2xl text-white mb-1.5">Table is Open</h2>
+    <p id="empty-mode-rules" class="text-slate-400 text-xs sm:text-sm mb-2 leading-relaxed">
       No doubles teams racked yet in room <span id="empty-room-code" class="font-mono font-bold text-[#00F5D4] px-1.5 py-0.5 rounded bg-[#00F5D4]/10">POOL</span>. Tap below to enter your duo!
     </p>
   </div>
 </div>
 
 <!-- HEADER -->
-<header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
+<header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-2.5 sm:px-5 py-2 bg-[#07090F]/90 backdrop-blur-xl border-b border-white/10 pt-[max(0.5rem,env(safe-area-inset-top))]">
   <div class="flex items-center gap-2 sm:gap-3 min-w-0">
     <div class="shrink-0 hostel-logo-glow flex items-center">
       <svg viewBox="0 0 330 112" class="h-7 sm:h-10 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
@@ -500,21 +502,21 @@ body.mode-pot .team-semi-winner .team-badge {
     <div class="h-5 w-[1px] bg-white/15 shrink-0 hidden sm:block"></div>
 
     <div class="min-w-0 flex flex-col">
-      <div class="flex items-center gap-1.5 flex-wrap">
+      <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
         <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
           RACK<span class="text-[#00F5D4]">//</span>UP
         </span>
-        <span id="mode-header-pill" class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#00F5D4]/15 text-[#00F5D4] border border-[#00F5D4]/30 whitespace-nowrap">
+        <span id="mode-header-pill" class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#00F5D4]/15 text-[#00F5D4] border border-[#00F5D4]/30 whitespace-nowrap max-w-[110px] sm:max-w-none truncate">
           🍻 STANDARD
         </span>
-        <span class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap" title="Hanoi time (GMT+7)">
-          <span class="hidden sm:inline text-[8px] uppercase tracking-wider text-slate-400">HANOI</span>
+        <span class="hidden md:inline-flex items-center gap-1 font-mono text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap" title="Hanoi time (GMT+7)">
+          <span class="text-[8px] uppercase tracking-wider text-slate-400">HANOI</span>
           <span id="real-time-clock">--:--:--</span>
         </span>
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.7</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider truncate">by Ivan T. &amp; Esther S. • v1.8</span>
       </div>
     </div>
   </div>
@@ -525,9 +527,9 @@ body.mode-pot .team-semi-winner .team-badge {
       <span id="requests-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
     </button>
 
-    <button onclick="openRoomModal()" class="group flex items-center gap-1.5 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
+    <button onclick="openRoomModal()" class="group flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 transition active:scale-95" title="Switch Tournament Code">
       <div class="text-left">
-        <div class="text-[8px] font-mono uppercase tracking-wider text-slate-400 leading-none">CODE</div>
+        <div class="text-[7px] sm:text-[8px] font-mono uppercase tracking-wider text-slate-400 leading-none">CODE</div>
         <div id="header-room-code" class="font-mono font-extrabold text-xs sm:text-sm text-[#00F5D4] tracking-widest leading-tight">POOL</div>
       </div>
     </button>
@@ -548,27 +550,27 @@ body.mode-pot .team-semi-winner .team-badge {
 
 <!-- FOLDABLE QUEUE HUD -->
 <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/92 backdrop-blur-xl border-b border-white/10 transition-all">
-  <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
-    <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group" title="Fold or unfold Ongoing & Up Next matches">
-      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
+  <div class="px-2.5 sm:px-5 py-1.5 flex items-center justify-between gap-1.5 text-xs">
+    <button onclick="toggleQueueExpanded()" class="flex items-center gap-1.5 sm:gap-2 min-w-0 text-left group" title="Fold or unfold Ongoing & Up Next matches">
+      <span class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[9px] sm:text-[10px] shrink-0">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-        <span>LIVE TABLES &amp; QUEUE</span>
+        <span>LIVE &amp; QUEUE</span>
       </span>
       <span id="queue-summary-text" class="text-[11px] text-slate-300 truncate">Waiting for teams to rack up...</span>
-      <span id="queue-chevron" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 text-[10px] font-mono font-bold shrink-0 group-hover:text-white group-hover:bg-white/15 transition">▼ OPEN</span>
+      <span id="queue-chevron" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 text-[9px] sm:text-[10px] font-mono font-bold shrink-0 group-hover:text-white group-hover:bg-white/15 transition">▼ OPEN</span>
     </button>
 
-    <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
-      <button onclick="openModeSelectModal()" class="px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-[10px] font-mono font-bold transition">
+    <div id="host-inline-actions" class="hidden flex items-center gap-1 shrink-0 overflow-x-auto no-scrollbar max-w-[46vw] sm:max-w-none">
+      <button onclick="openModeSelectModal()" class="px-1.5 sm:px-2 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-[9px] sm:text-[10px] font-mono font-bold transition whitespace-nowrap">
         🎛️ MODE
       </button>
-      <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
+      <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-1.5 sm:px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[9px] sm:text-[10px] font-mono font-bold transition whitespace-nowrap">
         ↩ UNDO
       </button>
-      <button onclick="openEditModal()" class="px-2 py-1 rounded-lg bg-[#FFD166]/20 hover:bg-[#FFD166]/30 border border-[#FFD166]/40 text-[#FFD166] text-[10px] font-mono font-bold transition">
+      <button onclick="openEditModal()" class="px-1.5 sm:px-2 py-1 rounded-lg bg-[#FFD166]/20 hover:bg-[#FFD166]/30 border border-[#FFD166]/40 text-[#FFD166] text-[9px] sm:text-[10px] font-mono font-bold transition whitespace-nowrap">
         ⚙️ EDIT
       </button>
-      <button onclick="openResetConfirm()" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">
+      <button onclick="openResetConfirm()" class="px-1.5 sm:px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[9px] sm:text-[10px] font-mono font-bold transition whitespace-nowrap">
         RESET
       </button>
     </div>
@@ -607,40 +609,40 @@ body.mode-pot .team-semi-winner .team-badge {
 </div>
 
 <!-- ZOOM & TIER BAR -->
-<div id="zoom-hud-bar" class="fixed top-[92px] sm:top-[100px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#101522]/85 backdrop-blur-xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.65)] max-w-[96vw]">
-  <div id="tier-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+<div id="zoom-hud-bar" class="fixed top-[90px] sm:top-[100px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-2xl bg-[#101522]/88 backdrop-blur-xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.65)] max-w-[96vw]">
+  <div id="tier-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-[44vw] sm:max-w-none"></div>
 
   <div class="h-4 w-[1px] bg-white/15 shrink-0 mx-0.5"></div>
 
   <div class="flex items-center gap-1 shrink-0">
     <button onclick="adjustZoom(-0.2)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 font-mono text-sm active:scale-90" title="Zoom Out">−</button>
-    <button id="zoom-readout-btn" onclick="fitAllToViewport(true)" class="min-w-[48px] h-7 px-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[11px] font-mono text-[#00F5D4] font-bold active:scale-90" title="Reset & Fit All">100%</button>
+    <button id="zoom-readout-btn" onclick="fitAllToViewport(true)" class="min-w-[42px] sm:min-w-[48px] h-7 px-1 sm:px-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-[10px] sm:text-[11px] font-mono text-[#00F5D4] font-bold active:scale-90" title="Reset & Fit All">100%</button>
     <button onclick="adjustZoom(0.2)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 flex items-center justify-center text-slate-200 font-mono text-sm active:scale-90" title="Zoom In">+</button>
-    <button onclick="fitAllToViewport(true)" class="px-2 h-7 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[10px] font-mono font-bold text-[#00F5D4] uppercase tracking-wider active:scale-90" title="Fit Entire Pyramid">Fit All</button>
+    <button onclick="fitAllToViewport(true)" class="px-1.5 sm:px-2 h-7 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[9px] sm:text-[10px] font-mono font-bold text-[#00F5D4] uppercase tracking-wider active:scale-90 whitespace-nowrap" title="Fit Entire Pyramid">Fit</button>
   </div>
 </div>
 
 <!-- BOTTOM DOCK -->
-<div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-  <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+<div class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-2xl bg-[#101522]/92 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.45rem,env(safe-area-inset-bottom))] max-w-[96vw]">
+  <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-xs sm:text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
     <span>Play Tournament</span>
   </button>
-  <button id="dock-my-team-btn" onclick="openMyTeamModal()" class="hidden flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition active:scale-95 whitespace-nowrap">
+  <button id="dock-my-team-btn" onclick="openMyTeamModal()" class="hidden flex items-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-xs sm:text-sm transition active:scale-95 whitespace-nowrap">
     <span>My Team</span>
   </button>
 
-  <button onclick="toggleChat()" class="relative px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-base transition active:scale-95" title="Live table talk">
+  <button onclick="toggleChat()" class="relative px-3 sm:px-3.5 py-2.5 sm:py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-sm sm:text-base transition active:scale-95 shrink-0" title="Live table talk">
     💬
     <span id="chat-unread-badge" class="hidden absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center">0</span>
   </button>
 
-  <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap" title="Load 8 Demo Teams">
+  <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3 sm:px-3.5 py-2.5 sm:py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap shrink-0" title="Load 8 Demo Teams">
     ⚡ Demo 8
   </button>
 </div>
 
 <!-- CHAT PANEL -->
-<div id="chat-panel" class="hidden fixed z-40 right-3 bottom-20 w-[320px] max-w-[calc(100vw-1.5rem)] h-[380px] max-h-[60vh] bg-[#101522]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] flex-col overflow-hidden">
+<div id="chat-panel" class="hidden fixed z-40 right-2.5 sm:right-3 bottom-18 sm:bottom-20 w-[320px] max-w-[calc(100vw-1.25rem)] h-[360px] max-h-[58vh] bg-[#101522]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] flex-col overflow-hidden">
   <div class="flex items-center justify-between px-3 py-2 border-b border-white/10 shrink-0 bg-white/[0.03]">
     <div class="flex items-center gap-2">
       <span class="text-sm">💬</span>
@@ -649,7 +651,7 @@ body.mode-pot .team-semi-winner .team-badge {
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>LIVE
       </span>
     </div>
-    <button onclick="toggleChat()" class="w-6 h-6 rounded-md bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white text-xs flex items-center justify-center">✕</button>
+    <button onclick="toggleChat()" class="w-7 h-7 rounded-md bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white text-xs flex items-center justify-center">✕</button>
   </div>
   <div id="chat-messages" class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 text-xs"></div>
   <div class="p-2 border-t border-white/10 shrink-0 flex gap-1.5">
@@ -675,42 +677,46 @@ body.mode-pot .team-semi-winner .team-badge {
 </div>
 
 <!-- FULL HOST EDIT MODAL -->
-<div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-  <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
-    <div class="flex items-center justify-between mb-4">
+<div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/85 backdrop-blur-md">
+  <div class="w-full max-w-2xl bg-[#101522] border-t sm:border border-[#FFD166]/35 rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+    <div class="w-11 h-1 rounded-full bg-white/20 mx-auto mb-3 sm:hidden shrink-0"></div>
+    <div class="flex items-start justify-between gap-2 mb-3 shrink-0">
       <div>
-        <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
+        <h3 class="font-display font-bold text-lg sm:text-xl text-white flex items-center gap-2">
           ⚙️ Host Edit Toolkit
         </h3>
-        <p class="text-xs text-slate-400 mt-1">Edit teams, players, emblems, DQ/bench, mode &amp; pot, matchups, or override results.</p>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Add teams, DQ, bench, swap/replace teams, edit names/emojis/players, swap matchups &amp; override results.</p>
       </div>
-      <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+      <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white shrink-0">✕</button>
     </div>
 
-    <div class="flex gap-2 mb-4 border-b border-white/10 pb-2 overflow-x-auto no-scrollbar">
-      <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap">Manage Teams</button>
+    <div class="flex gap-1.5 mb-3 border-b border-white/10 pb-2 overflow-x-auto no-scrollbar shrink-0">
+      <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap">Teams &amp; Roster</button>
+      <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Bench, Swap &amp; Matchups</button>
       <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Override Matches</button>
-      <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups &amp; Bench</button>
     </div>
 
-    <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-3">
-      <div id="edit-teams-list" class="space-y-2"></div>
-
-      <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
-        <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team Manually</div>
-        <div class="flex flex-col sm:flex-row gap-2 mb-2">
-          <input type="text" id="add-team-name" maxlength="24" placeholder="Team Name" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-          <input type="text" id="add-team-p1" maxlength="20" placeholder="Player 1" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-          <input type="text" id="add-team-p2" maxlength="20" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+    <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-0.5 space-y-3">
+      <div class="p-3 rounded-xl bg-[#07090F] border border-[#00F5D4]/25">
+        <div class="text-xs font-bold text-[#00F5D4] mb-2">➕ Add New Team Manually</div>
+        <div class="flex items-center gap-2 mb-2">
+          <button type="button" id="add-team-emblem-btn" onclick="cycleAddTeamEmblem()" class="w-10 h-9 rounded-lg bg-[#101522] border border-white/15 flex items-center justify-center text-lg shrink-0 active:scale-95" title="Pick team emoji">🎱</button>
+          <input type="text" id="add-team-name" maxlength="24" placeholder="Team Name" class="flex-1 h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
         </div>
-        <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+          <input type="text" id="add-team-p1" maxlength="20" placeholder="Player 1 Name" class="h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <input type="text" id="add-team-p2" maxlength="20" placeholder="Player 2 Name (optional for bench)" class="h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+        </div>
+        <button onclick="adminAddTeam()" class="w-full py-2.5 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team to Roster</button>
       </div>
+
+      <div id="edit-teams-list" class="space-y-2"></div>
 
       <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
         <div class="text-xs font-bold text-[#00F5D4] mb-2">Tournament Title</div>
         <div class="flex gap-2">
           <input type="text" id="edit-tournament-title" maxlength="60" placeholder="1he One Hostel Pool Tournament" class="flex-1 h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-          <button onclick="saveTournamentTitle()" class="px-3 py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">Save Title</button>
+          <button onclick="saveTournamentTitle()" class="px-3 py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">Save</button>
         </div>
       </div>
 
@@ -726,7 +732,7 @@ body.mode-pot .team-semi-winner .team-badge {
             <option value="€">€ EUR</option>
           </select>
           <input type="text" inputmode="numeric" id="edit-pot-buyin-input" value="0" maxlength="16" placeholder="0" onfocus="prepareZeroInput(this)" oninput="handleZeroReplaceInput(this)" class="flex-1 min-w-[110px] h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs font-mono text-white" />
-          <button onclick="saveEditPotBuyin()" class="px-3 py-2 rounded-lg bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 font-bold text-xs border border-purple-400/40 transition">Save Buy-In</button>
+          <button onclick="saveEditPotBuyin()" class="px-3 py-2 rounded-lg bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 font-bold text-xs border border-purple-400/40 transition">Save</button>
         </div>
       </div>
 
@@ -738,7 +744,7 @@ body.mode-pot .team-semi-winner .team-badge {
           <option value="16">Max 16 Teams</option>
           <option value="32">Max 32 Teams</option>
         </select>
-        <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench and auto-promoted when a team is disqualified.</p>
+        <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench and auto-promoted when a team is disqualified or benched.</p>
       </div>
 
       <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
@@ -750,28 +756,46 @@ body.mode-pot .team-semi-winner .team-badge {
       </div>
     </div>
 
-    <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
-      <p class="text-xs text-slate-400 mb-2">Decide matches currently <strong class="text-[#00F5D4]">on the table</strong> or reset a completed match.</p>
-      <div id="edit-matches-list" class="space-y-3"></div>
-    </div>
+    <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-0.5 space-y-4 hidden">
+      <div class="p-3 rounded-xl bg-[#00F5D4]/10 border border-[#00F5D4]/30">
+        <div class="flex items-center justify-between mb-1.5">
+          <h4 class="text-xs font-bold text-[#00F5D4]">🔄 Replace / Swap Team in Bracket</h4>
+        </div>
+        <p class="text-[10px] text-slate-400 mb-2">Swap an active team with a bench/reserve team, or swap two teams directly.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+          <div>
+            <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Active Team Out</label>
+            <select id="swap-out-team" class="w-full h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-[9px] font-mono uppercase text-slate-400 mb-1">Replacement Team In</label>
+            <select id="swap-in-team" class="w-full h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white"></select>
+          </div>
+        </div>
+        <button onclick="adminSwapTeams()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 border border-[#00F5D4]/45 text-[#00F5D4] font-bold text-xs transition">⇄ Swap / Replace Teams Now</button>
+      </div>
 
-    <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
-      <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 mb-2">
+      <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30">
         <div class="flex items-center justify-between mb-1">
           <h4 class="text-xs font-bold text-[#FFD166]">🏋️ Bench / Reserve Teams</h4>
           <button onclick="resetCustomMatchups()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-slate-300 font-mono">Reset Auto-Seed</button>
         </div>
-        <p class="text-[10px] text-slate-400 mb-2">Teams waiting or removed from active matches. They are auto-promoted into the bracket whenever an active team is disqualified.</p>
+        <p class="text-[10px] text-slate-400 mb-2">Tap ACTIVATE to pull a bench team into the bracket, or BENCH to send an active team to the bench.</p>
         <div id="edit-bench-list" class="flex flex-wrap gap-2"></div>
       </div>
+
       <div id="edit-matchups-list" class="space-y-3"></div>
+    </div>
+
+    <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-0.5 space-y-4 hidden">
+      <p class="text-xs text-slate-400 mb-2">Decide matches currently <strong class="text-[#00F5D4]">on the table</strong> or reset a completed match.</p>
+      <div id="edit-matches-list" class="space-y-3"></div>
     </div>
   </div>
 </div>
-
 <!-- ROOM MODAL -->
 <div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-  <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl">
+  <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-5 sm:p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
       <h3 class="font-display font-bold text-xl text-white">Tournament Code</h3>
       <button onclick="closeRoomModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
@@ -783,12 +807,12 @@ body.mode-pot .team-semi-winner .team-badge {
         <span id="modal-sync-status" class="text-[11px] font-mono text-emerald-400">● Live MQTT Sync</span>
       </div>
       <div class="flex items-center justify-between gap-2">
-        <span id="modal-current-code" class="font-mono font-extrabold text-3xl tracking-[0.22em] text-[#00F5D4] glow-cyan">POOL</span>
+        <span id="modal-current-code" class="font-mono font-extrabold text-2xl sm:text-3xl tracking-[0.22em] text-[#00F5D4] glow-cyan">POOL</span>
         <div class="flex gap-1.5">
-          <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-semibold text-xs transition active:scale-95">
+          <button onclick="copyRoomCode()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-semibold text-xs transition active:scale-95">
             Copy Code
           </button>
-          <button onclick="copyBaseWebsiteUrl()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition active:scale-95">
+          <button onclick="copyBaseWebsiteUrl()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition active:scale-95">
             Invite Link
           </button>
         </div>
@@ -819,7 +843,7 @@ body.mode-pot .team-semi-winner .team-badge {
 
 <!-- QR MODAL -->
 <div id="qr-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
-  <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
+  <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
     <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">✕</button>
 
     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#00F5D4]/15 border border-[#00F5D4]/35 text-[#00F5D4] font-mono font-bold text-[10px] uppercase tracking-wider mb-2">
@@ -829,8 +853,8 @@ body.mode-pot .team-semi-winner .team-badge {
     <h3 class="font-display font-extrabold text-xl text-white mb-1">Scan to Open Website</h3>
     <p class="text-xs text-slate-400 mb-4">Guests scan to open the app, then enter tonight's 4-letter code.</p>
 
-    <div class="bg-white rounded-2xl p-5 mx-auto inline-flex flex-col items-center shadow-[0_0_30px_rgba(255,255,255,0.18)] mb-3">
-      <div id="qr-code-target" class="w-[210px] h-[210px] flex items-center justify-center bg-white"></div>
+    <div class="bg-white rounded-2xl p-4 sm:p-5 mx-auto inline-flex flex-col items-center shadow-[0_0_30px_rgba(255,255,255,0.18)] mb-3">
+      <div id="qr-code-target" class="w-[190px] h-[190px] sm:w-[210px] sm:h-[210px] flex items-center justify-center bg-white"></div>
 
       <div class="mt-3 pt-2.5 border-t border-slate-200 w-full flex flex-col items-center">
         <svg viewBox="0 0 330 112" class="h-7 w-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1he One HOSTEL">
@@ -852,11 +876,11 @@ body.mode-pot .team-semi-winner .team-badge {
     <div class="grid grid-cols-2 gap-2.5">
       <button onclick="downloadQrPng()" class="py-3 px-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_18px_rgba(0,245,212,0.35)] transition active:scale-95">
         <span>⬇️</span>
-        <span>Download QR PNG</span>
+        <span>Download QR</span>
       </button>
       <button onclick="copyBaseWebsiteUrl()" class="py-3 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-display font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
         <span>📋</span>
-        <span>Copy Website Link</span>
+        <span>Copy Link</span>
       </button>
     </div>
   </div>
@@ -905,8 +929,9 @@ const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 /* ==========================================================
    2. APPLICATION STATE & MULTI-CURRENCY POT ENGINE
 ========================================================== */
-const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
+const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲', '🐉', '🍀'];
 let selectedEmblemIdx = 0;
+let addTeamEmblemIdx = 0;
 let draftModeSelection = 'standard';
 
 function normalizeCurrency(curr) {
@@ -1088,8 +1113,8 @@ function applyModeVisuals() {
     body.classList.remove('mode-standard');
     body.classList.add('mode-pot');
     if (pill) {
-      pill.className = 'inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/40 whitespace-nowrap';
-      pill.textContent = '💸 CASH POT: ' + computeTotalPotText();
+      pill.className = 'inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 border border-purple-400/40 whitespace-nowrap max-w-[115px] sm:max-w-none truncate';
+      pill.textContent = '💸 POT: ' + computeTotalPotText();
     }
     if (rulesStrip) {
       rulesStrip.innerHTML =
@@ -1317,7 +1342,7 @@ window.fitAllToViewport = function (animate) {
 
   const topSafe = getTopHudOffset();
   const bottomSafe = 86;
-  const usableW = Math.max(220, vw - 36);
+  const usableW = Math.max(220, vw - 28);
   const usableH = Math.max(200, vh - topSafe - bottomSafe);
 
   const fitScale = Math.max(MIN_ZOOM, Math.min(1.05, Math.min(usableW / ww, usableH / wh)));
@@ -1325,7 +1350,9 @@ window.fitAllToViewport = function (animate) {
   const targetX = isMobile
     ? (vw - ww * fitScale) / 2
     : (vw - ww * fitScale) / 2 + (300 * fitScale);
-  const targetY = topSafe + (usableH - wh * fitScale) / 2;
+  const targetY = isMobile
+    ? topSafe + 8
+    : topSafe + (usableH - wh * fitScale) / 2;
 
   if (animate) animateCameraTo(targetX, targetY, fitScale, 380);
   else {
@@ -1352,7 +1379,7 @@ window.focusTier = function (roundIdx) {
     const vh = window.innerHeight;
     const topSafe = getTopHudOffset();
     const bottomSafe = 86;
-    const usableW = Math.max(240, vw - 36);
+    const usableW = Math.max(240, vw - 32);
     const usableH = Math.max(200, vh - topSafe - bottomSafe);
 
     const scale = camZ || 1;
@@ -2223,9 +2250,9 @@ function renderTierPills(rounds) {
   if (!rounds.length) { el.innerHTML = ''; return; }
   const totalRounds = rounds.length;
 
-  let html = '<button data-tier-pill="-1" onclick="focusTier(-1)" class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95">All</button>';
+  let html = '<button data-tier-pill="-1" onclick="focusTier(-1)" class="px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95">All</button>';
   rounds.forEach(function (_, r) {
-    html += '<button data-tier-pill="' + r + '" onclick="focusTier(' + r + ')" class="px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95">' +
+    html += '<button data-tier-pill="' + r + '" onclick="focusTier(' + r + ')" class="px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95">' +
       escapeHtml(getShortRoundLabel(r, totalRounds)) + '</button>';
   });
   el.innerHTML = html;
@@ -2237,7 +2264,7 @@ function updateTierPillHighlight() {
   pills.forEach(function (btn) {
     const idx = Number(btn.getAttribute('data-tier-pill'));
     const isActive = idx === activeTierFilter;
-    btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95 ' +
+    btn.className = 'px-2 sm:px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-display font-bold whitespace-nowrap transition active:scale-95 ' +
       (isActive
         ? 'bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_12px_rgba(0,245,212,0.25)]'
         : 'bg-white/5 text-slate-400 hover:text-white border border-transparent');
@@ -2288,11 +2315,11 @@ function renderTeamRow(match, team, info, ctx) {
   let winBtn = '';
   if (canWin) {
     if (isConfirming) {
-      winBtn = '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-emerald-400 text-[#07090F] text-[9px] font-black tracking-wide shadow-[0_0_12px_rgba(52,211,153,0.7)] transition active:scale-95">SURE? ✓</button>';
+      winBtn = '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-2 py-1 rounded-md bg-emerald-400 text-[#07090F] text-[9px] font-black tracking-wide shadow-[0_0_12px_rgba(52,211,153,0.7)] transition active:scale-95">SURE? ✓</button>';
     } else {
       const btnCls = potMode
-        ? 'shrink-0 px-1.5 py-0.5 rounded-md bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/60 text-purple-200 text-[9px] font-extrabold tracking-wide transition active:scale-95'
-        : 'shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95';
+        ? 'shrink-0 px-2 py-1 rounded-md bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/60 text-purple-200 text-[9px] font-extrabold tracking-wide transition active:scale-95'
+        : 'shrink-0 px-2 py-1 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95';
       winBtn = '<button onclick="event.stopPropagation();requestWinConfirm(\'' + match.id + '\',\'' + team.id + '\')" class="' + btnCls + '">WIN</button>';
     }
   }
@@ -2333,7 +2360,7 @@ function renderMatchCard(match, roundIdx, totalRounds, scheduleMap, ctx) {
     badge = '<span class="text-slate-500">OPEN</span>';
   }
 
-  const cardCls = 'glass-card card-float rounded-xl overflow-hidden w-[228px] ' +
+  const cardCls = 'glass-card card-float rounded-xl overflow-hidden w-[238px] sm:w-[228px] ' +
     (isPlaying ? 'match-active ' : '') +
     (isFinal ? 'ring-1 ring-[#FFD166]/45' : '');
 
@@ -2370,7 +2397,7 @@ function renderTiers(rounds, scheduleMap, ctx) {
           escapeHtml(getRoundLabel(r, totalRounds)) +
         '</span>' +
       '</div>' +
-      '<div class="flex flex-wrap items-stretch justify-center gap-4">' + cards + '</div>' +
+      '<div class="flex flex-wrap items-stretch justify-center gap-3.5 sm:gap-4">' + cards + '</div>' +
     '</div>';
   }).join('');
 }
@@ -2845,6 +2872,12 @@ window.cycleEmblem = function () {
   document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
 };
 
+window.cycleAddTeamEmblem = function () {
+  addTeamEmblemIdx = (addTeamEmblemIdx + 1) % EMBLEMS.length;
+  const btn = document.getElementById('add-team-emblem-btn');
+  if (btn) btn.textContent = EMBLEMS[addTeamEmblemIdx];
+};
+
 window.handleCreateTeam = function (event) {
   if (event) event.preventDefault();
 
@@ -3156,7 +3189,7 @@ function updateAdminUI() {
 }
 
 /* ==========================================================
-   15. HOST EDIT MODAL (INLINE TEAM EDITOR + FULL TOOLKIT)
+   15. HOST EDIT MODAL (FULL ROSTER, EMOJI, BENCH, SWAP & MATCHUPS)
 ========================================================== */
 function isEditModalOpen() {
   const m = document.getElementById('edit-teams-modal');
@@ -3190,7 +3223,7 @@ window.closeEditModal = function () {
 };
 
 window.switchEditTab = function (tab) {
-  const tabs = ['teams', 'matches', 'matchups'];
+  const tabs = ['teams', 'matchups', 'matches'];
   tabs.forEach(function (t) {
     const btn = document.getElementById('tab-' + t);
     const content = document.getElementById('edit-' + t + '-content');
@@ -3220,13 +3253,25 @@ window.adminCycleTeamEmblem = function (teamId) {
   publishState(Object.assign({}, state, { teams: teams }));
 };
 
+window.adminSetTeamEmblem = function (teamId, emblemVal) {
+  if (!isAdminMode) return;
+  const clean = String(emblemVal || '').trim() || '🎱';
+  const teams = state.teams.map(function (t) {
+    if (t.id !== teamId) return t;
+    return Object.assign({}, t, { emblem: clean });
+  });
+  publishState(Object.assign({}, state, { teams: teams }));
+};
+
 window.adminUpdateTeamFields = function (teamId) {
   if (!isAdminMode) return;
+  const emblemEl = document.getElementById('edit-temblem-' + teamId);
   const nameEl = document.getElementById('edit-tname-' + teamId);
   const p1El = document.getElementById('edit-tp1-' + teamId);
   const p2El = document.getElementById('edit-tp2-' + teamId);
   if (!nameEl || !p1El || !p2El) return;
 
+  const newEmblem = emblemEl ? (emblemEl.value.trim() || '🎱') : '🎱';
   const newName = nameEl.value.trim().slice(0, 24);
   const newP1 = p1El.value.trim().slice(0, 20);
   const newP2 = p2El.value.trim().slice(0, 20);
@@ -3239,6 +3284,7 @@ window.adminUpdateTeamFields = function (teamId) {
   const teams = state.teams.map(function (t) {
     if (t.id !== teamId) return t;
     return Object.assign({}, t, {
+      emblem: newEmblem,
       name: newName,
       p1: newP1,
       p2: newP2,
@@ -3251,12 +3297,75 @@ window.adminUpdateTeamFields = function (teamId) {
   showToast('Updated "' + newName + '"', 'success');
 };
 
+window.adminSwapTeams = function () {
+  if (!isAdminMode) return;
+  const outSel = document.getElementById('swap-out-team');
+  const inSel = document.getElementById('swap-in-team');
+  if (!outSel || !inSel) return;
+
+  const outId = outSel.value;
+  const inId = inSel.value;
+  if (!outId || !inId || outId === inId) {
+    showToast('Pick two different teams to swap', 'error');
+    return;
+  }
+
+  const outTeam = state.teams.find(function (t) { return t.id === outId; });
+  const inTeam = state.teams.find(function (t) { return t.id === inId; });
+  if (!outTeam || !inTeam) return;
+
+  if (!inTeam.p2 || inTeam.p2.trim() === '') {
+    showToast('Replacement team needs Player 2 first (add in Teams tab)', 'error');
+    return;
+  }
+
+  // Swap their bench status & createdAt priority, and swap any custom matchup/results slots
+  const teams = state.teams.map(function (t) {
+    if (t.id === outId) {
+      return Object.assign({}, t, {
+        onBench: true,
+        createdAt: Math.max(t.createdAt || 0, (inTeam.createdAt || 0) + 1)
+      });
+    }
+    if (t.id === inId) {
+      return Object.assign({}, t, {
+        dq: false,
+        onBench: false,
+        needsTeammate: false,
+        createdAt: Math.min(t.createdAt || Date.now(), outTeam.createdAt || Date.now())
+      });
+    }
+    return t;
+  });
+
+  const matchups = Object.assign({}, state.matchups);
+  Object.keys(matchups).forEach(function (k) {
+    const pair = matchups[k];
+    if (Array.isArray(pair)) {
+      matchups[k] = pair.map(function (id) {
+        if (id === outId) return inId;
+        if (id === inId) return outId;
+        return id;
+      });
+    }
+  });
+
+  const results = Object.assign({}, state.results);
+  Object.keys(results).forEach(function (k) {
+    if (results[k] === outId) results[k] = inId;
+    else if (results[k] === inId) results[k] = outId;
+  });
+
+  publishState(Object.assign({}, state, { teams: teams, matchups: matchups, results: results }));
+  showToast('⇄ Swapped ' + outTeam.name + ' ↔ ' + inTeam.name, 'success');
+};
+
 function renderEditTeamsList() {
   const el = document.getElementById('edit-teams-list');
   if (!el) return;
 
   if (!state.teams.length) {
-    el.innerHTML = '<div class="text-xs text-slate-500 italic p-3">No teams yet.</div>';
+    el.innerHTML = '<div class="text-xs text-slate-500 italic p-3">No teams yet. Add one above!</div>';
     return;
   }
 
@@ -3265,28 +3374,29 @@ function renderEditTeamsList() {
     const hasPartner = Boolean(t.p2 && t.p2.trim() !== '');
     return '<div class="p-2.5 rounded-xl bg-[#07090F] border ' + (t.dq ? 'border-rose-500/40' : 'border-white/10') + ' space-y-2">' +
       '<div class="flex flex-wrap items-center justify-between gap-2">' +
-        '<div class="flex items-center gap-2 min-w-0">' +
-          '<button type="button" onclick="adminCycleTeamEmblem(\'' + t.id + '\')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-base shrink-0" title="Cycle icon">' + escapeHtml(t.emblem || '🎱') + '</button>' +
-          '<span class="text-[10px] font-mono ' + (active ? 'text-emerald-400' : 'text-amber-300') + '">' +
-            (t.dq ? 'DQ' : (active ? '● IN BRACKET' : '● BENCH')) +
+        '<div class="flex items-center gap-1.5 min-w-0">' +
+          '<button type="button" onclick="adminCycleTeamEmblem(\'' + t.id + '\')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-base shrink-0" title="Tap to cycle icon">' + escapeHtml(t.emblem || '🎱') + '</button>' +
+          '<input id="edit-temblem-' + t.id + '" type="text" maxlength="4" value="' + escapeHtml(t.emblem || '🎱') + '" onchange="adminSetTeamEmblem(\'' + t.id + '\', this.value)" class="w-11 h-8 text-center rounded-lg bg-[#101522] border border-white/15 text-sm text-white" title="Custom emoji" />' +
+          '<span class="text-[10px] font-mono ' + (t.dq ? 'text-rose-400' : (active ? 'text-emerald-400' : 'text-amber-300')) + '">' +
+            (t.dq ? '● DQ' : (active ? '● IN BRACKET' : '● BENCH')) +
           '</span>' +
         '</div>' +
         '<div class="flex items-center gap-1 shrink-0">' +
           '<button onclick="toggleTeamDq(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold ' +
             (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40') + '">' +
             (t.dq ? 'REINSTATE' : 'DQ') + '</button>' +
-          (hasPartner
+          (hasPartner && !t.dq
             ? '<button onclick="toggleBench(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">' +
                 (t.onBench ? 'ACTIVATE' : 'BENCH') + '</button>'
             : '') +
-          '<button onclick="removeTeam(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10">✕</button>' +
+          '<button onclick="removeTeam(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10" title="Delete team">✕</button>' +
         '</div>' +
       '</div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">' +
         '<input id="edit-tname-' + t.id + '" type="text" maxlength="24" value="' + escapeHtml(t.name) + '" placeholder="Team Name" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
         '<input id="edit-tp1-' + t.id + '" type="text" maxlength="20" value="' + escapeHtml(t.p1 || '') + '" placeholder="Player 1" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
         '<input id="edit-tp2-' + t.id + '" type="text" maxlength="20" value="' + escapeHtml(t.p2 || '') + '" placeholder="Player 2" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
-        '<button onclick="adminUpdateTeamFields(\'' + t.id + '\')" class="h-8 px-2 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-bold text-[10px]">Save</button>' +
+        '<button onclick="adminUpdateTeamFields(\'' + t.id + '\')" class="h-8 px-2 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-bold text-[10px]">Save Team</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -3339,7 +3449,7 @@ function renderEditMatchesList() {
 
       let actions = '<span class="text-[10px] text-slate-500 italic">Locked — not on table</span>';
       if (isPlaying) {
-        actions = '<div class="flex gap-1.5">' +
+        actions = '<div class="flex flex-wrap gap-1.5">' +
           '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamA.id + '\')" class="' + winBtnCls + '">' + nameA + '</button>' +
           '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamB.id + '\')" class="' + winBtnCls + '">' + nameB + '</button>' +
         '</div>';
@@ -3379,17 +3489,39 @@ window.resetCustomMatchups = function () {
 function renderEditMatchupsList() {
   const benchEl = document.getElementById('edit-bench-list');
   const listEl = document.getElementById('edit-matchups-list');
+  const outSel = document.getElementById('swap-out-team');
+  const inSel = document.getElementById('swap-in-team');
   if (!benchEl || !listEl) return;
 
+  const active = getActiveTeams();
   const bench = getBenchTeams();
+
+  if (outSel && inSel) {
+    outSel.innerHTML = active.length
+      ? active.map(function (t) { return '<option value="' + t.id + '">' + escapeHtml(t.emblem + ' ' + t.name) + '</option>'; }).join('')
+      : '<option value="">No active teams</option>';
+
+    const swapCandidates = state.teams.filter(function (t) { return !t.dq && t.p2 && t.p2.trim() !== ''; });
+    inSel.innerHTML = swapCandidates.length
+      ? swapCandidates.map(function (t) {
+          const tag = active.some(function (a) { return a.id === t.id; }) ? ' (Active)' : ' (Bench)';
+          return '<option value="' + t.id + '">' + escapeHtml(t.emblem + ' ' + t.name + tag) + '</option>';
+        }).join('')
+      : '<option value="">No full teams available</option>';
+  }
 
   if (!bench.length) {
     benchEl.innerHTML = '<span class="text-[10px] text-slate-500 italic">Bench is empty — everyone is in the bracket.</span>';
   } else {
     benchEl.innerHTML = bench.map(function (t) {
-      const soloTag = (!t.p2 || t.p2.trim() === '') ? ' (solo)' : '';
-      return '<span class="px-2 py-1 rounded-lg bg-[#FFD166]/15 border border-[#FFD166]/35 text-[10px] text-[#FFD166] font-semibold">' +
-        escapeHtml(t.emblem || '🎱') + ' ' + escapeHtml(t.name) + soloTag + '</span>';
+      const hasPartner = Boolean(t.p2 && t.p2.trim() !== '');
+      const soloTag = !hasPartner ? ' (needs P2)' : '';
+      return '<div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#FFD166]/15 border border-[#FFD166]/35 text-[10px] text-[#FFD166] font-semibold">' +
+        '<span>' + escapeHtml(t.emblem || '🎱') + ' ' + escapeHtml(t.name) + soloTag + '</span>' +
+        (hasPartner
+          ? '<button onclick="toggleBench(\'' + t.id + '\')" class="px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 font-mono text-[9px] font-bold">ACTIVATE</button>'
+          : '') +
+      '</div>';
     }).join('');
   }
 
@@ -3400,8 +3532,6 @@ function renderEditMatchupsList() {
     return;
   }
 
-  const active = getActiveTeams();
-
   listEl.innerHTML = rounds[0].map(function (m) {
     const md = state.matchups[m.id] || [m.teamA ? m.teamA.id : '', m.teamB ? m.teamB.id : ''];
 
@@ -3411,8 +3541,11 @@ function renderEditMatchupsList() {
       }).join('');
     }
 
-    return '<div class="p-2 rounded-xl bg-[#07090F] border border-white/10">' +
-      '<div class="text-[10px] font-mono uppercase text-slate-400 mb-1.5">' + escapeHtml(getShortRoundLabel(0, rounds.length)) + ' · Match ' + (m.matchIdx + 1) + '</div>' +
+    return '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+      '<div class="flex items-center justify-between mb-1.5">' +
+        '<span class="text-[10px] font-mono uppercase text-slate-400">' + escapeHtml(getShortRoundLabel(0, rounds.length)) + ' · Match ' + (m.matchIdx + 1) + '</span>' +
+        '<button onclick="swapMatchSlots(\'' + m.id + '\')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[9px] font-mono text-[#00F5D4]">⇄ Flip Sides</button>' +
+      '</div>' +
       '<div class="grid grid-cols-2 gap-2">' +
         '<select onchange="setMatchup(\'' + m.id + '\', 0, this.value)" class="h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + opts(md[0]) + '</select>' +
         '<select onchange="setMatchup(\'' + m.id + '\', 1, this.value)" class="h-8 px-1.5 rounded-lg bg-[#101522] border border-white/15 text-[11px] text-white">' + opts(md[1]) + '</select>' +
@@ -3421,11 +3554,37 @@ function renderEditMatchupsList() {
   }).join('');
 }
 
+window.swapMatchSlots = function (matchId) {
+  if (!isAdminMode) return;
+  const model = buildPyramidModel();
+  const r0 = model.rounds[0] || [];
+  const match = r0.find(function (m) { return m.id === matchId; });
+  if (!match) return;
+  const matchups = Object.assign({}, state.matchups);
+  const current = matchups[matchId] || [match.teamA ? match.teamA.id : null, match.teamB ? match.teamB.id : null];
+  matchups[matchId] = [current[1] || null, current[0] || null];
+  publishState(Object.assign({}, state, { matchups: matchups }));
+};
+
 window.setMatchup = function (matchId, slot, teamId) {
   if (!isAdminMode) return;
   const matchups = Object.assign({}, state.matchups);
   const pair = matchups[matchId] ? matchups[matchId].slice() : [null, null];
-  pair[slot] = teamId || null;
+  const chosen = teamId || null;
+
+  // If this team was already in another first-round slot, swap them cleanly
+  if (chosen) {
+    Object.keys(matchups).forEach(function (k) {
+      if (Array.isArray(matchups[k])) {
+        matchups[k] = matchups[k].map(function (existing, idx) {
+          if (k === matchId && idx === slot) return existing;
+          return existing === chosen ? pair[slot] : existing;
+        });
+      }
+    });
+  }
+
+  pair[slot] = chosen;
   if (!pair[0] && !pair[1]) delete matchups[matchId];
   else matchups[matchId] = pair;
   publishState(Object.assign({}, state, { matchups: matchups }));
@@ -3509,14 +3668,29 @@ window.toggleBench = function (teamId) {
   const team = state.teams.find(function (t) { return t.id === teamId; });
   if (!team) return;
   if (!team.p2 || team.p2.trim() === '') {
-    showToast('Solo teams stay on the bench until a teammate joins.', 'info');
+    showToast('Solo teams stay on the bench until Player 2 is added.', 'info');
     return;
   }
+
+  const sendingToBench = !team.onBench;
+  const matchups = Object.assign({}, state.matchups);
+  if (sendingToBench) {
+    Object.keys(matchups).forEach(function (k) {
+      const pair = matchups[k];
+      if (Array.isArray(pair)) {
+        const np = pair.map(function (x) { return x === teamId ? null : x; });
+        if (!np[0] && !np[1]) delete matchups[k];
+        else matchups[k] = np;
+      }
+    });
+  }
+
   const teams = state.teams.map(function (t) {
     if (t.id !== teamId) return t;
-    return Object.assign({}, t, { onBench: !t.onBench });
+    return Object.assign({}, t, { onBench: sendingToBench });
   });
-  publishState(Object.assign({}, state, { teams: teams }));
+  publishState(Object.assign({}, state, { teams: teams, matchups: matchups }));
+  showToast(sendingToBench ? team.name + ' moved to bench' : team.name + ' activated into bracket', 'info');
   if (isEditModalOpen()) { renderEditTeamsList(); renderEditMatchupsList(); }
 };
 
@@ -3529,13 +3703,22 @@ window.removeTeam = function (teamId) {
   const teams = state.teams.filter(function (t) { return t.id !== teamId; });
   const results = Object.assign({}, state.results);
   const timers = Object.assign({}, state.matchTimers);
+  const matchups = Object.assign({}, state.matchups);
   Object.keys(results).forEach(function (id) {
     if (results[id] === teamId) delete results[id];
   });
   Object.keys(timers).forEach(function (id) { delete timers[id]; });
+  Object.keys(matchups).forEach(function (k) {
+    const pair = matchups[k];
+    if (Array.isArray(pair)) {
+      const np = pair.map(function (x) { return x === teamId ? null : x; });
+      if (!np[0] && !np[1]) delete matchups[k];
+      else matchups[k] = np;
+    }
+  });
 
-  publishState(Object.assign({}, state, { teams: teams, results: results, matchTimers: timers }));
-  if (isEditModalOpen()) { renderEditTeamsList(); renderEditMatchesList(); }
+  publishState(Object.assign({}, state, { teams: teams, results: results, matchTimers: timers, matchups: matchups }));
+  if (isEditModalOpen()) { renderEditTeamsList(); renderEditMatchesList(); renderEditMatchupsList(); }
 };
 
 window.adminAddTeam = function () {
@@ -3549,7 +3732,7 @@ window.adminAddTeam = function () {
   const team = {
     id: uid('t_'),
     name: name.slice(0, 24),
-    emblem: EMBLEMS[Math.floor(Math.random() * EMBLEMS.length)],
+    emblem: EMBLEMS[addTeamEmblemIdx] || '🎱',
     p1: p1.slice(0, 20),
     p2: p2.slice(0, 20),
     deviceId: null,
@@ -3569,7 +3752,7 @@ window.adminAddTeam = function () {
 
   renderEditTeamsList();
   renderEditMatchupsList();
-  showToast('Team "' + team.name + '" added', 'success');
+  showToast('Team "' + team.name + '" added' + (!hasP2 ? ' (on bench until P2 added)' : ''), 'success');
 };
 
 window.changeBracketSize = function (v) {
@@ -3670,8 +3853,8 @@ window.openQrModal = function () {
   try {
     new QRCode(target, {
       text: url,
-      width: 210,
-      height: 210,
+      width: 190,
+      height: 190,
       colorDark: '#07090F',
       colorLight: '#ffffff',
       correctLevel: QRCode.CorrectLevel.M
