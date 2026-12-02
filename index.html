@@ -167,7 +167,6 @@ body.mode-pot .team-semi-winner .team-badge {
 
 .glow-cyan { text-shadow: 0 0 18px rgba(0,245,212,0.55); }
 .glow-gold { text-shadow: 0 0 18px rgba(255,209,102,0.55); }
-.glow-purple { text-shadow: 0 0 18px rgba(192,132,252,0.6); }
 
 .hostel-logo-glow { filter: drop-shadow(0 0 12px rgba(0,245,212,0.28)); }
 .rackup-logo-glow { filter: drop-shadow(0 0 14px rgba(0,245,212,0.32)); }
@@ -206,7 +205,7 @@ body.mode-pot .team-semi-winner .team-badge {
       </div>
       <span class="px-2.5 py-1 rounded-full bg-[#FFD166]/15 border border-[#FFD166]/40 text-[#FFD166] font-mono text-[10px] font-bold">👑 HOST SETUP</span>
     </div>
-    <p class="text-xs text-slate-400 mb-5">Pick how tonight's rounds are settled. You can tweak the pot buy-in later in Host Edit.</p>
+    <p class="text-xs text-slate-400 mb-5">Pick how tonight's rounds are settled. You can tweak the currency or buy-in later in Host Edit.</p>
 
     <div class="space-y-3 mb-5">
       <!-- Mode 1: Standard Bar Tab & Booze -->
@@ -223,18 +222,23 @@ body.mode-pot .team-semi-winner .team-badge {
       </button>
 
       <!-- Mode 2: Winner-Takes-All Pot -->
-      <button type="button" id="mode-card-pot" onclick="selectModeChoice('pot')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition">
+      <div id="mode-card-pot" onclick="selectModeChoice('pot')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition cursor-pointer">
         <div class="flex items-center justify-between gap-2 mb-1.5">
           <span class="font-display font-extrabold text-base text-white">💸 Winner-Takes-All Pot <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 ml-1">Cash Pot</span></span>
           <span id="mode-check-pot" class="text-slate-500 font-mono text-xs font-bold">SELECT</span>
         </div>
         <p class="text-xs text-slate-300 leading-relaxed mb-2">Every team puts money in the pot and the champions scoop the lot. Match winners glow <strong class="text-purple-300">purple</strong>, Grand Final champs stay <strong class="text-[#FFD166]">gold</strong>, and it rains <strong class="text-emerald-300">money bills</strong> instead of confetti.</p>
-        <div id="pot-buyin-box" class="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2" onclick="event.stopPropagation()">
-          <label class="text-[10px] font-mono uppercase text-purple-300 shrink-0">Buy-in / Team:</label>
-          <input type="text" id="mode-pot-buyin" value="$10" maxlength="14" placeholder="e.g. $10 or 200k" class="w-28 h-8 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-white" />
-          <span class="text-[10px] text-slate-400">Collected from every entering team</span>
+        <div class="mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-2" onclick="event.stopPropagation(); selectModeChoice('pot');">
+          <label class="text-[10px] font-mono uppercase text-purple-300 shrink-0">Buy-in:</label>
+          <select id="mode-pot-currency" onchange="onCurrencyChange('mode-pot-currency', 'mode-pot-buyin', this.value)" class="h-8 px-2 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-purple-200">
+            <option value="VND" selected>VND</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+          </select>
+          <input type="text" inputmode="numeric" id="mode-pot-buyin" value="0" maxlength="16" placeholder="0" onfocus="prepareZeroInput(this)" oninput="handleZeroReplaceInput(this)" class="w-28 h-8 px-2.5 rounded-lg bg-[#101522] border border-purple-400/40 focus:border-purple-400 focus:outline-none font-mono text-xs font-bold text-white" />
+          <span class="text-[10px] text-slate-400">Default 0 VND · Type straight over 0</span>
         </div>
-      </button>
+      </div>
     </div>
 
     <button type="button" onclick="confirmHostMode()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95">
@@ -277,7 +281,7 @@ body.mode-pot .team-semi-winner .team-badge {
 
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.5</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.6</div>
     </div>
 
     <div class="mb-5">
@@ -333,7 +337,7 @@ body.mode-pot .team-semi-winner .team-badge {
   </div>
 </div>
 
-<!-- CREATE TEAM DRAWER (Solo captain only, automatically starts on bench) -->
+<!-- CREATE TEAM DRAWER -->
 <div id="create-team-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeCreateDrawer()"></div>
   <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
@@ -506,7 +510,7 @@ body.mode-pot .team-semi-winner .team-badge {
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.5</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.6</span>
       </div>
     </div>
   </div>
@@ -702,8 +706,13 @@ body.mode-pot .team-semi-winner .team-badge {
           <span class="text-xs font-bold text-purple-300">Tournament Mode &amp; Pot Buy-In</span>
           <button onclick="openModeSelectModal()" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-mono font-bold">Open Mode Picker</button>
         </div>
-        <div class="flex gap-2">
-          <input type="text" id="edit-pot-buyin-input" maxlength="14" placeholder="Buy-in e.g. $10" class="flex-1 h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+        <div class="flex flex-wrap gap-2">
+          <select id="edit-pot-currency" onchange="onCurrencyChange('edit-pot-currency', 'edit-pot-buyin-input', this.value)" class="h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs font-mono font-bold text-purple-200">
+            <option value="VND" selected>VND</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+          </select>
+          <input type="text" inputmode="numeric" id="edit-pot-buyin-input" value="0" maxlength="16" placeholder="0" onfocus="prepareZeroInput(this)" oninput="handleZeroReplaceInput(this)" class="flex-1 min-w-[110px] h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs font-mono text-white" />
           <button onclick="saveEditPotBuyin()" class="px-3 py-2 rounded-lg bg-purple-500/25 hover:bg-purple-500/35 text-purple-200 font-bold text-xs border border-purple-400/40 transition">Save Buy-In</button>
         </div>
       </div>
@@ -882,18 +891,29 @@ let roomCheckTimeout = null;
 const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
 
 /* ==========================================================
-   2. APPLICATION STATE
+   2. APPLICATION STATE & MULTI-CURRENCY POT ENGINE
 ========================================================== */
 const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
 let selectedEmblemIdx = 0;
 let draftModeSelection = 'standard';
+
+const SUPPORTED_CURRENCIES = ['VND', '$', '€'];
+
+function normalizeCurrency(curr) {
+  const c = String(curr || '').trim();
+  if (c === '$' || c.toUpperCase() === 'USD') return '$';
+  if (c === '€' || c.toUpperCase() === 'EUR') return '€';
+  if (c.toUpperCase() === 'VND' || c === '₫') return 'VND';
+  return 'VND';
+}
 
 const EMPTY_STATE = function (code) {
   return {
     roomCode: code || 'POOL',
     title: '1he One Hostel Pool Tournament',
     gameMode: 'standard', // 'standard' ("Bar Tab & Booze") | 'pot' ("Winner-Takes-All Pot")
-    potBuyIn: '$10',
+    potCurrency: 'VND',  // 'VND' | '$' | '€'
+    potBuyIn: '0 VND',
     tableCount: 1,
     teams: [],
     results: {},
@@ -926,7 +946,6 @@ function isPotMode() {
   return state.gameMode === 'pot';
 }
 
-/* ---------- tiny helpers ---------- */
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -954,28 +973,95 @@ function deviceHasTeam() {
   return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
 }
 
-function parseBuyInAmount(str) {
-  const clean = String(str == null ? '' : str).trim();
-  if (!clean) return { symbol: '$', num: 10, raw: '$10' };
-  const match = clean.match(/([^\d.,\s]+)?\s*([\d.,]+)\s*([kKmM])?/);
-  if (!match) return { symbol: '', num: 0, raw: clean };
-  const sym = match[1] || '$';
-  const numPart = parseFloat(match[2].replace(/,/g, '')) || 0;
-  const mult = match[3] ? (match[3].toLowerCase() === 'k' ? 1000 : 1000000) : 1;
-  return { symbol: sym, num: numPart * mult, raw: clean };
+/* Smooth 0-editing helpers: typing a digit over '0' replaces '0' immediately */
+window.prepareZeroInput = function (input) {
+  if (!input) return;
+  if (String(input.value).trim() === '0') {
+    try { input.select(); } catch (e) {}
+  }
+};
+
+window.handleZeroReplaceInput = function (input) {
+  if (!input) return;
+  let val = input.value;
+  if (/^0[1-9]/.test(val)) {
+    val = val.replace(/^0+/, '');
+    input.value = val;
+  } else if (val === '') {
+    input.value = '0';
+    try { input.setSelectionRange(0, 1); } catch (e) {}
+  }
+};
+
+window.onCurrencyChange = function (selectId, inputId, newCurr) {
+  const norm = normalizeCurrency(newCurr);
+  const inp = document.getElementById(inputId);
+  if (inp && String(inp.value).trim() === '') {
+    inp.value = '0';
+  }
+  draftModeSelection = 'pot';
+  refreshModePickerUI();
+  return norm;
+};
+
+function parseBuyInAmount(str, fallbackCurrency) {
+  const clean = String(str == null ? '0' : str).trim();
+  let currency = normalizeCurrency(fallbackCurrency || state.potCurrency || 'VND');
+
+  if (/€|\beur\b/i.test(clean)) currency = '€';
+  else if (/\$|\busd\b/i.test(clean)) currency = '$';
+  else if (/\bvnd\b|₫/i.test(clean)) currency = 'VND';
+
+  const numMatch = clean.replace(/vnd|usd|eur|₫|\$|€/gi, '').trim().match(/^([\d.,]+)\s*([kKmM])?/);
+  if (!numMatch) return { currency: currency, num: 0, rawAmount: '0' };
+
+  const rawNumStr = numMatch[1].replace(/,/g, '');
+  const baseNum = parseFloat(rawNumStr);
+  if (!isFinite(baseNum) || baseNum <= 0) return { currency: currency, num: 0, rawAmount: '0' };
+
+  const mult = numMatch[2] ? (numMatch[2].toLowerCase() === 'k' ? 1000 : 1000000) : 1;
+  return {
+    currency: currency,
+    num: baseNum * mult,
+    rawAmount: numMatch[1] + (numMatch[2] || '')
+  };
+}
+
+function formatMoneyValue(num, currency) {
+  const curr = normalizeCurrency(currency);
+  const safeNum = isFinite(num) && num > 0 ? num : 0;
+
+  let formatted;
+  if (safeNum === 0) {
+    formatted = '0';
+  } else if (safeNum >= 1000000) {
+    formatted = (safeNum / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+  } else if (curr === 'VND') {
+    formatted = Math.round(safeNum).toLocaleString('en-US');
+  } else {
+    formatted = Number.isInteger(safeNum) ? safeNum.toLocaleString('en-US') : safeNum.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  if (curr === '$') return '$' + formatted;
+  if (curr === '€') return '€' + formatted;
+  return formatted + ' VND';
+}
+
+function buildBuyInString(amountInputVal, currencyVal) {
+  const curr = normalizeCurrency(currencyVal);
+  const trimmed = String(amountInputVal == null ? '0' : amountInputVal).trim().slice(0, 16);
+  const parsed = parseBuyInAmount(trimmed || '0', curr);
+  if (!parsed.num) return formatMoneyValue(0, curr);
+  if (curr === '$') return '$' + parsed.rawAmount;
+  if (curr === '€') return '€' + parsed.rawAmount;
+  return parsed.rawAmount + ' VND';
 }
 
 function computeTotalPotText() {
-  const parsed = parseBuyInAmount(state.potBuyIn || '$10');
+  const parsed = parseBuyInAmount(state.potBuyIn || '0 VND', state.potCurrency || 'VND');
   const count = state.teams.filter(t => !t.dq).length;
-  if (!parsed.num || count === 0) return state.potBuyIn || '$0';
   const total = parsed.num * count;
-  const formatted = total >= 1000000
-    ? (total / 1000000).toFixed(1).replace(/\.0$/, '') + 'M'
-    : total >= 10000
-      ? Math.round(total).toLocaleString()
-      : String(total);
-  return (parsed.raw.trim().startsWith(parsed.symbol) ? parsed.symbol : '') + formatted + (!parsed.raw.trim().startsWith(parsed.symbol) && parsed.symbol ? ' ' + parsed.symbol : '');
+  return formatMoneyValue(total, parsed.currency);
 }
 
 /* ==========================================================
@@ -987,6 +1073,7 @@ function applyModeVisuals() {
   const rulesStrip = document.getElementById('mode-rules-strip');
   const actionBanner = document.getElementById('action-mode-banner');
   const emptyRules = document.getElementById('empty-mode-rules');
+  const buyInLabel = state.potBuyIn || formatMoneyValue(0, state.potCurrency || 'VND');
 
   if (isPotMode()) {
     body.classList.remove('mode-standard');
@@ -997,16 +1084,16 @@ function applyModeVisuals() {
     }
     if (rulesStrip) {
       rulesStrip.innerHTML =
-        '<span>💸 <strong class="text-purple-300">Winner-Takes-All Pot</strong> — Buy-in: <strong class="text-white">' + escapeHtml(state.potBuyIn || '$10') + '</strong>/team · Total Pot: <strong class="text-purple-200">' + escapeHtml(computeTotalPotText()) + '</strong></span>' +
+        '<span>💸 <strong class="text-purple-300">Winner-Takes-All Pot</strong> — Buy-in: <strong class="text-white">' + escapeHtml(buyInLabel) + '</strong>/team · Total Pot: <strong class="text-purple-200">' + escapeHtml(computeTotalPotText()) + '</strong></span>' +
         '<span class="text-[10px] font-mono text-amber-300">Match wins = Purple · Champ = Gold + Cash Rain</span>';
     }
     if (actionBanner) {
       actionBanner.className = 'text-[11px] font-mono text-purple-300 mb-3';
-      actionBanner.textContent = '💸 Winner-Takes-All Pot (' + (state.potBuyIn || '$10') + '/team) • Champ takes ' + computeTotalPotText();
+      actionBanner.textContent = '💸 Winner-Takes-All Pot (' + buyInLabel + '/team) • Champ takes ' + computeTotalPotText();
     }
     if (emptyRules) {
       emptyRules.innerHTML =
-        'Winner-Takes-All Pot (<strong class="text-purple-300">' + escapeHtml(state.potBuyIn || '$10') + '</strong> per team) in room <span id="empty-room-code" class="font-mono font-bold text-purple-300 px-1.5 py-0.5 rounded bg-purple-500/15">' + escapeHtml(state.roomCode) + '</span>. Tap below to enter your duo!';
+        'Winner-Takes-All Pot (<strong class="text-purple-300">' + escapeHtml(buyInLabel) + '</strong> per team) in room <span id="empty-room-code" class="font-mono font-bold text-purple-300 px-1.5 py-0.5 rounded bg-purple-500/15">' + escapeHtml(state.roomCode) + '</span>. Tap below to enter your duo!';
     }
   } else {
     body.classList.remove('mode-pot');
@@ -1036,8 +1123,13 @@ window.openModeSelectModal = function () {
   draftModeSelection = state.gameMode || 'standard';
   const codeEl = document.getElementById('mode-modal-room-code');
   if (codeEl) codeEl.textContent = state.roomCode;
+
+  const parsed = parseBuyInAmount(state.potBuyIn || '0 VND', state.potCurrency || 'VND');
+  const currSel = document.getElementById('mode-pot-currency');
   const buyInEl = document.getElementById('mode-pot-buyin');
-  if (buyInEl) buyInEl.value = state.potBuyIn || '$10';
+  if (currSel) currSel.value = parsed.currency;
+  if (buyInEl) buyInEl.value = parsed.rawAmount || '0';
+
   refreshModePickerUI();
 
   const m = document.getElementById('mode-select-modal');
@@ -1057,7 +1149,7 @@ function refreshModePickerUI() {
   const potCheck = document.getElementById('mode-check-pot');
 
   if (draftModeSelection === 'pot') {
-    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-purple-400 shadow-[0_0_24px_rgba(168,85,247,0.24)] transition';
+    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-purple-400 shadow-[0_0_24px_rgba(168,85,247,0.24)] transition cursor-pointer';
     potCheck.className = 'text-purple-300 font-mono text-xs font-extrabold';
     potCheck.textContent = '● SELECTED';
 
@@ -1069,15 +1161,18 @@ function refreshModePickerUI() {
     stdCheck.className = 'text-[#00F5D4] font-mono text-xs font-extrabold';
     stdCheck.textContent = '● SELECTED';
 
-    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition';
+    potCard.className = 'w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition cursor-pointer';
     potCheck.className = 'text-slate-500 font-mono text-xs font-bold';
     potCheck.textContent = 'SELECT';
   }
 }
 
 window.confirmHostMode = function () {
+  const currSel = document.getElementById('mode-pot-currency');
   const buyInInput = document.getElementById('mode-pot-buyin');
-  const buyInVal = (buyInInput && buyInInput.value.trim()) ? buyInInput.value.trim().slice(0, 14) : '$10';
+  const curr = normalizeCurrency(currSel ? currSel.value : 'VND');
+  const rawAmt = buyInInput ? buyInInput.value : '0';
+  const buyInStr = buildBuyInString(rawAmt, curr);
 
   const m = document.getElementById('mode-select-modal');
   m.classList.add('hidden');
@@ -1085,11 +1180,12 @@ window.confirmHostMode = function () {
 
   publishState(Object.assign({}, state, {
     gameMode: draftModeSelection,
-    potBuyIn: buyInVal
+    potCurrency: curr,
+    potBuyIn: buyInStr
   }));
 
   if (draftModeSelection === 'pot') {
-    showToast('💸 Winner-Takes-All Pot active (' + buyInVal + '/team)', 'info');
+    showToast('💸 Winner-Takes-All Pot active (' + buyInStr + '/team)', 'info');
   } else {
     showToast('🍻 Bar Tab & Booze active — Semi = Beers, Champ = Cocktails', 'gold');
   }
@@ -1097,10 +1193,12 @@ window.confirmHostMode = function () {
 
 window.saveEditPotBuyin = function () {
   if (!isAdminMode) return;
+  const currSel = document.getElementById('edit-pot-currency');
   const inp = document.getElementById('edit-pot-buyin-input');
   if (!inp) return;
-  const val = inp.value.trim().slice(0, 14) || '$10';
-  publishState(Object.assign({}, state, { potBuyIn: val }));
+  const curr = normalizeCurrency(currSel ? currSel.value : (state.potCurrency || 'VND'));
+  const val = buildBuyInString(inp.value, curr);
+  publishState(Object.assign({}, state, { potCurrency: curr, potBuyIn: val }));
   showToast('Pot buy-in set to ' + val, 'success');
 };
 
@@ -1489,11 +1587,13 @@ function saveCachedRoom(roomState) {
 function normalizeState(src, code) {
   src = src || {};
   const base = EMPTY_STATE(code);
+  const normCurr = normalizeCurrency(src.potCurrency || (parseBuyInAmount(src.potBuyIn || '0 VND', 'VND').currency));
   return {
     roomCode: (code || src.roomCode || 'POOL').toUpperCase(),
     title: src.title || base.title,
     gameMode: src.gameMode === 'pot' ? 'pot' : 'standard',
-    potBuyIn: src.potBuyIn || '$10',
+    potCurrency: normCurr,
+    potBuyIn: src.potBuyIn || formatMoneyValue(0, normCurr),
     tableCount: src.tableCount === 2 ? 2 : 1,
     teams: Array.isArray(src.teams) ? src.teams.filter(Boolean).map(function (t) {
       const hasP2 = Boolean(t.p2 && String(t.p2).trim() !== '');
@@ -2348,7 +2448,7 @@ function renderQueueHud(playingNow, upNext, champion) {
       summaryEl.textContent = '1 team active — waiting for a 2nd team to start!';
     } else {
       summaryEl.textContent = isPotMode()
-        ? 'Pot Mode (' + (state.potBuyIn || '$10') + '/team) — tap Play Tournament to enter'
+        ? 'Pot Mode (' + (state.potBuyIn || '0 VND') + '/team) — tap Play Tournament to enter'
         : 'Bar Tab & Booze — Semi = Free Beers · Champ = Cocktails';
     }
   }
@@ -2650,11 +2750,12 @@ function openCreateDrawer() {
   if (createDrawerCloseTimer) { clearTimeout(createDrawerCloseTimer); createDrawerCloseTimer = null; }
   const noteEl = document.getElementById('create-mode-note');
   if (noteEl) {
+    const buyInLabel = state.potBuyIn || formatMoneyValue(0, state.potCurrency || 'VND');
     if (isPotMode()) {
       noteEl.innerHTML =
         '<div class="flex items-center gap-2 mb-1">' +
           '<span class="text-purple-300 text-sm">💸🏋️</span>' +
-          '<span class="text-xs font-bold text-purple-200">Starts on Bench · Pot Buy-In: ' + escapeHtml(state.potBuyIn || '$10') + '</span>' +
+          '<span class="text-xs font-bold text-purple-200">Starts on Bench · Pot Buy-In: ' + escapeHtml(buyInLabel) + '</span>' +
         '</div>' +
         '<p class="text-[11px] text-slate-300">You start on the bench until a teammate joins. Winner-takes-all pot (' + escapeHtml(computeTotalPotText()) + ') goes to the champions.</p>';
     } else {
@@ -2918,7 +3019,7 @@ window.openMyTeamModal = function () {
         '<div class="flex justify-between"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' + (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-400">Waiting for join request…</span>') + '</span></div>' +
         '<div class="flex justify-between"><span class="text-slate-400">Status</span><span class="' + (team.dq ? 'text-rose-400' : (team.onBench || isBenchedSolo) ? 'text-amber-300' : 'text-emerald-300') + ' font-semibold">' +
           (team.dq ? 'Disqualified' : (team.onBench || isBenchedSolo) ? 'Bench' : 'Active') + '</span></div>' +
-        (isPotMode() ? '<div class="flex justify-between"><span class="text-slate-400">Pot Buy-In</span><span class="text-purple-300 font-mono font-bold">' + escapeHtml(state.potBuyIn || '$10') + '</span></div>' : '') +
+        (isPotMode() ? '<div class="flex justify-between"><span class="text-slate-400">Pot Buy-In</span><span class="text-purple-300 font-mono font-bold">' + escapeHtml(state.potBuyIn || '0 VND') + '</span></div>' : '') +
       '</div>';
 
     if (actions) {
@@ -3020,8 +3121,13 @@ window.openEditModal = function () {
   m.classList.add('flex');
   const sel = document.getElementById('bracket-size-select');
   if (sel) sel.value = String(state.bracketSize || 8);
+
+  const parsed = parseBuyInAmount(state.potBuyIn || '0 VND', state.potCurrency || 'VND');
+  const currSel = document.getElementById('edit-pot-currency');
   const buyInp = document.getElementById('edit-pot-buyin-input');
-  if (buyInp) buyInp.value = state.potBuyIn || '$10';
+  if (currSel) currSel.value = parsed.currency;
+  if (buyInp) buyInp.value = parsed.rawAmount || '0';
+
   switchEditTab('teams');
 };
 
@@ -3402,6 +3508,7 @@ window.confirmResetBracket = function () {
   const fresh = EMPTY_STATE(state.roomCode);
   fresh.hostPin = state.hostPin;
   fresh.gameMode = state.gameMode;
+  fresh.potCurrency = state.potCurrency;
   fresh.potBuyIn = state.potBuyIn;
   fresh.updatedAt = Date.now();
   celebratedChampionId = null;
@@ -3769,15 +3876,15 @@ function fireMoneyBills() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
 
-  const parsed = parseBuyInAmount(state.potBuyIn || '$10');
-  const billLabel = parsed.raw || '$100';
+  const parsed = parseBuyInAmount(state.potBuyIn || '0 VND', state.potCurrency || 'VND');
+  const billLabel = parsed.num > 0 ? formatMoneyValue(parsed.num, parsed.currency) : formatMoneyValue(100, parsed.currency);
   const bills = [];
 
   for (let i = 0; i < 85; i++) {
     bills.push({
       x: Math.random() * canvas.width,
       y: -30 - Math.random() * canvas.height * 0.5,
-      w: 44 + Math.random() * 14,
+      w: 50 + Math.random() * 14,
       h: 22 + Math.random() * 6,
       vy: 1.8 + Math.random() * 3.1,
       vx: -1.2 + Math.random() * 2.4,
@@ -3807,7 +3914,6 @@ function fireMoneyBills() {
       ctx.translate(b.x, b.y);
       ctx.rotate(b.rot);
 
-      // Banknote body
       ctx.fillStyle = b.shade;
       ctx.strokeStyle = b.trim;
       ctx.lineWidth = 1.5;
@@ -3816,13 +3922,12 @@ function fireMoneyBills() {
       ctx.fill();
       ctx.stroke();
 
-      // Inner medallion & denomination
       ctx.strokeStyle = 'rgba(220,252,231,0.55)';
       ctx.lineWidth = 1;
       ctx.strokeRect(-b.w / 2 + 4, -b.h / 2 + 4, b.w - 8, b.h - 8);
 
       ctx.fillStyle = '#ECFDF5';
-      ctx.font = 'bold 10px monospace';
+      ctx.font = 'bold 9px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(billLabel, 0, 0.5);
