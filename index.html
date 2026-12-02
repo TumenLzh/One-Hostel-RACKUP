@@ -182,7 +182,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.1</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.2</div>
     </div>
 
     <div class="mb-5">
@@ -399,7 +399,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.1</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.2</span>
       </div>
     </div>
   </div>
@@ -1310,7 +1310,6 @@ function connectToRoom(code, isFreshHost) {
   activeTopic = TOPIC_PREFIX + code;
   chatTopic = activeTopic + '/chat';
 
-  /* Always clear the "watching" flag on entry — the user is now active. */
   localStorage.removeItem('rackup_watch_' + code);
 
   if (prevTopic !== activeTopic) {
@@ -1345,7 +1344,6 @@ function connectToRoom(code, isFreshHost) {
     if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
     state = normalizeState(cached, code);
   } else {
-    /* Not a host and no cache — wait for the retained MQTT message to verify existence. */
     awaitingRoomData = true;
     state = EMPTY_STATE(code);
     state.updatedAt = 0;
@@ -1386,11 +1384,6 @@ function connectToRoom(code, isFreshHost) {
   renderApp();
 }
 
-/**
- * Publish the authoritative state.
- * IMPORTANT: Any write means the local user is now a full participant,
- * so we immediately cancel the "room not found" grace period.
- */
 function publishState(nextState) {
   awaitingRoomData = false;
   if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
@@ -1410,7 +1403,6 @@ function publishState(nextState) {
       mqttClient.publish(activeTopic, JSON.stringify(state), { qos: 1, retain: true });
     } catch (e) { pendingInitialPublish = true; }
   } else {
-    /* Queue a publish as soon as MQTT is up. */
     pendingInitialPublish = true;
   }
 }
@@ -1467,12 +1459,6 @@ function getForcedIds() {
   return s;
 }
 
-/**
- * Active teams = the teams occupying bracket slots.
- * Order: forced (manual matchups) → core roster → BENCH.
- * Bench teams are appended (up to bracketSize), so DQ'ing or removing an
- * active team AUTOMATICALLY promotes the next bench team.
- */
 function getActiveTeams() {
   const maxSize = state.bracketSize || 8;
   const ready = state.teams
@@ -1557,7 +1543,6 @@ function buildPyramidModel() {
 
   const rounds = [];
 
-  /* Round 0 */
   const round0 = [];
   for (let m = 0; m < bracketSize / 2; m++) {
     const matchId = 'r0_m' + m;
@@ -1574,7 +1559,6 @@ function buildPyramidModel() {
   }
   rounds.push(round0);
 
-  /* Subsequent rounds */
   for (let r = 1; r < totalRounds; r++) {
     const prev = rounds[r - 1];
     const curr = [];
@@ -1596,7 +1580,6 @@ function buildPyramidModel() {
   return { rounds: rounds, bracketSize: bracketSize, champion: champion, activeTeams: activeTeams };
 }
 
-/** Set of teamIds that WON a semi-final (they turn Tuborg-green). */
 function computeSemiWinnerIds(rounds) {
   const set = new Set();
   const totalRounds = rounds.length;
@@ -1619,11 +1602,6 @@ function pruneResults() {
   return changed;
 }
 
-/**
- * Match scheduling.
- * A match is "playing" (ON THE TABLE) only while a free table exists and
- * both teams are known. Only "playing" matches may be decided.
- */
 function computeMatchSchedule(rounds) {
   const scheduleMap = {};
   const playingNow = [];
@@ -1714,7 +1692,7 @@ function getGameCount() {
 }
 
 /* ==========================================================
-   9. DECLARING WINNERS (table-only enforcement)
+   9. DECLARING WINNERS
 ========================================================== */
 window.declareWinner = function (matchId, teamId) {
   if (!hasEnteredRoom) return;
@@ -1807,7 +1785,7 @@ function renderTeamRow(match, team, info, ctx) {
   const isPlaying = info.status === 'playing';
 
   if (!team) {
-    return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[38px]">' +
+    return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px]">' +
       '<span class="text-[11px] italic text-slate-500">TBD</span></div>';
   }
 
@@ -1817,14 +1795,14 @@ function renderTeamRow(match, team, info, ctx) {
   const isSemiWinner = ctx.semiWinnerIds.has(team.id);
   const canWin = isPlaying && !match.winnerId && match.teamA && match.teamB;
 
-  let cls = 'flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[38px] transition-colors ';
+  let cls = 'flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px] transition-colors ';
   if (isChampion) cls += 'team-champion ';
   else if (isSemiWinner) cls += 'team-semi-winner ';
   else if (isWinner) cls += 'team-winner ';
   if (isLoser) cls += 'team-loser ';
   if (team.dq) cls += 'team-dq ';
 
-  const nameCls = 'team-name text-[12px] font-semibold text-white truncate';
+  const nameCls = 'team-name text-[12px] font-semibold text-white truncate leading-tight';
   const badgeCls = 'team-badge text-[8px] font-mono px-1 py-0.5 rounded border border-white/10 bg-white/5 text-slate-400 shrink-0';
 
   let badges = '';
@@ -1837,10 +1815,15 @@ function renderTeamRow(match, team, info, ctx) {
 
   const xMark = isLoser ? '<span class="neon-red-x text-[11px] font-black shrink-0">✕</span>' : '';
 
+  const teammateStr = (team.p1 ? escapeHtml(team.p1) : '') + (team.p2 ? ' & ' + escapeHtml(team.p2) : '');
+
   return '<div class="' + cls + '">' +
-    '<div class="flex items-center gap-1.5 min-w-0">' +
+    '<div class="flex items-center gap-1.5 min-w-0 flex-1">' +
       '<span class="text-[11px] shrink-0">' + escapeHtml(team.emblem || '🎱') + '</span>' +
-      '<span class="' + nameCls + '">' + escapeHtml(team.name) + '</span>' +
+      '<div class="flex flex-col min-w-0">' +
+        '<span class="' + nameCls + '">' + escapeHtml(team.name) + '</span>' +
+        '<span class="text-[9px] text-slate-400 truncate leading-none mt-0.5">' + teammateStr + '</span>' +
+      '</div>' +
       badges +
     '</div>' +
     '<div class="flex items-center gap-1 shrink-0">' + xMark + winBtn + '</div>' +
@@ -1883,7 +1866,12 @@ function renderTiers(rounds, scheduleMap, ctx) {
   if (!container) return;
   const totalRounds = rounds.length;
 
-  container.innerHTML = rounds.map(function (round, r) {
+  // Reverse the rounds array so index 0 (earliest rounds) goes to the bottom
+  const reversedRounds = rounds.map((round, r) => ({ round, r })).reverse();
+
+  container.innerHTML = reversedRounds.map(function (item) {
+    const round = item.round;
+    const r = item.r;
     const isFinal = r === totalRounds - 1;
     const cards = round.map(function (m) {
       return renderMatchCard(m, r, totalRounds, scheduleMap, ctx);
@@ -1938,10 +1926,12 @@ function drawPyramidConnectors(rounds) {
       const cr = childEl.getBoundingClientRect();
       const pr = parentEl.getBoundingClientRect();
 
+      // Inverted pyramid: child is below parent.
+      // Draw from top of child to bottom of parent.
       const x1 = (cr.left + cr.width / 2 - sr.left) / scale;
-      const y1 = (cr.bottom - sr.top) / scale;
+      const y1 = (cr.top - sr.top) / scale;
       const x2 = (pr.left + pr.width / 2 - sr.left) / scale;
-      const y2 = (pr.top - sr.top) / scale;
+      const y2 = (pr.bottom - sr.top) / scale;
       const midY = (y1 + y2) / 2;
 
       const won = rounds[r][m].winnerId;
@@ -2147,7 +2137,6 @@ function maybeShowActionModal() {
     return;
   }
 
-  /* Only auto-show the prompt once per session; don't fight a manually-opened modal. */
   if (actionPromptShown) return;
 
   actionPromptShown = true;
@@ -2161,7 +2150,6 @@ function renderApp() {
   if (!Array.isArray(state.teams)) state.teams = [];
   ensureStats();
 
-  /* --- my team resolution --- */
   let myTeamId = getMyTeamId();
   let myTeam = state.teams.find(function (t) { return t.id === myTeamId; });
 
@@ -2192,13 +2180,11 @@ function renderApp() {
     if (!stillPending) setPendingTeamId(null);
   }
 
-  /* --- dock --- */
   const dockPlay = document.getElementById('dock-play-btn');
   const dockTeam = document.getElementById('dock-my-team-btn');
   if (myTeam) { dockPlay.classList.add('hidden'); dockTeam.classList.remove('hidden'); }
   else { dockPlay.classList.remove('hidden'); dockTeam.classList.add('hidden'); }
 
-  /* --- requests bell --- */
   const reqBtn = document.getElementById('requests-btn');
   const badge = document.getElementById('requests-badge');
   if (myTeam && myTeam.requests && myTeam.requests.length > 0) {
@@ -2216,7 +2202,6 @@ function renderApp() {
   const undoBtn = document.getElementById('undo-match-btn');
   if (undoBtn) undoBtn.disabled = state.history.length === 0;
 
-  /* --- model --- */
   const model = buildPyramidModel();
   const rounds = model.rounds;
   const champion = model.champion;
@@ -2232,7 +2217,6 @@ function renderApp() {
   renderStatsChips();
   renderCocktailBoard();
 
-  /* --- match timers --- */
   let timersAdded = false;
   if (isAdminMode) {
     playingNow.forEach(function (p) {
@@ -2246,7 +2230,6 @@ function renderApp() {
 
   maybeShowActionModal();
 
-  /* --- empty / bracket --- */
   const emptyStateEl = document.getElementById('empty-state');
   const worldEl = document.getElementById('world');
   const tiersContainer = document.getElementById('pyramid-tiers');
@@ -2265,8 +2248,6 @@ function renderApp() {
 
   if (model.activeTeams.length === 0) {
     renderTierPills([]);
-
-    /* Helpful message when the user's solo team is waiting for a teammate. */
     const myTeamForMsg = state.teams.find(function (t) { return t.id === getMyTeamId(); });
     if (myTeamForMsg && !myTeamForMsg.dq && (!myTeamForMsg.p2 || myTeamForMsg.p2.trim() === '')) {
       tiersContainer.innerHTML =
@@ -2327,7 +2308,6 @@ window.showToast = showToast;
    13. ACTION MODAL / TEAM CREATION / JOINING
 ========================================================== */
 window.openActionModal = function () {
-  /* Opening the action modal means the user wants to participate. Clear watch flag. */
   localStorage.removeItem('rackup_watch_' + state.roomCode);
   actionPromptShown = true;
   const m = document.getElementById('action-modal');
