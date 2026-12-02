@@ -178,6 +178,14 @@
       background: rgba(0,245,212,0.12) !important;
       border-color: rgba(0,245,212,0.5) !important;
     }
+
+    /* Tuborg Bottle Green for Semi-Final Winners */
+    .team-semifinal-winner {
+      background: linear-gradient(135deg, rgba(0, 166, 81, 0.38), rgba(0, 104, 49, 0.26)) !important;
+      border-color: rgba(0, 200, 83, 0.85) !important;
+      box-shadow: 0 0 22px rgba(0, 166, 81, 0.48), inset 0 0 14px rgba(0, 200, 83, 0.18);
+    }
+
     .team-champion {
       background: linear-gradient(135deg, rgba(255,209,102,0.20), rgba(255,209,102,0.06)) !important;
       border-color: rgba(255,209,102,0.65) !important;
@@ -256,7 +264,7 @@
         </div>
         <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
         <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-        <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.0</div>
+        <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.1</div>
       </div>
 
       <div class="mb-5">
@@ -387,6 +395,50 @@
     </div>
   </div>
 
+  <!-- LIVE CHAT DRAWER -->
+  <div id="chat-drawer" class="fixed inset-0 z-40 hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-black/75 backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="closeChatDrawer()"></div>
+    <div class="drawer-panel absolute bottom-0 right-0 left-0 sm:left-auto sm:right-4 sm:bottom-4 sm:w-[400px] max-w-lg mx-auto bg-[#101522]/95 border border-[#00F5D4]/30 rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_0_50px_rgba(0,0,0,0.85)] transition-transform duration-300 translate-y-full flex flex-col h-[72vh] sm:h-[520px]">
+      <div class="w-12 h-1 rounded-full bg-white/20 mx-auto mb-3 sm:hidden"></div>
+      <div class="flex items-center justify-between pb-3 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <div>
+            <h3 class="font-display font-extrabold text-base text-white leading-tight">Live Table Chat</h3>
+            <p class="text-[10px] font-mono text-slate-400">Room <span id="chat-room-label" class="text-[#00F5D4] font-bold">POOL</span> • Hanoi Live Banter</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="clear-chat-btn" onclick="clearRoomChat()" class="hidden px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">CLEAR</button>
+          <button onclick="closeChatDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
+        </div>
+      </div>
+
+      <!-- Nickname bar -->
+      <div class="flex items-center gap-2 py-2 border-b border-white/5 shrink-0">
+        <span class="text-[10px] font-mono uppercase text-slate-400 shrink-0">Chatting as:</span>
+        <input type="text" id="chat-nickname-input" maxlength="22" placeholder="Your Nickname" onchange="saveChatNickname()" class="flex-1 h-7 px-2.5 rounded-lg bg-[#07090F] border border-white/10 focus:border-[#00F5D4] focus:outline-none text-xs text-[#00F5D4] font-semibold placeholder:text-slate-600" />
+      </div>
+
+      <!-- Messages List -->
+      <div id="chat-messages-list" class="flex-1 overflow-y-auto py-3 space-y-2 pr-1"></div>
+
+      <!-- Quick Banter Chips -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2 border-t border-white/5 shrink-0">
+        <button type="button" onclick="sendQuickChat('🎱 Clean shot!')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 whitespace-nowrap transition active:scale-95">🎱 Clean shot!</button>
+        <button type="button" onclick="sendQuickChat('🔥 8-ball sunk!')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 whitespace-nowrap transition active:scale-95">🔥 8-ball sunk!</button>
+        <button type="button" onclick="sendQuickChat('🍺 Tuborg round!')" class="px-2.5 py-1 rounded-full bg-[#00A651]/20 hover:bg-[#00A651]/30 border border-[#00A651]/40 text-[11px] text-emerald-200 whitespace-nowrap transition active:scale-95">🍺 Tuborg round!</button>
+        <button type="button" onclick="sendQuickChat('💀 Scratch foul!')" class="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-200 whitespace-nowrap transition active:scale-95">💀 Scratch foul!</button>
+      </div>
+
+      <!-- Input Form -->
+      <form onsubmit="handleSendChat(event)" class="flex gap-2 pt-1 shrink-0">
+        <input type="text" id="chat-message-input" maxlength="180" placeholder="Say something to the bar..." class="flex-1 h-10 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-xs text-white placeholder:text-slate-600" />
+        <button type="submit" class="px-4 h-10 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-xs transition active:scale-95 shrink-0">SEND</button>
+      </form>
+    </div>
+  </div>
+
   <!-- FULL-BLEED 2D SPATIAL CANVAS -->
   <div id="stage">
     <div id="spatial-grid"></div>
@@ -472,16 +524,28 @@
           <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
             RACK<span class="text-[#00F5D4]">//</span>UP
           </span>
-          <span id="real-time-clock" class="font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap">--:--:--</span>
+          <span id="real-time-clock" title="Hanoi Time (ICT / UTC+7)" class="font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap">--:--:-- ICT</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
           <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-          <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.0</span>
+          <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.1</span>
         </div>
       </div>
     </div>
 
     <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <!-- Live Stats Pills (Desktop) -->
+      <div class="hidden lg:flex items-center gap-1.5 mr-1">
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/[0.05] border border-white/10 text-[10px] font-mono" title="Unique player devices that have ever played">
+          <span class="text-slate-400">👥 PLAYERS:</span>
+          <span id="stat-players-desktop" class="font-extrabold text-[#00F5D4]">0</span>
+        </div>
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 text-[10px] font-mono" title="Completed games (Grand Final cocktail winners)">
+          <span class="text-amber-200/80">🍸 GAMES:</span>
+          <span id="stat-games-desktop" class="font-extrabold text-[#FFD166]">0</span>
+        </div>
+      </div>
+
       <!-- Host Requests Bell -->
       <button id="requests-btn" onclick="openRequestsModal()" class="hidden relative items-center justify-center w-8 h-8 rounded-xl bg-[#FFD166]/15 border border-[#FFD166]/45 text-[#FFD166] transition active:scale-95">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
@@ -521,16 +585,24 @@
         <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
       </button>
 
-      <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
-        <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
-          ↩ UNDO
-        </button>
-        <button onclick="openEditModal()" class="px-2 py-1 rounded-lg bg-[#FFD166]/20 hover:bg-[#FFD166]/30 border border-[#FFD166]/40 text-[#FFD166] text-[10px] font-mono font-bold transition">
-          ⚙️ EDIT
-        </button>
-        <button onclick="openResetConfirm()" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">
-          RESET
-        </button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Mobile / Tablet Live Counters -->
+        <div class="flex lg:hidden items-center gap-1">
+          <span class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 font-mono text-[10px] text-[#00F5D4] font-bold" title="Unique player devices that have ever played">👥 <span id="stat-players-mobile">0</span></span>
+          <span class="px-1.5 py-0.5 rounded bg-[#FFD166]/10 border border-[#FFD166]/30 font-mono text-[10px] text-[#FFD166] font-bold" title="Games (cocktail winners)">🍸 <span id="stat-games-mobile">0</span></span>
+        </div>
+
+        <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
+          <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
+            ↩ UNDO
+          </button>
+          <button onclick="openEditModal()" class="px-2 py-1 rounded-lg bg-[#FFD166]/20 hover:bg-[#FFD166]/30 border border-[#FFD166]/40 text-[#FFD166] text-[10px] font-mono font-bold transition">
+            ⚙️ EDIT
+          </button>
+          <button onclick="openResetConfirm()" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[10px] font-mono font-bold transition">
+            RESET
+          </button>
+        </div>
       </div>
     </div>
 
@@ -579,11 +651,17 @@
 
   <!-- BOTTOM FLOATING ACTION DOCK -->
   <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-    <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+    <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
       <span>Play Tournament</span>
     </button>
-    <button id="dock-my-team-btn" onclick="openMyTeamModal()" class="hidden flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition active:scale-95 whitespace-nowrap">
+    <button id="dock-my-team-btn" onclick="openMyTeamModal()" class="hidden flex items-center gap-2 px-4 sm:px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-display font-bold text-sm transition active:scale-95 whitespace-nowrap">
       <span>My Team</span>
+    </button>
+
+    <button id="dock-chat-btn" onclick="openChatDrawer()" class="relative flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-display font-bold text-white transition active:scale-95 whitespace-nowrap" title="Live Table Chat">
+      <span>💬</span>
+      <span>Chat</span>
+      <span id="chat-unread-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#00F5D4] text-[#07090F] font-mono font-extrabold text-[10px] flex items-center justify-center">0</span>
     </button>
 
     <button id="dock-demo-btn" onclick="populateDemoTournament()" class="hidden px-3.5 py-3 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 transition active:scale-95 whitespace-nowrap" title="Load 8 Demo Teams">
@@ -615,14 +693,14 @@
           <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
             ⚙️ Bracket Management
           </h3>
-          <p class="text-xs text-slate-400 mt-1">Edit teams, assign from bench, or override matchups.</p>
+          <p class="text-xs text-slate-400 mt-1">Edit teams, assign from bench, or override active matches.</p>
         </div>
         <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
       </div>
 
       <div class="flex gap-2 mb-4 border-b border-white/10 pb-2 overflow-x-auto no-scrollbar">
         <button id="tab-teams" onclick="switchEditTab('teams')" class="px-3 py-1.5 rounded-lg bg-white/10 text-white font-bold text-xs whitespace-nowrap">Manage Teams</button>
-        <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Override Matches</button>
+        <button id="tab-matches" onclick="switchEditTab('matches')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Table Matches</button>
         <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups &amp; Bench</button>
       </div>
 
@@ -648,7 +726,7 @@
             <option value="16">Max 16 Teams</option>
             <option value="32">Max 32 Teams</option>
           </select>
-          <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench.</p>
+          <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench and sub in on DQ.</p>
         </div>
 
         <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
@@ -662,7 +740,7 @@
 
       <!-- Matches Tab -->
       <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
-        <p class="text-xs text-slate-400 mb-2">Manually force a winner for any match. (Note: This auto-updates the bracket).</p>
+        <p class="text-xs text-slate-400 mb-2">Only teams currently on the table can be declared winners. Upcoming matches unlock automatically once they hit the table.</p>
         <div id="edit-matches-list" class="space-y-3"></div>
       </div>
 
@@ -670,7 +748,7 @@
       <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
         <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 mb-2">
           <h4 class="text-xs font-bold text-[#FFD166] mb-1">🏋️ Bench / Reserve Teams</h4>
-          <p class="text-[10px] text-slate-400 mb-2">Teams waiting or removed from active matches. Assign them to a TBD slot below.</p>
+          <p class="text-[10px] text-slate-400 mb-2">Teams waiting on the bench automatically replace any disqualified team, or can be assigned below.</p>
           <div id="edit-bench-list" class="flex flex-wrap gap-2"></div>
         </div>
         <div id="edit-matchups-list" class="space-y-3"></div>
@@ -773,9 +851,9 @@
       <div class="text-3xl mb-2">⚠️</div>
       <h3 class="font-display font-bold text-xl text-white mb-1">Clear Bracket?</h3>
       <p class="text-xs text-slate-400 mb-5">
-        This wipes all teams and results from room
-        <span id="reset-room-label" class="font-mono font-bold text-rose-300">POOL</span>.
-        This can't be undone.
+        This wipes active teams and results from room
+        <span id="reset-room-label" class="font-mono font-bold text-rose-300">POOL</span>
+        for a fresh bracket (tonight's player &amp; cocktail game counts stay intact).
       </p>
       <div class="flex gap-2.5">
         <button onclick="closeResetConfirm()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition active:scale-95">Cancel</button>
@@ -792,25 +870,41 @@
     'use strict';
 
     /* ==========================================================
-       1. MQTT REAL-TIME SYNC ENGINE
+1. MQTT REAL-TIME SYNC ENGINE (BRACKET + LIVE CHAT)
        ========================================================== */
     const MQTT_BROKERS = [
       'wss://broker.emqx.io:8084/mqtt',
       'wss://broker.hivemq.com:8884/mqtt'
     ];
     const TOPIC_PREFIX = 'rackup/1heone/v3/room/';
+    const CHAT_TOPIC_PREFIX = 'rackup/1heone/v3/chat/';
 
     let mqttClient = null;
     let brokerIndex = 0;
     let activeTopic = '';
+    let activeChatTopic = '';
     let connectionStatus = 'connecting';
     let pendingInitialPublish = false;
     let awaitingRoomData = false;
     let roomCheckTimeout = null;
-    const clientInstanceId = 'c_' + Math.random().toString(36).substring(2, 10);
+
+    // Persistent device ID so "players count per device" survives page reloads
+    function getPersistentDeviceId() {
+      try {
+        let id = localStorage.getItem('rackup_device_id');
+        if (!id) {
+          id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 10);
+          localStorage.setItem('rackup_device_id', id);
+        }
+        return id;
+      } catch (e) {
+        return 'dev_' + Math.random().toString(36).substring(2, 10);
+      }
+    }
+    const clientInstanceId = getPersistentDeviceId();
 
     /* ==========================================================
-       2. APPLICATION STATE
+2. APPLICATION STATE & CHAT STATE
        ========================================================== */
     const EMBLEMS = ['🎱', '🥢', '👑', '⚡', '🔥', '💀', '🎯', '🦈', '🍸', '🎲'];
     let selectedEmblemIdx = 0;
@@ -826,8 +920,15 @@
       hostPin: '1234',
       matchups: {},
       bracketSize: 8,
+      playedDevices: [],
+      cocktailGames: 0,
+      currentFinalCrowned: false,
       updatedAt: 0
     };
+
+    let chatMessages = [];
+    let isChatOpen = false;
+    let unreadChatCount = 0;
 
     let isAdminMode = false;
     let isHost = false;
@@ -843,6 +944,28 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
       });
+    }
+
+    function getHanoiTimeString() {
+      try {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Ho_Chi_Minh',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(new Date());
+      } catch (e) {
+        const d = new Date(Date.now() + 7 * 3600 * 1000);
+        const hh = String(d.getUTCHours()).padStart(2, '0');
+        const mm = String(d.getUTCMinutes()).padStart(2, '0');
+        const ss = String(d.getUTCSeconds()).padStart(2, '0');
+        return hh + ':' + mm + ':' + ss;
+      }
+    }
+
+    function getHanoiShortTime() {
+      return getHanoiTimeString().slice(0, 5);
     }
 
     function getMyTeamId() { return localStorage.getItem('rackup_myteam_' + state.roomCode); }
@@ -862,8 +985,26 @@
       return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
     }
 
+    function extractDeviceIdsFromTeams(teamList) {
+      const ids = [];
+      (teamList || []).forEach(function (t) {
+        if (!t) return;
+        if (t.deviceId) ids.push(t.deviceId);
+        if (t.p2DeviceId) ids.push(t.p2DeviceId);
+      });
+      return ids;
+    }
+
+    function mergeUniqueIds(baseArr, extraArr) {
+      const set = new Set(Array.isArray(baseArr) ? baseArr : []);
+      (extraArr || []).forEach(function (id) {
+        if (id) set.add(id);
+      });
+      return Array.from(set);
+    }
+
     /* ==========================================================
-       3. CAMERA
+3. CAMERA
        ========================================================== */
     const MIN_ZOOM = 0.15;
     const MAX_ZOOM = 3.0;
@@ -1007,7 +1148,7 @@
     };
 
     /* ==========================================================
-       4. GESTURE CONTROLLER
+4. GESTURE CONTROLLER
        ========================================================== */
     const stageEl = document.getElementById('stage');
     const DRAG_THRESHOLD_PX = 8;
@@ -1212,7 +1353,7 @@
     });
 
     /* ==========================================================
-       5. PERSISTENCE + MQTT
+5. PERSISTENCE + MQTT (STATE & CHAT)
        ========================================================== */
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1223,6 +1364,7 @@
 
     function getBaseWebsiteUrl() { return window.location.origin + window.location.pathname; }
     function getLocalStorageKey(code) { return 'rackup_1heone_room_' + code.toUpperCase(); }
+    function getChatStorageKey(code) { return 'rackup_1heone_chat_' + code.toUpperCase(); }
 
     function loadCachedRoom(code) {
       try {
@@ -1232,6 +1374,17 @@
     }
     function saveCachedRoom(roomState) {
       try { localStorage.setItem(getLocalStorageKey(roomState.roomCode), JSON.stringify(roomState)); } catch (e) {}
+    }
+
+    function loadCachedChat(code) {
+      try {
+        const raw = localStorage.getItem(getChatStorageKey(code));
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    function saveCachedChat(code, msgs) {
+      try { localStorage.setItem(getChatStorageKey(code), JSON.stringify(msgs.slice(-60))); } catch (e) {}
     }
 
     function setConnectionStatus(status) {
@@ -1269,6 +1422,7 @@
           setConnectionStatus('connected');
           if (activeTopic) {
             mqttClient.subscribe(activeTopic, { qos: 1 });
+            if (activeChatTopic) mqttClient.subscribe(activeChatTopic, { qos: 1 });
             if (pendingInitialPublish) {
               pendingInitialPublish = false;
               publishState(state);
@@ -1287,33 +1441,53 @@
         });
 
         mqttClient.on('message', function (topic, payloadBuffer) {
-          if (topic !== activeTopic) return;
-          try {
-            const incoming = JSON.parse(payloadBuffer.toString());
-            if (!incoming || incoming.roomCode !== state.roomCode) return;
-            if (incoming.senderId === clientInstanceId) return;
+          if (topic === activeTopic) {
+            try {
+              const incoming = JSON.parse(payloadBuffer.toString());
+              if (!incoming || incoming.roomCode !== state.roomCode) return;
+              if (incoming.senderId === clientInstanceId) return;
 
-            if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
-              awaitingRoomData = false; // Room found!
-              if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
-              
-              state = {
-                roomCode: state.roomCode,
-                title: incoming.title || '1he One Hostel Pool Tournament',
-                tableCount: incoming.tableCount === 2 ? 2 : 1,
-                teams: Array.isArray(incoming.teams) ? incoming.teams : [],
-                results: incoming.results || {},
-                history: Array.isArray(incoming.history) ? incoming.history : [],
-                matchTimers: incoming.matchTimers || {},
-                hostPin: incoming.hostPin || '1234',
-                matchups: incoming.matchups || {},
-                bracketSize: incoming.bracketSize || 8,
-                updatedAt: incoming.updatedAt || Date.now()
-              };
-              saveCachedRoom(state);
-              renderApp();
-            }
-          } catch (err) { /* ignore malformed payloads */ }
+              if ((incoming.updatedAt || 0) >= (state.updatedAt || 0)) {
+                awaitingRoomData = false;
+                if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
+
+                const mergedPlayed = mergeUniqueIds(state.playedDevices, incoming.playedDevices);
+                state = {
+                  roomCode: state.roomCode,
+                  title: incoming.title || '1he One Hostel Pool Tournament',
+                  tableCount: incoming.tableCount === 2 ? 2 : 1,
+                  teams: Array.isArray(incoming.teams) ? incoming.teams : [],
+                  results: incoming.results || {},
+                  history: Array.isArray(incoming.history) ? incoming.history : [],
+                  matchTimers: incoming.matchTimers || {},
+                  hostPin: incoming.hostPin || '1234',
+                  matchups: incoming.matchups || {},
+                  bracketSize: incoming.bracketSize || 8,
+                  playedDevices: mergedPlayed,
+                  cocktailGames: Math.max(Number(incoming.cocktailGames) || 0, 0),
+                  currentFinalCrowned: Boolean(incoming.currentFinalCrowned),
+                  updatedAt: incoming.updatedAt || Date.now()
+                };
+                saveCachedRoom(state);
+                renderApp();
+              }
+            } catch (err) { /* ignore malformed payloads */ }
+          } else if (topic === activeChatTopic) {
+            try {
+              const incomingChat = JSON.parse(payloadBuffer.toString());
+              if (!incomingChat || incomingChat.roomCode !== state.roomCode) return;
+              if (incomingChat.clearAll && incomingChat.senderId !== clientInstanceId) {
+                chatMessages = [];
+                unreadChatCount = 0;
+                saveCachedChat(state.roomCode, chatMessages);
+                renderChatMessages();
+                return;
+              }
+              if (Array.isArray(incomingChat.messages)) {
+                mergeIncomingChatMessages(incomingChat.messages, incomingChat.senderId !== clientInstanceId);
+              }
+            } catch (err) { /* ignore malformed chat payloads */ }
+          }
         });
       } catch (e) {
         setConnectionStatus('offline');
@@ -1323,7 +1497,9 @@
     function connectToRoom(code, isFreshHost) {
       code = code.toUpperCase();
       const prevTopic = activeTopic;
+      const prevChatTopic = activeChatTopic;
       activeTopic = TOPIC_PREFIX + code;
+      activeChatTopic = CHAT_TOPIC_PREFIX + code;
 
       if (prevTopic !== activeTopic) {
         localStorage.removeItem('rackup_watch_' + code);
@@ -1343,15 +1519,24 @@
       actionPromptShown = false;
       hasEnteredRoom = true;
 
+      chatMessages = loadCachedChat(code);
+      unreadChatCount = 0;
+      renderChatMessages();
+
       const cached = loadCachedRoom(code);
-      
+
       if (isFreshHost) {
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
           teams: [], results: {}, history: [], matchTimers: {},
-          hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: Date.now()
+          hostPin: '1234', matchups: {}, bracketSize: 8,
+          playedDevices: [], cocktailGames: 0, currentFinalCrowned: false,
+          updatedAt: Date.now()
         };
         saveCachedRoom(state);
+        saveCachedChat(code, []);
+        chatMessages = [];
+        renderChatMessages();
       } else if (cached && cached.updatedAt > 0) {
         awaitingRoomData = false;
         state = {
@@ -1365,27 +1550,34 @@
           hostPin: cached.hostPin || '1234',
           matchups: cached.matchups || {},
           bracketSize: cached.bracketSize || 8,
+          playedDevices: Array.isArray(cached.playedDevices) ? cached.playedDevices : [],
+          cocktailGames: Number(cached.cocktailGames) || 0,
+          currentFinalCrowned: Boolean(cached.currentFinalCrowned),
           updatedAt: cached.updatedAt
         };
       } else {
-        // Not a host, and no cache. We need to wait for a retained MQTT message to verify existence.
         awaitingRoomData = true;
         state = {
           roomCode: code, title: '1he One Hostel Pool Tournament', tableCount: 1,
           teams: [], results: {}, history: [], matchTimers: {},
-          hostPin: '1234', matchups: {}, bracketSize: 8, updatedAt: 0
+          hostPin: '1234', matchups: {}, bracketSize: 8,
+          playedDevices: [], cocktailGames: 0, currentFinalCrowned: false,
+          updatedAt: 0
         };
 
-        // Set a timeout to kick the user out if the room doesn't exist
         if (roomCheckTimeout) clearTimeout(roomCheckTimeout);
-        roomCheckTimeout = setTimeout(function() {
+        roomCheckTimeout = setTimeout(function () {
           if (awaitingRoomData) {
             awaitingRoomData = false;
             showToast('Room not found or tournament has ended', 'error');
             document.getElementById('entry-modal').classList.remove('hidden');
             activeTopic = '';
+            activeChatTopic = '';
             if (mqttClient) {
-              try { mqttClient.unsubscribe(TOPIC_PREFIX + code); } catch(e) {}
+              try {
+                mqttClient.unsubscribe(TOPIC_PREFIX + code);
+                mqttClient.unsubscribe(CHAT_TOPIC_PREFIX + code);
+              } catch (e) {}
             }
             hasEnteredRoom = false;
           }
@@ -1396,13 +1588,23 @@
         if (prevTopic && prevTopic !== activeTopic) {
           try { mqttClient.unsubscribe(prevTopic); } catch (e) {}
         }
+        if (prevChatTopic && prevChatTopic !== activeChatTopic) {
+          try { mqttClient.unsubscribe(prevChatTopic); } catch (e) {}
+        }
         mqttClient.subscribe(activeTopic, { qos: 1 });
-        if (isFreshHost) publishState(state);
+        mqttClient.subscribe(activeChatTopic, { qos: 1 });
+        if (isFreshHost) {
+          publishState(state);
+          publishChatState(false);
+        }
       } else {
         if (isFreshHost) pendingInitialPublish = true;
         if (!mqttClient) initMqttClient();
         else if (mqttClient && mqttClient.connected === false) {
-          try { mqttClient.subscribe(activeTopic, { qos: 1 }); } catch (e) {}
+          try {
+            mqttClient.subscribe(activeTopic, { qos: 1 });
+            mqttClient.subscribe(activeChatTopic, { qos: 1 });
+          } catch (e) {}
         }
       }
 
@@ -1432,15 +1634,17 @@
       const e = document.getElementById('empty-room-code');
       const r = document.getElementById('reset-room-label');
       const q = document.getElementById('qr-modal-room-code');
+      const c = document.getElementById('chat-room-label');
       if (h) h.textContent = code;
       if (m) m.textContent = code;
       if (e) e.textContent = code;
       if (r) r.textContent = code;
       if (q) q.textContent = code;
+      if (c) c.textContent = code;
     }
 
     /* ==========================================================
-       6. ENTRY GATE
+6. ENTRY GATE
        ========================================================== */
     window.enterRoomFromGate = function () {
       const input = document.getElementById('entry-code-input');
@@ -1468,11 +1672,11 @@
     };
 
     /* ==========================================================
-       7. BRACKET MODEL & BENCH LOGIC
+7. BRACKET MODEL & BENCH LOGIC
        ========================================================== */
     function getActiveTeams() {
       const ready = state.teams.filter(t => !t.dq && t.p2 && t.p2.trim() !== '');
-      
+
       const forcedIds = new Set();
       if (state.matchups) {
         Object.values(state.matchups).forEach(pair => {
@@ -1651,7 +1855,7 @@
     }
 
     /* ==========================================================
-       8. RENDERING
+8. RENDERING & REAL-TIME STATS
        ========================================================== */
     window.toggleQueueExpanded = function () {
       isQueueExpanded = !isQueueExpanded;
@@ -1667,6 +1871,21 @@
       publishState(Object.assign({}, state, { tableCount: count === 2 ? 2 : 1 }));
       showToast('Updated to ' + count + ' pool table' + (count > 1 ? 's' : ''), 'info');
     };
+
+    function renderLiveStats() {
+      const uniqueDevicesCount = Array.isArray(state.playedDevices) ? state.playedDevices.length : 0;
+      const cocktailGamesCount = Number(state.cocktailGames) || 0;
+
+      const pDesk = document.getElementById('stat-players-desktop');
+      const gDesk = document.getElementById('stat-games-desktop');
+      const pMob = document.getElementById('stat-players-mobile');
+      const gMob = document.getElementById('stat-games-mobile');
+
+      if (pDesk) pDesk.textContent = String(uniqueDevicesCount);
+      if (gDesk) gDesk.textContent = String(cocktailGamesCount);
+      if (pMob) pMob.textContent = String(uniqueDevicesCount);
+      if (gMob) gMob.textContent = String(cocktailGamesCount);
+    }
 
     function renderQueueHud(playingNow, upNext, champion) {
       const summaryEl = document.getElementById('queue-summary-text');
@@ -1814,6 +2033,7 @@
     function renderApp() {
       if (!state.history) state.history = [];
       if (!state.matchTimers) state.matchTimers = {};
+      if (!Array.isArray(state.playedDevices)) state.playedDevices = [];
 
       let myTeamId = getMyTeamId();
       let myTeam = state.teams.find(function (t) { return t.id === myTeamId; });
@@ -1874,6 +2094,26 @@
       const playingNow = schedule.playingNow;
       const upNext = schedule.upNext;
 
+      // Track real-time player devices that have stepped onto the table to play
+      let newDevicesTracked = false;
+      const tableDevices = [];
+      playingNow.forEach(function (p) {
+        if (p.match && p.match.teamA) {
+          if (p.match.teamA.deviceId) tableDevices.push(p.match.teamA.deviceId);
+          if (p.match.teamA.p2DeviceId) tableDevices.push(p.match.teamA.p2DeviceId);
+        }
+        if (p.match && p.match.teamB) {
+          if (p.match.teamB.deviceId) tableDevices.push(p.match.teamB.deviceId);
+          if (p.match.teamB.p2DeviceId) tableDevices.push(p.match.teamB.p2DeviceId);
+        }
+      });
+      const beforeDeviceCount = state.playedDevices.length;
+      state.playedDevices = mergeUniqueIds(state.playedDevices, tableDevices);
+      if (state.playedDevices.length > beforeDeviceCount && (isAdminMode || tableDevices.includes(clientInstanceId))) {
+        newDevicesTracked = true;
+      }
+
+      renderLiveStats();
       renderQueueHud(playingNow, upNext, champion);
       renderFloatingPanels(playingNow, upNext, activeTeams);
 
@@ -1886,7 +2126,9 @@
           }
         });
       }
-      if (timersAdded) setTimeout(function () { publishState(state); }, 120);
+      if (timersAdded || newDevicesTracked) {
+        setTimeout(function () { publishState(state); }, 120);
+      }
 
       maybeShowActionModal();
 
@@ -1913,7 +2155,7 @@
           '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/30">' +
             '<div class="text-3xl mb-2">🏋️</div>' +
             '<div class="font-display font-bold text-white text-lg mb-1">Bracket Bench</div>' +
-            '<p class="text-xs text-slate-400">All teams are currently on the bench. Hosts can assign them to matches in the Edit menu.</p>' +
+            '<p class="text-xs text-slate-400">All teams are currently on the bench or waiting for a teammate.</p>' +
           '</div>';
         lastBracketSize = 0;
         requestAnimationFrame(function () { getTopHudOffset(); });
@@ -2038,14 +2280,14 @@
 
       const slotsWrapper = document.createElement('div');
       slotsWrapper.className = 'flex flex-col gap-2';
-      slotsWrapper.appendChild(createTeamSlot(match, match.teamA, isGrandFinal, isSemifinal));
-      slotsWrapper.appendChild(createTeamSlot(match, match.teamB, isGrandFinal, isSemifinal));
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamA, isGrandFinal, isSemifinal, isPlaying));
+      slotsWrapper.appendChild(createTeamSlot(match, match.teamB, isGrandFinal, isSemifinal, isPlaying));
       card.appendChild(slotsWrapper);
 
       return card;
     }
 
-    function createTeamSlot(match, team, isGrandFinal, isSemifinal) {
+    function createTeamSlot(match, team, isGrandFinal, isSemifinal, isOnTable) {
       const slot = document.createElement('div');
 
       if (!team) {
@@ -2061,10 +2303,12 @@
 
       const isWinner = match.winnerId === team.id;
       const isLoser = match.winnerId && match.winnerId !== team.id;
-      const canDeclare = isAdminMode && match.teamA && match.teamB && !isWinner;
+      // ONLY teams currently on the table can be declared winners
+      const canDeclare = isAdminMode && isOnTable && match.teamA && match.teamB && !isWinner;
 
       let stateClasses = 'bg-[#07090F]/90 border-white/10';
       if (isWinner && isGrandFinal) stateClasses = 'team-champion';
+      else if (isWinner && isSemifinal) stateClasses = 'team-semifinal-winner';
       else if (isWinner) stateClasses = 'team-winner';
       else if (isLoser) stateClasses = 'team-loser';
 
@@ -2074,7 +2318,7 @@
       if (isWinner && isGrandFinal) {
         badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#FFD166] text-[#07090F] shadow-[0_0_12px_rgba(255,209,102,0.7)]">🍸 FREE COCKTAILS</span>';
       } else if (isWinner && isSemifinal) {
-        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/50 shadow-[0_0_10px_rgba(0,245,212,0.32)]">🍺 FREE BEERS</span>';
+        badgeHtml = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#00A651] text-white border border-[#4ADE80]/60 shadow-[0_0_12px_rgba(0,166,81,0.65)]">🍺 FREE BEERS</span>';
       }
 
       slot.innerHTML =
@@ -2085,7 +2329,7 @@
             '</div>' +
             '<div class="min-w-0">' +
               '<div class="font-display font-bold text-sm text-white truncate leading-tight">' + escapeHtml(team.name) + '</div>' +
-              '<div class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">' + escapeHtml(team.p1) + ' &amp; ' + escapeHtml(team.p2) + '</div>' +
+              '<div class="text-[11px] ' + (isWinner && isSemifinal ? 'text-emerald-200' : 'text-slate-400') + ' truncate leading-tight mt-0.5">' + escapeHtml(team.p1) + ' &amp; ' + escapeHtml(team.p2) + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="shrink-0 flex items-center gap-1.5">' + badgeHtml +
@@ -2109,7 +2353,7 @@
       return slot;
     }
 
-    // Delegated WIN buttons (avoids inline-handler escaping issues)
+    // Delegated WIN buttons
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('.win-btn');
       if (!btn) return;
@@ -2117,7 +2361,7 @@
     });
 
     /* ==========================================================
-       9. SVG NEON CONNECTORS
+9. SVG NEON CONNECTORS
        ========================================================== */
     function drawPyramidConnectors(rounds) {
       const svg = document.getElementById('bracket-connectors');
@@ -2177,7 +2421,7 @@
     }
 
     /* ==========================================================
-       10. TEAM / REQUEST ACTIONS
+10. TEAM / REQUEST ACTIONS & LIVE CHAT
        ========================================================== */
     window.openActionModal = function () {
       if (getMyTeamId()) { openMyTeamModal(); return; }
@@ -2244,6 +2488,186 @@
     };
     window.closeJoinDrawer = function () { closeDrawer('join-drawer'); };
 
+    /* ---------- Live Chat Logic ---------- */
+    function getDefaultChatNickname() {
+      const saved = localStorage.getItem('rackup_chat_nick');
+      if (saved && saved.trim()) return saved.trim();
+      const myId = getMyTeamId();
+      const myTeam = state.teams.find(t => t.id === myId);
+      if (myTeam) {
+        const player = myTeam.p2DeviceId === clientInstanceId ? myTeam.p2 : myTeam.p1;
+        return (player || myTeam.name) + ' (' + myTeam.name + ')';
+      }
+      if (isAdminMode) return 'Host';
+      return 'Guest_' + clientInstanceId.slice(-4).toUpperCase();
+    }
+
+    window.saveChatNickname = function () {
+      const input = document.getElementById('chat-nickname-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) localStorage.setItem('rackup_chat_nick', val);
+      else localStorage.removeItem('rackup_chat_nick');
+    };
+
+    window.openChatDrawer = function () {
+      isChatOpen = true;
+      unreadChatCount = 0;
+      updateChatUnreadBadge();
+
+      const nickInput = document.getElementById('chat-nickname-input');
+      if (nickInput && !nickInput.value.trim()) {
+        nickInput.value = getDefaultChatNickname();
+      }
+      const clearBtn = document.getElementById('clear-chat-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !isAdminMode);
+
+      renderChatMessages();
+      openDrawer('chat-drawer');
+      setTimeout(function () {
+        const list = document.getElementById('chat-messages-list');
+        if (list) list.scrollTop = list.scrollHeight;
+        const msgInput = document.getElementById('chat-message-input');
+        if (msgInput) msgInput.focus();
+      }, 220);
+    };
+
+    window.closeChatDrawer = function () {
+      isChatOpen = false;
+      closeDrawer('chat-drawer');
+    };
+
+    function updateChatUnreadBadge() {
+      const badge = document.getElementById('chat-unread-badge');
+      if (!badge) return;
+      if (unreadChatCount > 0 && !isChatOpen) {
+        badge.textContent = unreadChatCount > 99 ? '99+' : String(unreadChatCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function mergeIncomingChatMessages(incomingMsgs, countUnread) {
+      const map = new Map();
+      chatMessages.forEach(m => { if (m && m.id) map.set(m.id, m); });
+      let addedCount = 0;
+      incomingMsgs.forEach(m => {
+        if (m && m.id && !map.has(m.id)) {
+          map.set(m.id, m);
+          addedCount++;
+        }
+      });
+      if (addedCount > 0) {
+        chatMessages = Array.from(map.values())
+          .sort((a, b) => (a.ts || 0) - (b.ts || 0))
+          .slice(-60);
+        saveCachedChat(state.roomCode, chatMessages);
+        if (countUnread && !isChatOpen) {
+          unreadChatCount += addedCount;
+          updateChatUnreadBadge();
+        }
+        renderChatMessages();
+      }
+    }
+
+    function publishChatState(clearAll) {
+      saveCachedChat(state.roomCode, chatMessages);
+      if (mqttClient && mqttClient.connected && activeChatTopic) {
+        try {
+          mqttClient.publish(activeChatTopic, JSON.stringify({
+            roomCode: state.roomCode,
+            messages: chatMessages.slice(-60),
+            clearAll: Boolean(clearAll),
+            updatedAt: Date.now(),
+            senderId: clientInstanceId
+          }), { qos: 1, retain: true });
+        } catch (e) {}
+      }
+    }
+
+    function dispatchChatMessage(text) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return;
+
+      const nickInput = document.getElementById('chat-nickname-input');
+      let senderName = nickInput && nickInput.value.trim() ? nickInput.value.trim() : getDefaultChatNickname();
+      if (nickInput && !nickInput.value.trim()) nickInput.value = senderName;
+
+      const msg = {
+        id: 'msg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+        senderId: clientInstanceId,
+        senderName: senderName.slice(0, 24),
+        isHost: isAdminMode,
+        text: cleanText.slice(0, 180),
+        timeStr: getHanoiShortTime(),
+        ts: Date.now()
+      };
+
+      chatMessages = chatMessages.concat([msg]).slice(-60);
+      renderChatMessages();
+      publishChatState(false);
+    }
+
+    window.handleSendChat = function (event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-message-input');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      dispatchChatMessage(val);
+    };
+
+    window.sendQuickChat = function (phrase) {
+      dispatchChatMessage(phrase);
+    };
+
+    window.clearRoomChat = function () {
+      if (!isAdminMode) return;
+      chatMessages = [];
+      unreadChatCount = 0;
+      updateChatUnreadBadge();
+      renderChatMessages();
+      publishChatState(true);
+      showToast('Chat cleared', 'info');
+    };
+
+    function renderChatMessages() {
+      const list = document.getElementById('chat-messages-list');
+      if (!list) return;
+
+      if (chatMessages.length === 0) {
+        list.innerHTML =
+          '<div class="text-center text-xs text-slate-500 py-10 px-4 leading-relaxed">' +
+            '🎱 No messages yet.<br>Drop some banter while the balls are rolling!' +
+          '</div>';
+        return;
+      }
+
+      list.innerHTML = chatMessages.map(function (m) {
+        const isMine = m.senderId === clientInstanceId;
+        const hostTag = m.isHost
+          ? '<span class="px-1.5 py-0.2 rounded bg-[#FFD166]/20 text-[#FFD166] font-mono text-[9px] font-bold ml-1">HOST</span>'
+          : '';
+
+        return '<div class="flex flex-col ' + (isMine ? 'items-end' : 'items-start') + '">' +
+          '<div class="flex items-center gap-1.5 mb-0.5 px-1">' +
+            '<span class="text-[10px] font-bold ' + (isMine ? 'text-[#00F5D4]' : 'text-slate-300') + '">' + escapeHtml(m.senderName) + hostTag + '</span>' +
+            '<span class="text-[9px] font-mono text-slate-500">' + escapeHtml(m.timeStr || '') + '</span>' +
+          '</div>' +
+          '<div class="max-w-[85%] px-3 py-2 rounded-2xl text-xs leading-snug break-words ' +
+            (isMine
+              ? 'bg-[#00F5D4]/15 border border-[#00F5D4]/40 text-white rounded-br-sm'
+              : 'bg-[#07090F] border border-white/10 text-slate-200 rounded-bl-sm') + '">' +
+            escapeHtml(m.text) +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      list.scrollTop = list.scrollHeight;
+    }
+
     window.cycleEmblem = function () {
       selectedEmblemIdx = (selectedEmblemIdx + 1) % EMBLEMS.length;
       document.getElementById('emblem-cycle-btn').textContent = EMBLEMS[selectedEmblemIdx];
@@ -2265,7 +2689,7 @@
         emblem: EMBLEMS[selectedEmblemIdx],
         dq: false,
         needsTeammate: true,
-        onBench: true, // Always starts on bench until paired
+        onBench: true,
         deviceId: clientInstanceId,
         p2DeviceId: null,
         requests: [],
@@ -2479,7 +2903,7 @@
           p2: req.name,
           p2DeviceId: deviceId,
           needsTeammate: false,
-          onBench: isFull, // Move to bench if bracket is full
+          onBench: isFull,
           requests: []
         });
       });
@@ -2501,7 +2925,7 @@
     }
 
     /* ==========================================================
-       11. HOST / ADMIN
+11. HOST / ADMIN (WITH AUTO BENCH REPLACEMENT ON DQ & TABLE LOCK)
        ========================================================== */
     window.updateAdminUI = function () {
       const hostActions = document.getElementById('host-inline-actions');
@@ -2510,6 +2934,7 @@
       const btnLabel = document.getElementById('admin-btn-label');
       const demoBtn = document.getElementById('dock-demo-btn');
       const adminBtn = document.getElementById('admin-toggle-btn');
+      const clearChatBtn = document.getElementById('clear-chat-btn');
 
       if (isAdminMode) {
         hostActions.classList.remove('hidden');
@@ -2518,13 +2943,15 @@
         if (btnLabel) btnLabel.textContent = 'HOST ON';
         adminBtn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-[#FFD166]/20 border border-[#FFD166]/60 text-[#FFD166] text-xs font-bold transition active:scale-95';
         demoBtn.classList.remove('hidden');
+        if (clearChatBtn) clearChatBtn.classList.remove('hidden');
       } else {
         hostActions.classList.add('hidden');
         scheduleControls.classList.add('hidden');
         lockIcon.textContent = isHost ? '🔑' : '🔒';
-        if (btnLabel) btnLabel.textContent = isHost ? 'HOST' : 'HOST';
+        if (btnLabel) btnLabel.textContent = 'HOST';
         adminBtn.className = 'flex items-center gap-1 px-2 py-1.5 sm:px-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-slate-300 transition active:scale-95';
         demoBtn.classList.add('hidden');
+        if (clearChatBtn) clearChatBtn.classList.add('hidden');
       }
     };
 
@@ -2575,11 +3002,26 @@
     window.declareMatchWinner = function (matchId, teamId) {
       if (!isAdminMode || !matchId || !teamId) return;
 
-      const allMatches = buildPyramidModel().rounds.reduce(function (a, r) { return a.concat(r); }, []);
+      const model = buildPyramidModel();
+      const rounds = model.rounds;
+      const schedule = computeMatchSchedule(rounds);
+      const sched = schedule.scheduleMap[matchId];
+
+      // Only teams currently playing on the table can be declared winners
+      if (!sched || sched.status !== 'playing') {
+        showToast('Only teams currently on the table can be declared winners', 'error');
+        return;
+      }
+
+      const allMatches = rounds.reduce(function (a, r) { return a.concat(r); }, []);
       const match = allMatches.find(function (m) { return m.id === matchId; });
       if (!match) return;
       if (!match.teamA || !match.teamB) { showToast('Both teams must be set to declare a winner', 'error'); return; }
       if (match.winnerId === teamId) return;
+
+      // Record both teams' player devices in playedDevices
+      const matchDevices = extractDeviceIdsFromTeams([match.teamA, match.teamB]);
+      state.playedDevices = mergeUniqueIds(state.playedDevices, matchDevices);
 
       state.history = state.history || [];
       state.history.push({ matchId: matchId, prevWinner: state.results[matchId] || null });
@@ -2588,13 +3030,26 @@
       if (!state.matchTimers[matchId]) state.matchTimers[matchId] = { start: Date.now() };
       state.matchTimers[matchId].end = Date.now();
 
+      // Check if this match is the Grand Final (Cocktail Winners)
+      const isGrandFinalMatch = rounds.length > 0 && match.roundIdx === rounds.length - 1;
+      if (isGrandFinalMatch && !state.currentFinalCrowned) {
+        state.cocktailGames = (Number(state.cocktailGames) || 0) + 1;
+        state.currentFinalCrowned = true;
+      }
+
       pruneResults();
       publishState(state);
-      showToast('Winner recorded', 'success');
+      showToast(isGrandFinalMatch ? '🍸 Cocktail Champions crowned!' : 'Winner recorded', 'success');
     };
 
     window.clearMatchResult = function (matchId) {
       if (!isAdminMode) return;
+      const rounds = buildPyramidModel().rounds;
+      const isGrandFinalMatch = rounds.length > 0 && rounds[rounds.length - 1][0] && rounds[rounds.length - 1][0].id === matchId;
+      if (isGrandFinalMatch && state.currentFinalCrowned) {
+        state.cocktailGames = Math.max(0, (Number(state.cocktailGames) || 0) - 1);
+        state.currentFinalCrowned = false;
+      }
       delete state.results[matchId];
       if (state.matchTimers[matchId]) delete state.matchTimers[matchId].end;
       pruneResults();
@@ -2604,6 +3059,14 @@
     window.undoLastMatch = function () {
       if (!isAdminMode || !state.history || state.history.length === 0) return;
       const last = state.history.pop();
+      const rounds = buildPyramidModel().rounds;
+      const isGrandFinalMatch = rounds.length > 0 && rounds[rounds.length - 1][0] && rounds[rounds.length - 1][0].id === last.matchId;
+
+      if (isGrandFinalMatch && state.currentFinalCrowned && !last.prevWinner) {
+        state.cocktailGames = Math.max(0, (Number(state.cocktailGames) || 0) - 1);
+        state.currentFinalCrowned = false;
+      }
+
       if (last.prevWinner) state.results[last.matchId] = last.prevWinner;
       else delete state.results[last.matchId];
       if (state.matchTimers[last.matchId]) delete state.matchTimers[last.matchId].end;
@@ -2660,7 +3123,8 @@
             '<span class="text-base">' + escapeHtml(t.emblem || '🎱') + '</span>' +
             '<div class="min-w-0">' +
               '<div class="text-xs font-bold text-white truncate ' + (t.dq ? 'line-through opacity-60' : '') + '">' + escapeHtml(t.name) + '</div>' +
-              '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.p1) + (t.p2 ? ' &amp; ' + escapeHtml(t.p2) : ' · needs teammate') + '</div>' +
+              '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.p1) + (t.p2 ? ' &amp; ' + escapeHtml(t.p2) : ' · needs teammate') +
+              (t.dq ? ' · <span class="text-rose-400 font-bold">DQ</span>' : (t.onBench ? ' · <span class="text-amber-300">Bench</span>' : '')) + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="flex gap-1.5 shrink-0">' +
@@ -2685,7 +3149,7 @@
               }
               return t;
             });
-            publishState({...state, teams});
+            publishState({ ...state, teams });
             showToast('Teammate assigned!', 'success');
           }
         });
@@ -2698,20 +3162,78 @@
       });
     }
 
-    window.changeBracketSize = function(size) {
+    window.changeBracketSize = function (size) {
       if (!isAdminMode) return;
-      publishState({...state, bracketSize: Number(size)});
+      publishState({ ...state, bracketSize: Number(size) });
       showToast('Bracket size limit set to ' + size, 'info');
     };
 
+    /* Automatic replacement of disqualified teams with a team on the bench */
     function toggleTeamDQ(id) {
       if (!isAdminMode) return;
-      const teams = state.teams.map(function (t) {
-        return t.id === id ? Object.assign({}, t, { dq: !t.dq }) : t;
-      });
-      state = Object.assign({}, state, { teams: teams });
-      pruneResults();
-      publishState(state);
+      const targetIdx = state.teams.findIndex(function (t) { return t.id === id; });
+      if (targetIdx === -1) return;
+
+      const targetTeam = state.teams[targetIdx];
+      const willDQ = !targetTeam.dq;
+      let teams = state.teams.slice();
+      let matchups = Object.assign({}, state.matchups);
+
+      if (willDQ) {
+        // Find first eligible full team waiting on the bench
+        const benchIdx = teams.findIndex(function (t) {
+          return t.id !== id && !t.dq && t.onBench && t.p2 && t.p2.trim() !== '';
+        });
+
+        teams[targetIdx] = Object.assign({}, targetTeam, { dq: true, onBench: true });
+
+        if (benchIdx !== -1) {
+          const replacement = Object.assign({}, teams[benchIdx], { onBench: false });
+          teams[benchIdx] = teams[targetIdx];
+          teams[targetIdx] = replacement;
+
+          // Replace DQ'd team ID in any manual matchup overrides
+          Object.keys(matchups).forEach(function (mId) {
+            if (Array.isArray(matchups[mId])) {
+              matchups[mId] = matchups[mId].map(function (tid) {
+                return tid === id ? replacement.id : tid;
+              });
+            }
+          });
+
+          state = Object.assign({}, state, { teams: teams, matchups: matchups });
+          pruneResults();
+          publishState(state);
+          showToast(targetTeam.name + ' DQ\'d — replaced by ' + replacement.name + '!', 'gold');
+        } else {
+          // No bench replacement available; clear from manual matchups
+          Object.keys(matchups).forEach(function (mId) {
+            if (Array.isArray(matchups[mId])) {
+              matchups[mId] = matchups[mId].map(function (tid) {
+                return tid === id ? null : tid;
+              });
+              if (!matchups[mId][0] && !matchups[mId][1]) delete matchups[mId];
+            }
+          });
+
+          state = Object.assign({}, state, { teams: teams, matchups: matchups });
+          pruneResults();
+          publishState(state);
+          showToast(targetTeam.name + ' DQ\'d (no bench replacement available)', 'info');
+        }
+      } else {
+        // Restoring a DQ'd team: put in active bracket if space exists, else on bench
+        const isFull = getActiveTeams().length >= (state.bracketSize || 8);
+        const hasPartner = Boolean(targetTeam.p2 && targetTeam.p2.trim() !== '');
+        teams[targetIdx] = Object.assign({}, targetTeam, {
+          dq: false,
+          onBench: !hasPartner || isFull
+        });
+        state = Object.assign({}, state, { teams: teams });
+        pruneResults();
+        publishState(state);
+        showToast(targetTeam.name + ' restored' + ((!hasPartner || isFull) ? ' to bench' : ' to bracket'), 'success');
+      }
     }
 
     function removeTeam(id) {
@@ -2764,28 +3286,41 @@
       const rounds = buildPyramidModel().rounds;
       if (!rounds.length) { list.innerHTML = '<p class="text-xs text-slate-500">No matches yet.</p>'; return; }
 
+      const scheduleMap = computeMatchSchedule(rounds).scheduleMap;
+
       let html = '';
       rounds.forEach(function (round) {
         round.forEach(function (m) {
           if (!m.teamA && !m.teamB) return;
           const label = getShortRoundLabel(m.roundIdx, rounds.length);
+          const sched = scheduleMap[m.id] || { status: 'upcoming' };
+          const isOnTable = sched.status === 'playing';
           const aId = m.teamA ? m.teamA.id : '';
           const bId = m.teamB ? m.teamB.id : '';
           const aName = m.teamA ? escapeHtml(m.teamA.name) : 'TBD';
           const bName = m.teamB ? escapeHtml(m.teamB.name) : 'TBD';
 
-          html += '<div class="p-2.5 rounded-xl bg-[#07090F] border border-white/10">' +
+          const statusTag = m.winnerId
+            ? '<span class="text-[9px] font-mono text-emerald-400">● COMPLETE</span>'
+            : isOnTable
+              ? '<span class="text-[9px] font-mono text-[#00F5D4] font-bold">🎱 ON TABLE</span>'
+              : '<span class="text-[9px] font-mono text-amber-300">⏳ UPCOMING (LOCKED)</span>';
+
+          html += '<div class="p-2.5 rounded-xl bg-[#07090F] border ' + (isOnTable ? 'border-[#00F5D4]/35' : 'border-white/10') + '">' +
             '<div class="flex items-center justify-between mb-1.5">' +
-              '<span class="text-[10px] font-mono uppercase text-slate-400">' + label + ' · ' + m.id + '</span>' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-[10px] font-mono uppercase text-slate-400">' + label + ' · ' + m.id + '</span>' +
+                statusTag +
+              '</div>' +
               (m.winnerId ? '<button data-clear-match="' + m.id + '" class="clear-btn text-[10px] font-mono text-rose-300">CLEAR WINNER</button>' : '') +
             '</div>' +
             '<div class="flex gap-1.5">' +
-              '<button data-force-match="' + m.id + '" data-force-team="' + aId + '" ' + (!aId ? 'disabled' : '') +
+              '<button data-force-match="' + m.id + '" data-force-team="' + aId + '" ' + ((!aId || !isOnTable) ? 'disabled' : '') +
                 ' class="force-btn flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold ' +
-                (m.winnerId === aId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30">' + aName + '</button>' +
-              '<button data-force-match="' + m.id + '" data-force-team="' + bId + '" ' + (!bId ? 'disabled' : '') +
+                (m.winnerId === aId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30 disabled:cursor-not-allowed">' + aName + '</button>' +
+              '<button data-force-match="' + m.id + '" data-force-team="' + bId + '" ' + ((!bId || !isOnTable) ? 'disabled' : '') +
                 ' class="force-btn flex-1 px-2 py-1.5 rounded-lg text-[11px] font-bold ' +
-                (m.winnerId === bId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30">' + bName + '</button>' +
+                (m.winnerId === bId ? 'bg-[#00F5D4] text-[#07090F]' : 'bg-white/5 text-white') + ' disabled:opacity-30 disabled:cursor-not-allowed">' + bName + '</button>' +
             '</div>' +
           '</div>';
         });
@@ -2806,7 +3341,7 @@
     function renderEditMatchupsList() {
       const benchList = document.getElementById('edit-bench-list');
       const list = document.getElementById('edit-matchups-list');
-      
+
       const model = buildPyramidModel();
       const rounds = model.rounds;
       const activeTeams = model.activeTeams;
@@ -2841,13 +3376,11 @@
 
       function optionsFor(selectedId) {
         let s = '<option value="">— TBD —</option>';
-        // Add active teams
         activeTeams.forEach(function (t) {
           s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + '</option>';
         });
-        // Add bench teams
         benchTeams.forEach(function (t) {
-          if (!activeTeams.some(at => at.id === t.id)) {
+          if (!activeTeams.some(at => at.id === t.id) && t.p2 && t.p2.trim() !== '') {
             s += '<option value="' + t.id + '"' + (t.id === selectedId ? ' selected' : '') + '>' + escapeHtml(t.name) + ' (Bench)</option>';
           }
         });
@@ -2897,8 +3430,7 @@
       if (!m) return;
 
       const base = getMatchupOverride(matchId, m).slice();
-      
-      // If a team is being assigned, ensure they are un-benched
+
       if (teamId) {
         state.teams = state.teams.map(t => t.id === teamId ? Object.assign({}, t, { onBench: false }) : t);
       }
@@ -2916,8 +3448,7 @@
 
     function sendTeamToBench(teamId) {
       if (!isAdminMode) return;
-      
-      // Remove from all matchups
+
       const matchups = Object.assign({}, state.matchups);
       Object.keys(matchups).forEach(k => {
         if (Array.isArray(matchups[k])) {
@@ -2926,7 +3457,6 @@
         }
       });
 
-      // Set onBench true
       const teams = state.teams.map(t => t.id === teamId ? Object.assign({}, t, { onBench: true }) : t);
 
       state = Object.assign({}, state, { teams: teams, matchups: matchups });
@@ -2936,7 +3466,7 @@
     }
 
     /* ==========================================================
-       12. ROOM / QR / RESET / DEMO
+12. ROOM / QR / RESET / DEMO
        ========================================================== */
     window.openRoomModal = function () {
       const m = document.getElementById('room-modal');
@@ -3070,10 +3600,16 @@
       setPendingTeamId(null);
       celebratedChampionId = null;
       lastBracketSize = 0;
+      // Preserve playedDevices and cocktailGames across bracket resets for tonight's tally
       publishState(Object.assign({}, state, {
-        teams: [], results: {}, history: [], matchTimers: {}, matchups: {}
+        teams: [],
+        results: {},
+        history: [],
+        matchTimers: {},
+        matchups: {},
+        currentFinalCrowned: false
       }));
-      showToast('Bracket cleared', 'info');
+      showToast('Bracket cleared — ready for next game!', 'info');
     };
 
     window.populateDemoTournament = function () {
@@ -3106,7 +3642,7 @@
     };
 
     /* ==========================================================
-       13. TOASTS + CONFETTI
+13. TOASTS + CONFETTI
        ========================================================== */
     window.showToast = function (msg, type) {
       type = type || 'info';
@@ -3197,7 +3733,7 @@
     }
 
     /* ==========================================================
-       14. ANIMATED SPACE BACKGROUND (cues + billiard balls)
+14. ANIMATED SPACE BACKGROUND (cues + billiard balls)
        ========================================================== */
     function initBackground() {
       const canvas = document.getElementById('bg-canvas');
@@ -3379,16 +3915,12 @@
     }
 
     /* ==========================================================
-       15. CLOCK + TIMERS
+15. HANOI CLOCK (ASIA/HO_CHI_MINH) + TIMERS
        ========================================================== */
     function updateClock() {
       const el = document.getElementById('real-time-clock');
       if (!el) return;
-      const d = new Date();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mm = String(d.getMinutes()).padStart(2, '0');
-      const ss = String(d.getSeconds()).padStart(2, '0');
-      el.textContent = hh + ':' + mm + ':' + ss;
+      el.textContent = getHanoiTimeString() + ' ICT';
     }
 
     function tickMatchTimers() {
@@ -3403,7 +3935,7 @@
     }
 
     /* ==========================================================
-       16. BOOT
+16. BOOT
        ========================================================== */
     function boot() {
       updateWorldTransform();
@@ -3453,6 +3985,7 @@
         });
         closeDrawer('create-team-drawer');
         closeDrawer('join-drawer');
+        closeChatDrawer();
       });
 
       updateAdminUI();
