@@ -186,13 +186,13 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.2</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.3</div>
     </div>
 
     <div class="mb-5">
       <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">4-Character Code</label>
       <div class="flex gap-2">
-        <input type="text" id="entry-code-input" maxlength="4" value="" placeholder="POOL" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
+        <input type="text" id="entry-code-input" maxlength="4" value="" placeholder="POOL" onkeydown="if(event.key==='Enter'){event.preventDefault();enterRoomFromGate();}" class="w-full h-13 py-3 px-4 rounded-2xl bg-[#07090F] border border-[#00F5D4]/45 focus:border-[#00F5D4] focus:outline-none font-mono font-extrabold text-2xl uppercase tracking-[0.28em] text-center text-[#00F5D4] placeholder:text-slate-700" />
         <button onclick="enterRoomFromGate()" class="px-6 rounded-2xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_24px_rgba(0,245,212,0.35)] hover:brightness-110 transition active:scale-95 shrink-0">
           WATCH / JOIN
         </button>
@@ -212,7 +212,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="mb-3">
         <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Custom Code (Optional)</label>
-        <input type="text" id="host-new-code" maxlength="4" placeholder="AUTO" class="w-full h-11 px-3 rounded-xl bg-[#101522] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-base uppercase tracking-[0.25em] text-center text-white placeholder:text-slate-600" />
+        <input type="text" id="host-new-code" maxlength="4" placeholder="AUTO" onkeydown="if(event.key==='Enter'){event.preventDefault();hostNewFromGate();}" class="w-full h-11 px-3 rounded-xl bg-[#101522] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-base uppercase tracking-[0.25em] text-center text-white placeholder:text-slate-600" />
       </div>
       <button onclick="hostNewFromGate()" class="w-full py-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-[#FFD166]/40 text-[#FFD166] font-display font-bold text-xs tracking-wide transition active:scale-95">
         + Create &amp; Enable Host Mode
@@ -247,33 +247,39 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <div class="flex items-center justify-between mb-4">
       <div>
         <h3 class="font-display font-extrabold text-xl text-white">Create a Team</h3>
-        <p class="text-xs text-slate-400 mt-0.5">Start a solo team and wait for a teammate.</p>
+        <p class="text-xs text-slate-400 mt-0.5">Register your duo or go solo to find a partner.</p>
       </div>
       <button onclick="closeCreateDrawer()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
 
     <form onsubmit="handleCreateTeam(event)" class="space-y-3">
       <div class="flex items-center gap-3">
-        <button type="button" id="emblem-cycle-btn" onclick="cycleEmblem()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-2xl shrink-0 active:scale-95 transition">🎱</button>
+        <button type="button" id="emblem-cycle-btn" onclick="cycleEmblem()" class="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-2xl shrink-0 active:scale-95 transition" title="Tap to change icon">🎱</button>
         <div class="flex-1">
           <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Team Name</label>
           <input type="text" id="create-team-name" maxlength="24" placeholder="e.g. Chalk Dirty" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
         </div>
       </div>
-      <div>
-        <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
-        <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Your Name (Captain)</label>
+          <input type="text" id="create-p1" maxlength="20" placeholder="First name" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" required />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-500 mb-1">Teammate (Optional)</label>
+          <input type="text" id="create-p2" maxlength="20" placeholder="Leave blank if solo" class="w-full h-11 px-3 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none text-sm text-white placeholder:text-slate-600" />
+        </div>
       </div>
 
       <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
         <div class="flex items-center gap-2 mb-1">
           <span class="text-amber-400 text-sm">🔔</span>
-          <span class="text-xs font-bold text-amber-300">I need a teammate</span>
+          <span class="text-xs font-bold text-amber-300">Solo or Duo</span>
         </div>
-        <p class="text-[11px] text-slate-300">Your team will be placed on the waitlist until someone requests to join.</p>
+        <p class="text-[11px] text-slate-300">Enter both names to enter the bracket right away, or leave teammate blank so another guest can request to join you.</p>
       </div>
 
-      <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Create &amp; Look for Teammate</button>
+      <button type="submit" class="w-full py-3.5 mt-2 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-extrabold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] active:scale-95 transition">Rack Up Team</button>
     </form>
   </div>
 </div>
@@ -302,7 +308,8 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 <div id="my-team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
     <h3 class="font-display font-extrabold text-xl text-white mb-2" id="my-team-title">My Team</h3>
-    <div id="my-team-details" class="text-sm text-slate-300 mb-5"></div>
+    <div id="my-team-details" class="text-sm text-slate-300 mb-4"></div>
+    <div id="my-team-actions" class="mb-3"></div>
     <button onclick="closeMyTeamModal()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition">Close</button>
   </div>
 </div>
@@ -403,7 +410,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.2</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.3</span>
       </div>
     </div>
   </div>
@@ -446,11 +453,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
     </button>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <span id="stat-players" title="Unique players who have ever played (per device)" class="px-1.5 py-0.5 rounded-md bg-[#00F5D4]/10 border border-[#00F5D4]/30 text-[#00F5D4] font-mono font-bold text-[10px] whitespace-nowrap">👥 0</span>
-      <span id="stat-games" title="Games played — cocktails served" class="px-1.5 py-0.5 rounded-md bg-[#FFD166]/10 border border-[#FFD166]/30 text-[#FFD166] font-mono font-bold text-[10px] whitespace-nowrap">🍸 0</span>
-    </div>
-
     <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
       <button id="undo-match-btn" onclick="undoLastMatch()" disabled class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 disabled:pointer-events-none text-white text-[10px] font-mono font-bold transition">
         ↩ UNDO
@@ -473,7 +475,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
       <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-emerald-500/25">
         <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center justify-between">
           <span>🎱 PLAYING NOW</span>
@@ -488,14 +490,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
           <span id="up-next-meta" class="text-slate-400">1 Table</span>
         </div>
         <div id="up-next-list" class="space-y-1.5 text-xs text-slate-300"></div>
-      </div>
-
-      <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-[#FFD166]/25">
-        <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[#FFD166] mb-1.5 flex items-center justify-between">
-          <span>🍸 COCKTAIL BOARD</span>
-          <span id="cocktail-meta" class="text-slate-400">0 games</span>
-        </div>
-        <div id="cocktail-list" class="space-y-1.5 text-xs text-slate-300"></div>
       </div>
     </div>
   </div>
@@ -556,7 +550,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <h3 class="font-display font-bold text-xl text-white mb-1">Host Verification</h3>
     <p class="text-xs text-slate-400 mb-5">Enter the 4-digit PIN to unlock Host Mode.</p>
 
-    <input type="password" id="host-pin-input" maxlength="4" placeholder="••••" class="w-full h-14 text-center text-3xl font-mono tracking-[0.5em] bg-[#07090F] border border-white/15 rounded-xl mb-5 focus:outline-none focus:border-[#FFD166] text-white placeholder:text-slate-700" />
+    <input type="password" id="host-pin-input" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyHostPin();}" class="w-full h-14 text-center text-3xl font-mono tracking-[0.5em] bg-[#07090F] border border-white/15 rounded-xl mb-5 focus:outline-none focus:border-[#FFD166] text-white placeholder:text-slate-700" />
 
     <div class="flex gap-2.5">
       <button onclick="closePinModal()" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm transition active:scale-95">Cancel</button>
@@ -617,13 +611,16 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     </div>
 
     <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
-      <p class="text-xs text-slate-400 mb-2">Only matches currently <strong class="text-[#00F5D4]">on the table</strong> can be decided. Queued/upcoming matches cannot be declared.</p>
+      <p class="text-xs text-slate-400 mb-2">Decide matches currently <strong class="text-[#00F5D4]">on the table</strong> or reset a completed match.</p>
       <div id="edit-matches-list" class="space-y-3"></div>
     </div>
 
     <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
       <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 mb-2">
-        <h4 class="text-xs font-bold text-[#FFD166] mb-1">🏋️ Bench / Reserve Teams</h4>
+        <div class="flex items-center justify-between mb-1">
+          <h4 class="text-xs font-bold text-[#FFD166]">🏋️ Bench / Reserve Teams</h4>
+          <button onclick="resetCustomMatchups()" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-slate-300 font-mono">Reset Auto-Seed</button>
+        </div>
         <p class="text-[10px] text-slate-400 mb-2">Teams waiting or removed from active matches. They are auto-promoted into the bracket whenever an active team is disqualified.</p>
         <div id="edit-bench-list" class="flex flex-wrap gap-2"></div>
       </div>
@@ -647,16 +644,21 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
       <div class="flex items-center justify-between gap-2">
         <span id="modal-current-code" class="font-mono font-extrabold text-3xl tracking-[0.22em] text-[#00F5D4] glow-cyan">POOL</span>
-        <button onclick="copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-semibold text-xs transition active:scale-95">
-          Copy Code
-        </button>
+        <div class="flex gap-1.5">
+          <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-semibold text-xs transition active:scale-95">
+            Copy Code
+          </button>
+          <button onclick="copyBaseWebsiteUrl()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-semibold text-xs transition active:scale-95">
+            Invite Link
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="mb-5">
       <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Join Another Code</label>
       <div class="flex gap-2">
-        <input type="text" id="join-code-input" maxlength="4" placeholder="e.g. ONE1" class="w-full h-11 px-4 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none font-mono font-bold text-lg uppercase tracking-widest text-white placeholder:text-slate-600" />
+        <input type="text" id="join-code-input" maxlength="4" placeholder="e.g. ONE1" onkeydown="if(event.key==='Enter'){event.preventDefault();switchToCode();}" class="w-full h-11 px-4 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#00F5D4] focus:outline-none font-mono font-bold text-lg uppercase tracking-widest text-white placeholder:text-slate-600" />
         <button onclick="switchToCode()" class="px-5 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition active:scale-95">
           Join
         </button>
@@ -666,7 +668,7 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
     <div class="border-t border-white/10 pt-5">
       <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2">Host New Tournament</label>
       <div class="mb-3">
-        <input type="text" id="new-room-code-custom" maxlength="4" placeholder="Custom Code (Optional — Auto)" class="w-full h-11 px-3.5 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-sm uppercase tracking-[0.22em] text-center text-white placeholder:text-slate-600" />
+        <input type="text" id="new-room-code-custom" maxlength="4" placeholder="Custom Code (Optional — Auto)" onkeydown="if(event.key==='Enter'){event.preventDefault();createNewRoom();}" class="w-full h-11 px-3.5 rounded-xl bg-[#07090F] border border-white/15 focus:border-[#FFD166] focus:outline-none font-mono font-bold text-sm uppercase tracking-[0.22em] text-center text-white placeholder:text-slate-600" />
       </div>
       <button onclick="createNewRoom()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm transition active:scale-95">
         + Host Fresh Tournament
@@ -793,6 +795,8 @@ let hasEnteredRoom = false;
 let actionPromptShown = false;
 let createDrawerCloseTimer = null;
 let joinDrawerCloseTimer = null;
+let pendingWinConfirm = null;
+let pendingWinTimer = null;
 
 /* ---------- tiny helpers ---------- */
 function escapeHtml(s) {
@@ -957,13 +961,25 @@ window.focusTier = function (roundIdx) {
     const usableW = Math.max(240, vw - 36);
     const usableH = Math.max(200, vh - topSafe - bottomSafe);
 
-    const targetW = target.offsetWidth || worldEl.offsetWidth;
-    const targetH = target.offsetHeight || 240;
-    const centerX = target.offsetLeft + targetW / 2;
-    const centerY = target.offsetTop + targetH / 2;
+    const scale = camZ || 1;
+    const worldRect = worldEl.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
 
-    const desiredZ = Math.max(MIN_ZOOM, Math.min(1.15, Math.min(usableW / targetW, usableH / targetH)));
-    animateCameraTo(vw / 2 - centerX * desiredZ, topSafe + usableH / 2 - centerY * desiredZ, desiredZ, 380);
+    const targetW = targetRect.width / scale;
+    const targetH = targetRect.height / scale;
+    if (!targetW || !targetH) return;
+
+    const centerX = ((targetRect.left + targetRect.width / 2) - worldRect.left) / scale;
+    const centerY = ((targetRect.top + targetRect.height / 2) - worldRect.top) / scale;
+
+    const desiredZ = Math.max(
+      MIN_ZOOM,
+      Math.min(1.2, Math.min((usableW * 0.92) / targetW, (usableH * 0.88) / targetH))
+    );
+
+    const nextCamX = vw / 2 - centerX * desiredZ;
+    const nextCamY = topSafe + usableH / 2 - centerY * desiredZ;
+    animateCameraTo(nextCamX, nextCamY, desiredZ, 380);
   });
 };
 
@@ -1524,10 +1540,16 @@ function getShortRoundLabel(roundIdx, totalRounds) {
   return 'Round ' + (roundIdx + 1);
 }
 
-function makeMatch(id, roundIdx, matchIdx, teamA, teamB) {
+function makeMatch(id, roundIdx, matchIdx, teamA, teamB, allowBye) {
   let winnerId = state.results[id] || null;
+  let isBye = false;
   if (winnerId && (!teamA || teamA.id !== winnerId) && (!teamB || teamB.id !== winnerId)) winnerId = null;
-  return { id: id, roundIdx: roundIdx, matchIdx: matchIdx, teamA: teamA, teamB: teamB, winnerId: winnerId };
+  if (!winnerId && allowBye && Boolean(teamA) !== Boolean(teamB)) {
+    const solo = teamA || teamB;
+    winnerId = solo.id;
+    isBye = true;
+  }
+  return { id: id, roundIdx: roundIdx, matchIdx: matchIdx, teamA: teamA, teamB: teamB, winnerId: winnerId, isBye: isBye };
 }
 
 function buildPyramidModel() {
@@ -1546,6 +1568,7 @@ function buildPyramidModel() {
   });
 
   const rounds = [];
+  const allowBye = count >= 2;
 
   const round0 = [];
   for (let m = 0; m < bracketSize / 2; m++) {
@@ -1559,7 +1582,7 @@ function buildPyramidModel() {
       teamB = activeTeams.find(function (t) { return t.id === md[1]; }) || null;
     }
 
-    round0.push(makeMatch(matchId, 0, m, teamA, teamB));
+    round0.push(makeMatch(matchId, 0, m, teamA, teamB, allowBye));
   }
   rounds.push(round0);
 
@@ -1571,7 +1594,7 @@ function buildPyramidModel() {
       const right = prev[m * 2 + 1];
       const teamA = left.winnerId ? (activeTeams.find(function (t) { return t.id === left.winnerId; }) || null) : null;
       const teamB = right.winnerId ? (activeTeams.find(function (t) { return t.id === right.winnerId; }) || null) : null;
-      curr.push(makeMatch('r' + r + '_m' + m, r, m, teamA, teamB));
+      curr.push(makeMatch('r' + r + '_m' + m, r, m, teamA, teamB, false));
     }
     rounds.push(curr);
   }
@@ -1595,17 +1618,6 @@ function computeSemiWinnerIds(rounds) {
   return set;
 }
 
-function pruneResults() {
-  let changed = false;
-  const rounds = buildPyramidModel().rounds;
-  rounds.forEach(function (round) {
-    round.forEach(function (m) {
-      if (state.results[m.id] && !m.winnerId) { delete state.results[m.id]; changed = true; }
-    });
-  });
-  return changed;
-}
-
 function computeMatchSchedule(rounds) {
   const scheduleMap = {};
   const playingNow = [];
@@ -1620,6 +1632,7 @@ function computeMatchSchedule(rounds) {
   for (let r = 0; r < totalRounds; r++) {
     for (let m = 0; m < rounds[r].length; m++) {
       const match = rounds[r][m];
+      if (match.isBye) { scheduleMap[match.id] = { status: 'bye' }; continue; }
       if (match.winnerId) { scheduleMap[match.id] = { status: 'complete' }; continue; }
       if (!match.teamA && !match.teamB && r === 0) { scheduleMap[match.id] = { status: 'open' }; continue; }
       undecidedQueue.push(match);
@@ -1656,7 +1669,7 @@ function computeMatchSchedule(rounds) {
 }
 
 /* ==========================================================
-   8. STATS
+   8. STATS (TRACKED SILENTLY IN BACKGROUND)
 ========================================================== */
 function ensureStats() {
   if (!state.stats) state.stats = { games: 0, wins: {}, players: {} };
@@ -1685,21 +1698,25 @@ function revertWinStats(entry) {
   }
 }
 
-function getPlayerCount() {
-  ensureStats();
-  return Object.keys(state.stats.players).length;
-}
-
-function getGameCount() {
-  ensureStats();
-  return state.stats.games || 0;
-}
-
 /* ==========================================================
-   9. DECLARING WINNERS
+   9. DECLARING WINNERS (TWO-TAP SAFE CONFIRMATION)
 ========================================================== */
+window.requestWinConfirm = function (matchId, teamId) {
+  if (pendingWinTimer) { clearTimeout(pendingWinTimer); pendingWinTimer = null; }
+  pendingWinConfirm = { matchId: matchId, teamId: teamId };
+  renderApp();
+  pendingWinTimer = setTimeout(function () {
+    pendingWinConfirm = null;
+    pendingWinTimer = null;
+    renderApp();
+  }, 3200);
+};
+
 window.declareWinner = function (matchId, teamId) {
   if (!hasEnteredRoom) return;
+
+  pendingWinConfirm = null;
+  if (pendingWinTimer) { clearTimeout(pendingWinTimer); pendingWinTimer = null; }
 
   const model = buildPyramidModel();
   const schedule = computeMatchSchedule(model.rounds);
@@ -1708,7 +1725,7 @@ window.declareWinner = function (matchId, teamId) {
   if (!info) { showToast('Match not found.', 'error'); return; }
 
   if (info.status !== 'playing') {
-    showToast('Only a match currently ON THE TABLE can be decided. Upcoming matches cannot be claimed.', 'error');
+    showToast('Only a match currently ON THE TABLE can be decided.', 'error');
     return;
   }
 
@@ -1789,8 +1806,9 @@ function renderTeamRow(match, team, info, ctx) {
   const isPlaying = info.status === 'playing';
 
   if (!team) {
+    const emptyLabel = match.isBye ? 'BYE' : 'TBD';
     return '<div class="flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px]">' +
-      '<span class="text-[11px] italic text-slate-500">TBD</span></div>';
+      '<span class="text-[11px] italic text-slate-500">' + emptyLabel + '</span></div>';
   }
 
   const isWinner = match.winnerId === team.id;
@@ -1799,6 +1817,7 @@ function renderTeamRow(match, team, info, ctx) {
   const isChampion = isWinner && fromTop === 0;
   const isSemiWinner = isWinner && fromTop === 1;
   const canWin = isPlaying && !match.winnerId && match.teamA && match.teamB;
+  const isConfirming = canWin && pendingWinConfirm && pendingWinConfirm.matchId === match.id && pendingWinConfirm.teamId === team.id;
 
   let cls = 'flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px] transition-colors ';
   if (isChampion) cls += 'team-champion ';
@@ -1813,10 +1832,16 @@ function renderTeamRow(match, team, info, ctx) {
   let badges = '';
   if (isChampion) badges += '<span class="' + badgeCls + '">FREE COCKTAILS 🍸</span>';
   else if (isSemiWinner) badges += '<span class="' + badgeCls + '">FREE BEERS 🍺</span>';
+  else if (match.isBye && isWinner) badges += '<span class="' + badgeCls + '">⚡ BYE</span>';
 
-  const winBtn = canWin
-    ? '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95">WIN</button>'
-    : '';
+  let winBtn = '';
+  if (canWin) {
+    if (isConfirming) {
+      winBtn = '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-emerald-400 text-[#07090F] text-[9px] font-black tracking-wide shadow-[0_0_12px_rgba(52,211,153,0.7)] transition active:scale-95">SURE? ✓</button>';
+    } else {
+      winBtn = '<button onclick="event.stopPropagation();requestWinConfirm(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95">WIN</button>';
+    }
+  }
 
   const xMark = isLoser ? '<span class="neon-red-x text-[11px] font-black shrink-0">✕</span>' : '';
 
@@ -1843,6 +1868,8 @@ function renderMatchCard(match, roundIdx, totalRounds, scheduleMap, ctx) {
   let badge;
   if (isPlaying) {
     badge = '<span class="text-emerald-300">🎱 TABLE ' + info.tableNum + ' · <span data-timer="' + match.id + '">00:00</span></span>';
+  } else if (info.status === 'bye') {
+    badge = '<span class="text-sky-300">⚡ AUTO-ADVANCE</span>';
   } else if (info.status === 'complete') {
     badge = '<span class="text-slate-400">✓ FINAL</span>';
   } else if (info.status === 'upcoming') {
@@ -1871,8 +1898,7 @@ function renderTiers(rounds, scheduleMap, ctx) {
   if (!container) return;
   const totalRounds = rounds.length;
 
-  // Reverse the rounds array so index 0 (earliest rounds) goes to the bottom
-  const reversedRounds = rounds.map((round, r) => ({ round, r })).reverse();
+  const reversedRounds = rounds.map(function (round, r) { return { round: round, r: r }; }).reverse();
 
   container.innerHTML = reversedRounds.map(function (item) {
     const round = item.round;
@@ -1921,8 +1947,9 @@ function drawPyramidConnectors(rounds) {
   svg.setAttribute('width', w);
   svg.setAttribute('height', h);
 
+  const totalRounds = rounds.length;
   let paths = '';
-  for (let r = 0; r < rounds.length - 1; r++) {
+  for (let r = 0; r < totalRounds - 1; r++) {
     for (let m = 0; m < rounds[r].length; m++) {
       const childEl = svg.parentNode.querySelector('[data-match="' + rounds[r][m].id + '"]');
       const parentEl = svg.parentNode.querySelector('[data-match="' + rounds[r + 1][Math.floor(m / 2)].id + '"]');
@@ -1931,8 +1958,6 @@ function drawPyramidConnectors(rounds) {
       const cr = childEl.getBoundingClientRect();
       const pr = parentEl.getBoundingClientRect();
 
-      // Inverted pyramid: child is below parent.
-      // Draw from top of child to bottom of parent.
       const x1 = (cr.left + cr.width / 2 - sr.left) / scale;
       const y1 = (cr.top - sr.top) / scale;
       const x2 = (pr.left + pr.width / 2 - sr.left) / scale;
@@ -1940,7 +1965,12 @@ function drawPyramidConnectors(rounds) {
       const midY = (y1 + y2) / 2;
 
       const won = rounds[r][m].winnerId;
-      const stroke = won ? 'rgba(0,245,212,0.45)' : 'rgba(255,255,255,0.14)';
+      const fromTop = totalRounds - 1 - r;
+      let stroke = 'rgba(255,255,255,0.14)';
+      if (won) {
+        if (fromTop === 1) stroke = 'rgba(122,184,0,0.55)';
+        else stroke = 'rgba(59,130,246,0.55)';
+      }
 
       paths += '<path d="M' + x1 + ' ' + y1 + ' C ' + x1 + ' ' + midY + ', ' + x2 + ' ' + midY + ', ' + x2 + ' ' + y2 +
         '" stroke="' + stroke + '" stroke-width="1.5" fill="none" />';
@@ -1950,7 +1980,7 @@ function drawPyramidConnectors(rounds) {
 }
 
 /* ==========================================================
-   11. RENDERING — HUD / PANELS / STATS
+   11. RENDERING — HUD / PANELS
 ========================================================== */
 window.toggleQueueExpanded = function () {
   isQueueExpanded = !isQueueExpanded;
@@ -1967,44 +1997,6 @@ window.setTableCount = function (count) {
   publishState(next);
   showToast('Updated to ' + count + ' pool table' + (count > 1 ? 's' : ''), 'info');
 };
-
-function renderStatsChips() {
-  const pEl = document.getElementById('stat-players');
-  const gEl = document.getElementById('stat-games');
-  if (pEl) pEl.textContent = '👥 ' + getPlayerCount();
-  if (gEl) gEl.textContent = '🍸 ' + getGameCount();
-}
-
-function renderCocktailBoard() {
-  const el = document.getElementById('cocktail-list');
-  const meta = document.getElementById('cocktail-meta');
-  if (!el) return;
-  ensureStats();
-
-  const totalGames = state.stats.games || 0;
-  if (meta) meta.textContent = totalGames + ' game' + (totalGames === 1 ? '' : 's');
-
-  const entries = Object.keys(state.stats.wins || {})
-    .map(function (id) { return { team: state.teams.find(function (t) { return t.id === id; }), count: state.stats.wins[id] }; })
-    .filter(function (e) { return e.team && e.count > 0; })
-    .sort(function (a, b) { return b.count - a.count; });
-
-  if (!entries.length) {
-    el.innerHTML = '<div class="text-[11px] text-slate-500 italic py-1">No cocktails poured yet</div>';
-    return;
-  }
-
-  el.innerHTML = entries.slice(0, 6).map(function (e, i) {
-    const glasses = '🍸'.repeat(Math.min(5, e.count)) + (e.count > 5 ? ' ×' + e.count : '');
-    return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#FFD166]/8 border border-[#FFD166]/20">' +
-      '<div class="flex items-center gap-1.5 min-w-0">' +
-        '<span class="font-mono text-[9px] text-[#FFD166] shrink-0">#' + (i + 1) + '</span>' +
-        '<span class="text-[11px] font-semibold text-white truncate">' + escapeHtml(e.team.name) + '</span>' +
-      '</div>' +
-      '<span class="text-[10px] shrink-0" title="' + e.count + ' wins">' + glasses + '</span>' +
-    '</div>';
-  }).join('');
-}
 
 function renderQueueHud(playingNow, upNext, champion) {
   const summaryEl = document.getElementById('queue-summary-text');
@@ -2219,8 +2211,6 @@ function renderApp() {
 
   renderQueueHud(playingNow, upNext, champion);
   renderFloatingPanels(playingNow, upNext);
-  renderStatsChips();
-  renderCocktailBoard();
 
   let timersAdded = false;
   if (isAdminMode) {
@@ -2259,7 +2249,7 @@ function renderApp() {
         '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-emerald-400/35">' +
           '<div class="text-3xl mb-2">✅</div>' +
           '<h3 class="font-display font-bold text-lg text-white mb-1">Team "' + escapeHtml(myTeamForMsg.name) + '" created!</h3>' +
-          '<p class="text-xs text-slate-400 leading-relaxed">Your duo needs a teammate before it can enter the bracket. Share the room code <span class="font-mono font-bold text-[#00F5D4]">' + escapeHtml(state.roomCode) + '</span> so a friend can join via "Join a Team", or add a teammate from the Host panel.</p>' +
+          '<p class="text-xs text-slate-400 leading-relaxed">Your duo needs a teammate before it can enter the bracket. Share the room code <span class="font-mono font-bold text-[#00F5D4]">' + escapeHtml(state.roomCode) + '</span> so a friend can join via "Join a Team", or tap "My Team" below to add your partner.</p>' +
         '</div>';
     } else {
       tiersContainer.innerHTML =
@@ -2371,10 +2361,12 @@ window.handleCreateTeam = function (event) {
 
   const nameEl = document.getElementById('create-team-name');
   const p1El = document.getElementById('create-p1');
+  const p2El = document.getElementById('create-p2');
   if (!nameEl || !p1El) return;
 
   const name = nameEl.value.trim();
   const p1 = p1El.value.trim();
+  const p2 = p2El ? p2El.value.trim() : '';
   if (!name || !p1) {
     showToast('Team name and your name are required', 'error');
     return;
@@ -2392,12 +2384,12 @@ window.handleCreateTeam = function (event) {
     name: name.slice(0, 24),
     emblem: EMBLEMS[selectedEmblemIdx],
     p1: p1.slice(0, 20),
-    p2: '',
+    p2: p2.slice(0, 20),
     deviceId: clientInstanceId,
     p2DeviceId: null,
     dq: false,
     onBench: false,
-    needsTeammate: true,
+    needsTeammate: !p2,
     requests: [],
     createdAt: Date.now()
   };
@@ -2406,10 +2398,14 @@ window.handleCreateTeam = function (event) {
   setMyTeamId(team.id);
   closeCreateDrawer();
   publishState(next);
-  showToast('Team "' + team.name + '" created — waiting for a teammate', 'success');
+  showToast(
+    p2 ? 'Team "' + team.name + '" is racked up and ready!' : 'Team "' + team.name + '" created — waiting for a teammate',
+    'success'
+  );
 
   nameEl.value = '';
   p1El.value = '';
+  if (p2El) p2El.value = '';
 };
 
 function openJoinDrawer() {
@@ -2557,26 +2553,66 @@ window.declineRequest = function (deviceId) {
   openRequestsModal();
 };
 
+window.addLocalPartnerToMyTeam = function () {
+  const myTeamId = getMyTeamId();
+  const input = document.getElementById('my-team-add-p2');
+  if (!input) return;
+  const p2 = input.value.trim().slice(0, 20);
+  if (!p2) { showToast('Enter your teammate\'s name', 'error'); return; }
+
+  const teams = state.teams.map(function (t) {
+    if (t.id !== myTeamId) return t;
+    return Object.assign({}, t, { p2: p2, needsTeammate: false, requests: [] });
+  });
+  publishState(Object.assign({}, state, { teams: teams }));
+  closeMyTeamModal();
+  showToast('Teammate added — your duo is in!', 'success');
+};
+
+window.leaveSoloTeam = function () {
+  const myTeamId = getMyTeamId();
+  const team = state.teams.find(function (t) { return t.id === myTeamId; });
+  if (!team) return;
+  const teams = state.teams.filter(function (t) { return t.id !== myTeamId; });
+  setMyTeamId(null);
+  closeMyTeamModal();
+  publishState(Object.assign({}, state, { teams: teams }));
+  showToast('Removed solo team', 'info');
+};
+
 window.openMyTeamModal = function () {
   const myTeamId = getMyTeamId();
   const team = state.teams.find(function (t) { return t.id === myTeamId; });
   const title = document.getElementById('my-team-title');
   const details = document.getElementById('my-team-details');
+  const actions = document.getElementById('my-team-actions');
 
   if (!team) {
     title.textContent = 'My Team';
     details.innerHTML = '<p class="text-slate-400">You are not on a team yet.</p>';
+    if (actions) actions.innerHTML = '';
   } else {
     title.textContent = team.emblem + ' ' + team.name;
-    const wins = (state.stats && state.stats.wins && state.stats.wins[team.id]) || 0;
     details.innerHTML =
       '<div class="space-y-1.5 text-left">' +
         '<div class="flex justify-between"><span class="text-slate-400">Captain</span><span class="text-white font-semibold">' + escapeHtml(team.p1 || '—') + '</span></div>' +
         '<div class="flex justify-between"><span class="text-slate-400">Teammate</span><span class="text-white font-semibold">' + (team.p2 ? escapeHtml(team.p2) : '<span class="text-amber-400">Looking…</span>') + '</span></div>' +
-        '<div class="flex justify-between"><span class="text-slate-400">Cocktails</span><span class="text-[#FFD166] font-semibold">' + '🍸'.repeat(Math.min(5, wins)) + (wins > 5 ? ' ×' + wins : '') + (wins === 0 ? '—' : '') + '</span></div>' +
         '<div class="flex justify-between"><span class="text-slate-400">Status</span><span class="' + (team.dq ? 'text-rose-400' : team.onBench ? 'text-amber-300' : 'text-emerald-300') + ' font-semibold">' +
-          (team.dq ? 'Disqualified' : team.onBench ? 'Bench' : 'Active') + '</span></div>' +
+          (team.dq ? 'Disqualified' : team.onBench ? 'Bench' : (!team.p2 ? 'Waiting for Partner' : 'Active')) + '</span></div>' +
       '</div>';
+
+    if (actions) {
+      if (!team.p2 && team.deviceId === clientInstanceId) {
+        actions.innerHTML =
+          '<div class="flex gap-1.5 mb-2">' +
+            '<input type="text" id="my-team-add-p2" maxlength="20" placeholder="Add teammate name..." class="flex-1 h-9 px-2.5 rounded-xl bg-[#07090F] border border-white/15 text-xs text-white focus:border-[#00F5D4] focus:outline-none" />' +
+            '<button onclick="addLocalPartnerToMyTeam()" class="px-3 h-9 rounded-xl bg-[#00F5D4]/20 border border-[#00F5D4]/45 text-[#00F5D4] text-xs font-bold">Add</button>' +
+          '</div>' +
+          '<button onclick="leaveSoloTeam()" class="w-full py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-semibold transition">Cancel Solo Team</button>';
+      } else {
+        actions.innerHTML = '';
+      }
+    }
   }
 
   const m = document.getElementById('my-team-modal');
@@ -2730,6 +2766,19 @@ function renderEditTeamsList() {
   }).join('');
 }
 
+window.resetSpecificMatch = function (matchId) {
+  if (!isAdminMode) return;
+  const results = Object.assign({}, state.results);
+  const timers = Object.assign({}, state.matchTimers);
+  delete results[matchId];
+  delete timers[matchId];
+
+  const history = state.history.filter(function (h) { return h.matchId !== matchId; });
+  celebratedChampionId = null;
+  publishState(Object.assign({}, state, { results: results, matchTimers: timers, history: history }));
+  showToast('Match result cleared', 'info');
+};
+
 function renderEditMatchesList() {
   const el = document.getElementById('edit-matches-list');
   if (!el) return;
@@ -2753,8 +2802,8 @@ function renderEditMatchesList() {
     rounds[r].forEach(function (m) {
       const info = schedule.scheduleMap[m.id] || { status: 'open' };
       const isPlaying = info.status === 'playing';
-      const nameA = m.teamA ? escapeHtml(m.teamA.name) : 'TBD';
-      const nameB = m.teamB ? escapeHtml(m.teamB.name) : 'TBD';
+      const nameA = m.teamA ? escapeHtml(m.teamA.name) : (m.isBye ? 'BYE' : 'TBD');
+      const nameB = m.teamB ? escapeHtml(m.teamB.name) : (m.isBye ? 'BYE' : 'TBD');
 
       let statusChip = '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">' + info.status.toUpperCase() + '</span>';
       if (isPlaying) statusChip = '<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">ON TABLE</span>';
@@ -2765,9 +2814,15 @@ function renderEditMatchesList() {
           '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamA.id + '\')" class="px-2 py-1 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/45 text-[#00F5D4] text-[10px] font-bold">' + nameA + '</button>' +
           '<button onclick="declareWinner(\'' + m.id + '\',\'' + m.teamB.id + '\')" class="px-2 py-1 rounded-lg bg-[#00F5D4]/15 border border-[#00F5D4]/45 text-[#00F5D4] text-[10px] font-bold">' + nameB + '</button>' +
         '</div>';
+      } else if (info.status === 'bye') {
+        const w = m.teamA || m.teamB;
+        actions = '<span class="text-[10px] text-sky-300 font-semibold">⚡ ' + escapeHtml(w ? w.name : 'BYE') + '</span>';
       } else if (info.status === 'complete') {
         const w = m.teamA && m.winnerId === m.teamA.id ? m.teamA : (m.teamB && m.winnerId === m.teamB.id ? m.teamB : null);
-        actions = '<span class="text-[10px] text-emerald-300 font-semibold">✓ ' + escapeHtml(w ? w.name : 'Decided') + '</span>';
+        actions = '<div class="flex items-center gap-2">' +
+          '<span class="text-[10px] text-emerald-300 font-semibold">✓ ' + escapeHtml(w ? w.name : 'Decided') + '</span>' +
+          '<button onclick="resetSpecificMatch(\'' + m.id + '\')" class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[9px] font-mono font-bold">Reset</button>' +
+        '</div>';
       }
 
       html += '<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#07090F] border border-white/10">' +
@@ -2784,6 +2839,13 @@ function renderEditMatchesList() {
 
   el.innerHTML = html;
 }
+
+window.resetCustomMatchups = function () {
+  if (!isAdminMode) return;
+  publishState(Object.assign({}, state, { matchups: {} }));
+  renderEditMatchupsList();
+  showToast('Matchups reset to auto-seed', 'info');
+};
 
 function renderEditMatchupsList() {
   const benchEl = document.getElementById('edit-bench-list');
@@ -3087,7 +3149,7 @@ window.closeQrModal = function () {
 window.copyBaseWebsiteUrl = function () {
   const url = getBaseWebsiteUrl() + '?room=' + encodeURIComponent(state.roomCode);
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(function () { showToast('Link copied', 'success'); })
+    navigator.clipboard.writeText(url).then(function () { showToast('Invite link copied', 'success'); })
       .catch(function () { showToast('Copy failed', 'error'); });
   } else {
     showToast(url, 'info');
@@ -3503,6 +3565,10 @@ function boot() {
   updateAdminUI();
   updateWorldTransform();
   initMqttClient();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { redrawConnectors(); });
+  }
 
   try {
     const params = new URLSearchParams(window.location.search);
