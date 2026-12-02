@@ -546,16 +546,16 @@ body.mode-pot .team-semi-winner .team-badge {
   </div>
 </header>
 
-<!-- QUEUE HUD (Expanded by default so Ongoing & Up Next matches are immediately visible) -->
+<!-- FOLDABLE QUEUE HUD -->
 <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/92 backdrop-blur-xl border-b border-white/10 transition-all">
   <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
-    <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
+    <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group" title="Fold or unfold Ongoing & Up Next matches">
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
         <span>LIVE TABLES &amp; QUEUE</span>
       </span>
       <span id="queue-summary-text" class="text-[11px] text-slate-300 truncate">Waiting for teams to rack up...</span>
-      <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▲</span>
+      <span id="queue-chevron" class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300 text-[10px] font-mono font-bold shrink-0 group-hover:text-white group-hover:bg-white/15 transition">▼ OPEN</span>
     </button>
 
     <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
@@ -574,7 +574,7 @@ body.mode-pot .team-semi-winner .team-badge {
     </div>
   </div>
 
-  <div id="queue-expanded-body" class="px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[38vh] overflow-y-auto">
+  <div id="queue-expanded-body" class="hidden px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[38vh] overflow-y-auto">
     <div id="mode-rules-strip" class="mb-2 px-3 py-1.5 rounded-xl bg-[#101522] border border-white/10 text-[11px] text-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
 
     <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
@@ -941,7 +941,7 @@ let state = EMPTY_STATE('POOL');
 
 let isAdminMode = false;
 let isHost = false;
-let isQueueExpanded = true;
+let isQueueExpanded = false;
 let activeTierFilter = -1;
 let celebratedChampionId = null;
 let lastBracketSize = 0;
@@ -1293,7 +1293,7 @@ window.adjustZoom = function (delta) {
 function getTopHudOffset() {
   const queueHud = document.getElementById('queue-hud');
   const zoomHud = document.getElementById('zoom-hud-bar');
-  const qBottom = queueHud ? queueHud.getBoundingClientRect().bottom : 140;
+  const qBottom = queueHud ? queueHud.getBoundingClientRect().bottom : 96;
   if (zoomHud) {
     zoomHud.style.top = (qBottom + 8) + 'px';
     return zoomHud.getBoundingClientRect().bottom + 14;
@@ -2443,8 +2443,8 @@ window.toggleQueueExpanded = function () {
   isQueueExpanded = !isQueueExpanded;
   const body = document.getElementById('queue-expanded-body');
   const chevron = document.getElementById('queue-chevron');
-  if (isQueueExpanded) { body.classList.remove('hidden'); chevron.textContent = '▲'; }
-  else { body.classList.add('hidden'); chevron.textContent = '▼'; }
+  if (isQueueExpanded) { body.classList.remove('hidden'); chevron.textContent = '▲ FOLD'; }
+  else { body.classList.add('hidden'); chevron.textContent = '▼ OPEN'; }
   requestAnimationFrame(function () { getTopHudOffset(); redrawConnectors(); });
 };
 
@@ -4172,6 +4172,11 @@ function tickMatchTimers() {
    22. BOOT
 ========================================================== */
 function boot() {
+  const queueBody = document.getElementById('queue-expanded-body');
+  const queueChevron = document.getElementById('queue-chevron');
+  if (queueBody) queueBody.classList.toggle('hidden', !isQueueExpanded);
+  if (queueChevron) queueChevron.textContent = isQueueExpanded ? '▲ FOLD' : '▼ OPEN';
+
   tickHanoiClock();
   setInterval(tickHanoiClock, 1000);
   setInterval(tickMatchTimers, 1000);
