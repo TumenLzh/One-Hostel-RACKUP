@@ -195,7 +195,7 @@ body.mode-pot .team-semi-winner .team-badge {
 
 <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
-<!-- HOST MODE PICKER MODAL (Shown right after creating a room as Host) -->
+<!-- HOST MODE PICKER MODAL -->
 <div id="mode-select-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/88 backdrop-blur-xl">
   <div class="w-full max-w-lg bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-[0_0_60px_rgba(0,245,212,0.18)] max-h-[92vh] overflow-y-auto">
     <div class="flex items-center justify-between gap-2 mb-3">
@@ -208,7 +208,6 @@ body.mode-pot .team-semi-winner .team-badge {
     <p class="text-xs text-slate-400 mb-5">Pick how tonight's rounds are settled. You can tweak the currency or buy-in later in Host Edit.</p>
 
     <div class="space-y-3 mb-5">
-      <!-- Mode 1: Standard Bar Tab & Booze -->
       <button type="button" id="mode-card-standard" onclick="selectModeChoice('standard')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border-2 border-[#00F5D4] shadow-[0_0_24px_rgba(0,245,212,0.18)] transition">
         <div class="flex items-center justify-between gap-2 mb-1">
           <span class="font-display font-extrabold text-base text-white">🍻 Bar Tab &amp; Booze</span>
@@ -224,7 +223,6 @@ body.mode-pot .team-semi-winner .team-badge {
         </div>
       </button>
 
-      <!-- Mode 2: Winner-Takes-All Pot -->
       <div id="mode-card-pot" onclick="selectModeChoice('pot')" class="w-full text-left p-4 rounded-2xl bg-[#07090F] border border-white/15 hover:border-purple-400/60 transition cursor-pointer">
         <div class="flex items-center justify-between gap-2 mb-1">
           <span class="font-display font-extrabold text-base text-white">💸 Winner-Takes-All Pot</span>
@@ -287,7 +285,7 @@ body.mode-pot .team-semi-winner .team-badge {
 
       <h1 class="font-display font-extrabold text-xl sm:text-2xl text-white">Enter Tournament Code</h1>
       <p class="text-xs text-slate-400 mt-1">Watch live matches, check wait times &amp; enter your doubles team.</p>
-      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.6</div>
+      <div class="text-[9px] font-mono text-slate-500 uppercase tracking-widest mt-2">by Ivan T. and Esther S. • build 1.7</div>
     </div>
 
     <div class="mb-5">
@@ -326,7 +324,7 @@ body.mode-pot .team-semi-winner .team-badge {
 <div id="action-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
     <h3 class="font-display font-extrabold text-xl text-white mb-1">Join the Action</h3>
-    <p id="action-mode-banner" class="text-[11px] font-mono text-[#00F5D4] mb-3">🍻 Bar Tab &amp; Booze • Semi = Free Beers • Champ = Cocktails</p>
+    <p id="action-mode-banner" class="text-[11px] font-mono text-[#00F5D4] mb-3">🍻 STANDARD • Semi = Free Beers • Champ = Cocktails</p>
     <p class="text-xs text-slate-400 mb-5">How would you like to participate tonight?</p>
 
     <div class="flex flex-col gap-2.5">
@@ -441,7 +439,7 @@ body.mode-pot .team-semi-winner .team-badge {
 
       <div id="queue-panel" class="floating-panel">
         <div class="floating-panel-header text-[#FFD166]">
-          <span>On Deck</span>
+          <span>On Deck &amp; Queue</span>
           <span id="queue-panel-count" class="text-slate-400">0</span>
         </div>
         <div id="queue-panel-body" class="floating-panel-body space-y-1.5"></div>
@@ -516,7 +514,7 @@ body.mode-pot .team-semi-winner .team-badge {
       </div>
       <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mt-0.5">
         <span id="tournament-subtitle" class="hidden sm:block text-[10px] text-slate-400 truncate">1he One Hostel Pool Tournament</span>
-        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.6</span>
+        <span class="text-[8px] sm:text-[9px] text-slate-500 font-mono tracking-wider">by Ivan T. and Esther S. • build 1.7</span>
       </div>
     </div>
   </div>
@@ -548,8 +546,8 @@ body.mode-pot .team-semi-winner .team-badge {
   </div>
 </header>
 
-<!-- QUEUE HUD -->
-<div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
+<!-- QUEUE HUD (Expanded by default so Ongoing & Up Next matches are immediately visible) -->
+<div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/92 backdrop-blur-xl border-b border-white/10 transition-all">
   <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
     <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
       <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-[10px] shrink-0">
@@ -557,7 +555,7 @@ body.mode-pot .team-semi-winner .team-badge {
         <span>LIVE TABLES &amp; QUEUE</span>
       </span>
       <span id="queue-summary-text" class="text-[11px] text-slate-300 truncate">Waiting for teams to rack up...</span>
-      <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
+      <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▲</span>
     </button>
 
     <div id="host-inline-actions" class="hidden flex items-center gap-1.5 shrink-0">
@@ -576,21 +574,22 @@ body.mode-pot .team-semi-winner .team-badge {
     </div>
   </div>
 
-  <div id="queue-expanded-body" class="hidden px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[42vh] overflow-y-auto">
-    <div id="mode-rules-strip" class="mb-2.5 px-3 py-2 rounded-xl bg-[#101522] border border-white/10 text-[11px] text-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
+  <div id="queue-expanded-body" class="px-3 sm:px-5 pb-3 pt-1 border-t border-white/5 max-h-[38vh] overflow-y-auto">
+    <div id="mode-rules-strip" class="mb-2 px-3 py-1.5 rounded-xl bg-[#101522] border border-white/10 text-[11px] text-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
 
-    <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2.5 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
+    <div id="host-schedule-controls" class="hidden flex flex-wrap items-center justify-between gap-2 mb-2 p-2 rounded-xl bg-[#101522] border border-[#00F5D4]/25 text-[11px]">
       <div class="flex items-center gap-1.5">
         <span class="font-mono text-slate-400 uppercase text-[10px]">Tables:</span>
         <button id="tbl-btn-1" onclick="setTableCount(1)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">1 Table</button>
         <button id="tbl-btn-2" onclick="setTableCount(2)" class="px-2 py-0.5 rounded-md font-mono font-bold text-[10px] transition">2 Tables</button>
       </div>
+      <div class="text-[10px] font-mono text-slate-400">Host quick actions active</div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
       <div class="p-2.5 rounded-xl bg-[#101522]/90 border border-emerald-500/25">
         <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 mb-1.5 flex items-center justify-between">
-          <span>🎱 PLAYING NOW</span>
+          <span>🎱 ONGOING MATCHES</span>
           <span id="playing-now-count" class="text-slate-400">0 active</span>
         </div>
         <div id="playing-now-list" class="space-y-1.5 text-xs text-slate-300"></div>
@@ -675,15 +674,15 @@ body.mode-pot .team-semi-winner .team-badge {
   </div>
 </div>
 
-<!-- HOST EDIT MODAL -->
+<!-- FULL HOST EDIT MODAL -->
 <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
     <div class="flex items-center justify-between mb-4">
       <div>
         <h3 class="font-display font-bold text-xl text-white flex items-center gap-2">
-          ⚙️ Bracket Management
+          ⚙️ Host Edit Toolkit
         </h3>
-        <p class="text-xs text-slate-400 mt-1">Edit teams, mode &amp; pot, assign from bench, or override matchups.</p>
+        <p class="text-xs text-slate-400 mt-1">Edit teams, players, emblems, DQ/bench, mode &amp; pot, matchups, or override results.</p>
       </div>
       <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-slate-400 hover:text-white">✕</button>
     </div>
@@ -694,20 +693,28 @@ body.mode-pot .team-semi-winner .team-badge {
       <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups &amp; Bench</button>
     </div>
 
-    <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-2">
+    <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-3">
       <div id="edit-teams-list" class="space-y-2"></div>
 
-      <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
-        <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team manually</div>
+      <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
+        <div class="text-xs font-bold text-[#00F5D4] mb-2">Add New Team Manually</div>
         <div class="flex flex-col sm:flex-row gap-2 mb-2">
-          <input type="text" id="add-team-name" placeholder="Team Name" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-          <input type="text" id="add-team-p1" placeholder="Player 1" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
-          <input type="text" id="add-team-p2" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <input type="text" id="add-team-name" maxlength="24" placeholder="Team Name" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <input type="text" id="add-team-p1" maxlength="20" placeholder="Player 1" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <input type="text" id="add-team-p2" maxlength="20" placeholder="Player 2" class="w-full sm:w-1/3 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
         </div>
         <button onclick="adminAddTeam()" class="w-full py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">+ Add Team</button>
       </div>
 
-      <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-purple-400/25">
+      <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
+        <div class="text-xs font-bold text-[#00F5D4] mb-2">Tournament Title</div>
+        <div class="flex gap-2">
+          <input type="text" id="edit-tournament-title" maxlength="60" placeholder="1he One Hostel Pool Tournament" class="flex-1 h-9 px-2.5 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
+          <button onclick="saveTournamentTitle()" class="px-3 py-2 rounded-lg bg-[#00F5D4]/20 hover:bg-[#00F5D4]/30 text-[#00F5D4] font-bold text-xs border border-[#00F5D4]/40 transition">Save Title</button>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[#07090F] border border-purple-400/25">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-purple-300">Tournament Mode &amp; Pot Buy-In</span>
           <button onclick="openModeSelectModal()" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-mono font-bold">Open Mode Picker</button>
@@ -723,7 +730,7 @@ body.mode-pot .team-semi-winner .team-badge {
         </div>
       </div>
 
-      <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
+      <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
         <div class="text-xs font-bold text-[#FFD166] mb-2">Bracket Size Limit</div>
         <select id="bracket-size-select" onchange="changeBracketSize(this.value)" class="w-full h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white">
           <option value="4">Max 4 Teams</option>
@@ -734,8 +741,8 @@ body.mode-pot .team-semi-winner .team-badge {
         <p class="text-[10px] text-slate-400 mt-1">Excess teams are automatically sent to the bench and auto-promoted when a team is disqualified.</p>
       </div>
 
-      <div class="mt-4 p-3 rounded-xl bg-[#07090F] border border-white/10">
-        <div class="text-xs font-bold text-[#FFD166] mb-2">Host Settings</div>
+      <div class="p-3 rounded-xl bg-[#07090F] border border-white/10">
+        <div class="text-xs font-bold text-[#FFD166] mb-2">Host PIN</div>
         <div class="flex gap-2">
           <input type="text" id="new-host-pin" maxlength="4" placeholder="New 4-digit PIN" class="flex-1 h-9 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />
           <button onclick="updateHostPin()" class="px-3 py-2 rounded-lg bg-[#FFD166]/20 text-[#FFD166] font-bold text-xs border border-[#FFD166]/40 transition">Update PIN</button>
@@ -759,7 +766,6 @@ body.mode-pot .team-semi-winner .team-badge {
       </div>
       <div id="edit-matchups-list" class="space-y-3"></div>
     </div>
-
   </div>
 </div>
 
@@ -915,8 +921,8 @@ const EMPTY_STATE = function (code) {
   return {
     roomCode: code || 'POOL',
     title: '1he One Hostel Pool Tournament',
-    gameMode: 'standard', // 'standard' ("Bar Tab & Booze") | 'pot' ("Winner-Takes-All Pot")
-    potCurrency: 'VND',  // 'VND' | '$' | '€'
+    gameMode: 'standard',
+    potCurrency: 'VND',
     potBuyIn: '0 VND',
     tableCount: 1,
     teams: [],
@@ -935,7 +941,7 @@ let state = EMPTY_STATE('POOL');
 
 let isAdminMode = false;
 let isHost = false;
-let isQueueExpanded = false;
+let isQueueExpanded = true;
 let activeTierFilter = -1;
 let celebratedChampionId = null;
 let lastBracketSize = 0;
@@ -977,7 +983,6 @@ function deviceHasTeam() {
   return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
 }
 
-/* Smooth 0-editing helpers: typing a digit over '0' replaces '0' immediately */
 window.prepareZeroInput = function (input) {
   if (!input) return;
   if (String(input.value).trim() === '0') {
@@ -1206,6 +1211,15 @@ window.saveEditPotBuyin = function () {
   showToast('Pot buy-in set to ' + val, 'success');
 };
 
+window.saveTournamentTitle = function () {
+  if (!isAdminMode) return;
+  const inp = document.getElementById('edit-tournament-title');
+  if (!inp) return;
+  const nextTitle = inp.value.trim().slice(0, 60) || '1he One Hostel Pool Tournament';
+  publishState(Object.assign({}, state, { title: nextTitle }));
+  showToast('Tournament title updated', 'success');
+};
+
 /* ==========================================================
    3. CAMERA
 ========================================================== */
@@ -1279,7 +1293,7 @@ window.adjustZoom = function (delta) {
 function getTopHudOffset() {
   const queueHud = document.getElementById('queue-hud');
   const zoomHud = document.getElementById('zoom-hud-bar');
-  const qBottom = queueHud ? queueHud.getBoundingClientRect().bottom : 92;
+  const qBottom = queueHud ? queueHud.getBoundingClientRect().bottom : 140;
   if (zoomHud) {
     zoomHud.style.top = (qBottom + 8) + 'px';
     return zoomHud.getBoundingClientRect().bottom + 14;
@@ -1702,7 +1716,7 @@ function initMqttClient() {
           saveCachedRoom(state);
           renderApp();
         }
-      } catch (err) { /* ignore malformed payloads */ }
+      } catch (err) {}
     });
   } catch (e) {
     setConnectionStatus('offline');
@@ -2460,7 +2474,7 @@ function renderQueueHud(playingNow, upNext, champion) {
   });
 
   if (playingCountEl) playingCountEl.textContent = playingNow.length + ' active';
-  if (upNextMetaEl) upNextMetaEl.textContent = tables + ' Table' + (tables > 1 ? 's' : '');
+  if (upNextMetaEl) upNextMetaEl.textContent = upNext.length + ' queued · ' + tables + ' Table' + (tables > 1 ? 's' : '');
 
   if (summaryEl) {
     if (champion) {
@@ -2471,7 +2485,7 @@ function renderQueueHud(playingNow, upNext, champion) {
       const first = playingNow[0].match;
       const extra = playingNow.length > 1 ? ' (+' + (playingNow.length - 1) + ' more)' : '';
       summaryEl.innerHTML = '<strong class="text-white">' + escapeHtml(first.teamA.name) + '</strong> vs <strong class="text-white">' +
-        escapeHtml(first.teamB.name) + '</strong>' + extra + ' · <span class="text-[#00F5D4]">' + upNext.length + ' queued</span>';
+        escapeHtml(first.teamB.name) + '</strong>' + extra + ' · <span class="text-[#00F5D4]">' + upNext.length + ' up next</span>';
     } else if (getActiveTeams().length === 1) {
       summaryEl.textContent = '1 team active — waiting for a 2nd team to start!';
     } else {
@@ -2503,13 +2517,16 @@ function renderQueueHud(playingNow, upNext, champion) {
     if (upNext.length === 0) {
       upNextListEl.innerHTML = '<div class="text-[11px] text-slate-500 italic py-1">No queued matches</div>';
     } else {
-      upNextListEl.innerHTML = upNext.slice(0, 6).map(function (item) {
+      upNextListEl.innerHTML = upNext.slice(0, 6).map(function (item, idx) {
         const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : '<span class="italic text-slate-500">TBD</span>';
         const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : '<span class="italic text-slate-500">TBD</span>';
         return '<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-white/5">' +
-          '<div class="truncate"><span class="font-medium text-slate-200">' + nameA + '</span>' +
+          '<div class="truncate"><span class="font-mono text-[10px] text-[#FFD166] mr-1.5">#' + (idx + 1) + '</span>' +
+          '<span class="font-medium text-slate-200">' + nameA + '</span>' +
           '<span class="text-slate-500 mx-1">vs</span>' +
-          '<span class="font-medium text-slate-200">' + nameB + '</span></div></div>';
+          '<span class="font-medium text-slate-200">' + nameB + '</span></div>' +
+          '<span class="text-[9px] font-mono uppercase text-slate-400 shrink-0">' + escapeHtml(item.roundLabel) + '</span>' +
+        '</div>';
       }).join('');
     }
   }
@@ -2552,19 +2569,23 @@ function renderFloatingPanels(playingNow, upNext) {
   const queuePanelBody = document.getElementById('queue-panel-body');
   const queueCount = document.getElementById('queue-panel-count');
 
-  if (queueCount) queueCount.textContent = upNext.length;
+  const combinedQueueCount = playingNow.length + upNext.length;
+  if (queueCount) queueCount.textContent = String(combinedQueueCount);
   if (queuePanelBody) {
-    if (upNext.length === 0) {
-      queuePanelBody.innerHTML = '<div class="text-[10px] text-slate-500 italic text-center py-2">Queue empty</div>';
-    } else {
-      queuePanelBody.innerHTML = upNext.slice(0, 8).map(function (item) {
-        const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : 'TBD';
-        const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : 'TBD';
-        return '<div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-white/[0.03] border border-white/5">' +
-          '<div class="text-[9px] font-mono text-amber-300 uppercase">' + escapeHtml(item.roundLabel) + '</div>' +
-          '<div class="text-[11px] text-white truncate">' + nameA + ' <span class="text-slate-500">vs</span> ' + nameB + '</div></div>';
-      }).join('');
-    }
+    let itemsHtml = '';
+    playingNow.forEach(function (item) {
+      itemsHtml += '<div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25">' +
+        '<div class="text-[9px] font-mono text-emerald-300 uppercase">🎱 TABLE ' + item.tableNum + ' · ' + escapeHtml(item.roundLabel) + '</div>' +
+        '<div class="text-[11px] text-white font-semibold truncate">' + escapeHtml(item.match.teamA.name) + ' <span class="text-slate-400">vs</span> ' + escapeHtml(item.match.teamB.name) + '</div></div>';
+    });
+    upNext.slice(0, 8).forEach(function (item, idx) {
+      const nameA = item.match.teamA ? escapeHtml(item.match.teamA.name) : 'TBD';
+      const nameB = item.match.teamB ? escapeHtml(item.match.teamB.name) : 'TBD';
+      itemsHtml += '<div class="flex flex-col gap-0.5 p-1.5 rounded-lg bg-white/[0.03] border border-white/5">' +
+        '<div class="text-[9px] font-mono text-amber-300 uppercase">⏱ NEXT #' + (idx + 1) + ' · ' + escapeHtml(item.roundLabel) + '</div>' +
+        '<div class="text-[11px] text-white truncate">' + nameA + ' <span class="text-slate-500">vs</span> ' + nameB + '</div></div>';
+    });
+    queuePanelBody.innerHTML = itemsHtml || '<div class="text-[10px] text-slate-500 italic text-center py-2">Queue empty</div>';
   }
 }
 
@@ -3135,7 +3156,7 @@ function updateAdminUI() {
 }
 
 /* ==========================================================
-   15. HOST EDIT MODAL
+   15. HOST EDIT MODAL (INLINE TEAM EDITOR + FULL TOOLKIT)
 ========================================================== */
 function isEditModalOpen() {
   const m = document.getElementById('edit-teams-modal');
@@ -3149,6 +3170,9 @@ window.openEditModal = function () {
   m.classList.add('flex');
   const sel = document.getElementById('bracket-size-select');
   if (sel) sel.value = String(state.bracketSize || 8);
+
+  const titleInp = document.getElementById('edit-tournament-title');
+  if (titleInp) titleInp.value = state.title || '1he One Hostel Pool Tournament';
 
   const parsed = parseBuyInAmount(state.potBuyIn || '0 VND', state.potCurrency || 'VND');
   const currSel = document.getElementById('edit-pot-currency');
@@ -3185,6 +3209,48 @@ window.switchEditTab = function (tab) {
   if (tab === 'matchups') renderEditMatchupsList();
 };
 
+window.adminCycleTeamEmblem = function (teamId) {
+  if (!isAdminMode) return;
+  const teams = state.teams.map(function (t) {
+    if (t.id !== teamId) return t;
+    const idx = EMBLEMS.indexOf(t.emblem || '🎱');
+    const nextEmblem = EMBLEMS[(idx + 1) % EMBLEMS.length];
+    return Object.assign({}, t, { emblem: nextEmblem });
+  });
+  publishState(Object.assign({}, state, { teams: teams }));
+};
+
+window.adminUpdateTeamFields = function (teamId) {
+  if (!isAdminMode) return;
+  const nameEl = document.getElementById('edit-tname-' + teamId);
+  const p1El = document.getElementById('edit-tp1-' + teamId);
+  const p2El = document.getElementById('edit-tp2-' + teamId);
+  if (!nameEl || !p1El || !p2El) return;
+
+  const newName = nameEl.value.trim().slice(0, 24);
+  const newP1 = p1El.value.trim().slice(0, 20);
+  const newP2 = p2El.value.trim().slice(0, 20);
+  if (!newName || !newP1) {
+    showToast('Team name and Player 1 are required', 'error');
+    return;
+  }
+
+  const hasP2 = Boolean(newP2);
+  const teams = state.teams.map(function (t) {
+    if (t.id !== teamId) return t;
+    return Object.assign({}, t, {
+      name: newName,
+      p1: newP1,
+      p2: newP2,
+      needsTeammate: !hasP2,
+      onBench: !hasP2 ? true : t.onBench
+    });
+  });
+
+  publishState(Object.assign({}, state, { teams: teams }));
+  showToast('Updated "' + newName + '"', 'success');
+};
+
 function renderEditTeamsList() {
   const el = document.getElementById('edit-teams-list');
   if (!el) return;
@@ -3197,26 +3263,30 @@ function renderEditTeamsList() {
   el.innerHTML = state.teams.map(function (t) {
     const active = getActiveTeams().some(function (x) { return x.id === t.id; });
     const hasPartner = Boolean(t.p2 && t.p2.trim() !== '');
-    return '<div class="flex flex-wrap items-center gap-2 p-2 rounded-xl bg-[#07090F] border ' + (t.dq ? 'border-rose-500/40' : 'border-white/10') + '">' +
-      '<div class="flex items-center gap-2 min-w-0 flex-1">' +
-        '<span class="text-lg">' + escapeHtml(t.emblem || '🎱') + '</span>' +
-        '<div class="min-w-0">' +
-          '<div class="text-xs font-bold text-white truncate ' + (t.dq ? 'line-through opacity-60' : '') + '">' + escapeHtml(t.name) + '</div>' +
-          '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.p1 || '?') +
-            (hasPartner ? ' &amp; ' + escapeHtml(t.p2) : ' <span class="text-amber-400">(needs teammate)</span>') +
-            ' · <span class="' + (active ? 'text-emerald-400' : 'text-amber-300') + '">' + (active ? 'In bracket' : 'Bench') + '</span>' +
-          '</div>' +
+    return '<div class="p-2.5 rounded-xl bg-[#07090F] border ' + (t.dq ? 'border-rose-500/40' : 'border-white/10') + ' space-y-2">' +
+      '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<div class="flex items-center gap-2 min-w-0">' +
+          '<button type="button" onclick="adminCycleTeamEmblem(\'' + t.id + '\')" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-base shrink-0" title="Cycle icon">' + escapeHtml(t.emblem || '🎱') + '</button>' +
+          '<span class="text-[10px] font-mono ' + (active ? 'text-emerald-400' : 'text-amber-300') + '">' +
+            (t.dq ? 'DQ' : (active ? '● IN BRACKET' : '● BENCH')) +
+          '</span>' +
+        '</div>' +
+        '<div class="flex items-center gap-1 shrink-0">' +
+          '<button onclick="toggleTeamDq(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold ' +
+            (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40') + '">' +
+            (t.dq ? 'REINSTATE' : 'DQ') + '</button>' +
+          (hasPartner
+            ? '<button onclick="toggleBench(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">' +
+                (t.onBench ? 'ACTIVATE' : 'BENCH') + '</button>'
+            : '') +
+          '<button onclick="removeTeam(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10">✕</button>' +
         '</div>' +
       '</div>' +
-      '<div class="flex items-center gap-1 shrink-0">' +
-        '<button onclick="toggleTeamDq(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold ' +
-          (t.dq ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40') + '">' +
-          (t.dq ? 'REINSTATE' : 'DQ') + '</button>' +
-        (hasPartner
-          ? '<button onclick="toggleBench(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/40">' +
-              (t.onBench ? 'ACTIVATE' : 'BENCH') + '</button>'
-          : '') +
-        '<button onclick="removeTeam(\'' + t.id + '\')" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-white/5 text-slate-300 border border-white/10">✕</button>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-4 gap-1.5">' +
+        '<input id="edit-tname-' + t.id + '" type="text" maxlength="24" value="' + escapeHtml(t.name) + '" placeholder="Team Name" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
+        '<input id="edit-tp1-' + t.id + '" type="text" maxlength="20" value="' + escapeHtml(t.p1 || '') + '" placeholder="Player 1" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
+        '<input id="edit-tp2-' + t.id + '" type="text" maxlength="20" value="' + escapeHtml(t.p2 || '') + '" placeholder="Player 2" class="h-8 px-2 rounded-lg bg-[#101522] border border-white/15 text-xs text-white" />' +
+        '<button onclick="adminUpdateTeamFields(\'' + t.id + '\')" class="h-8 px-2 rounded-lg bg-[#00F5D4]/15 hover:bg-[#00F5D4]/25 border border-[#00F5D4]/40 text-[#00F5D4] font-bold text-[10px]">Save</button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -3538,6 +3608,7 @@ window.confirmResetBracket = function () {
   fresh.gameMode = state.gameMode;
   fresh.potCurrency = state.potCurrency;
   fresh.potBuyIn = state.potBuyIn;
+  fresh.title = state.title;
   fresh.updatedAt = Date.now();
   celebratedChampionId = null;
   closeResetConfirm();
