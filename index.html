@@ -109,15 +109,19 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 }
 
 .team-winner {
-  background: rgba(0,245,212,0.12) !important;
-  border-left-color: rgba(0,245,212,0.85) !important;
+  background: linear-gradient(90deg, rgba(59,130,246,0.28), rgba(59,130,246,0.06)) !important;
+  border-left-color: #3B82F6 !important;
+  box-shadow: inset 0 0 18px rgba(59,130,246,0.18), 0 0 12px rgba(59,130,246,0.16);
 }
+.team-winner .team-name { color: #60A5FA !important; }
+
 .team-champion {
-  background: linear-gradient(135deg, rgba(255,209,102,0.20), rgba(255,209,102,0.06)) !important;
+  background: linear-gradient(135deg, rgba(255,209,102,0.24), rgba(255,209,102,0.06)) !important;
   border-left-color: rgba(255,209,102,0.95) !important;
-  box-shadow: inset 0 0 22px rgba(255,209,102,0.18);
+  box-shadow: inset 0 0 22px rgba(255,209,102,0.20), 0 0 14px rgba(255,209,102,0.18);
 }
 .team-champion .team-name { color: #FFD166 !important; }
+.team-champion .team-badge { background: rgba(255,209,102,0.22); color: #FFD166; border-color: rgba(255,209,102,0.55); }
 
 .team-semi-winner {
   background: linear-gradient(90deg, rgba(122,184,0,0.30), rgba(122,184,0,0.05)) !important;
@@ -1791,8 +1795,9 @@ function renderTeamRow(match, team, info, ctx) {
 
   const isWinner = match.winnerId === team.id;
   const isLoser = !!match.winnerId && !isWinner;
-  const isChampion = ctx.champion && ctx.champion.id === team.id;
-  const isSemiWinner = ctx.semiWinnerIds.has(team.id);
+  const fromTop = (ctx.totalRounds || 1) - 1 - match.roundIdx;
+  const isChampion = isWinner && fromTop === 0;
+  const isSemiWinner = isWinner && fromTop === 1;
   const canWin = isPlaying && !match.winnerId && match.teamA && match.teamB;
 
   let cls = 'flex items-center justify-between gap-2 px-2.5 py-2 border-l-[3px] border-transparent min-h-[44px] transition-colors ';
@@ -1806,8 +1811,8 @@ function renderTeamRow(match, team, info, ctx) {
   const badgeCls = 'team-badge text-[8px] font-mono px-1 py-0.5 rounded border border-white/10 bg-white/5 text-slate-400 shrink-0';
 
   let badges = '';
-  if (isChampion) badges += '<span class="' + badgeCls + '">👑 CHAMP</span>';
-  else if (isSemiWinner) badges += '<span class="' + badgeCls + '">🍺 SF WIN</span>';
+  if (isChampion) badges += '<span class="' + badgeCls + '">FREE COCKTAILS 🍸</span>';
+  else if (isSemiWinner) badges += '<span class="' + badgeCls + '">FREE BEERS 🍺</span>';
 
   const winBtn = canWin
     ? '<button onclick="event.stopPropagation();declareWinner(\'' + match.id + '\',\'' + team.id + '\')" class="shrink-0 px-1.5 py-0.5 rounded-md bg-[#00F5D4]/20 hover:bg-[#00F5D4]/35 border border-[#00F5D4]/55 text-[#00F5D4] text-[9px] font-extrabold tracking-wide transition active:scale-95">WIN</button>'
@@ -2270,7 +2275,7 @@ function renderApp() {
   }
 
   renderTierPills(rounds);
-  renderTiers(rounds, scheduleMap, { champion: champion, semiWinnerIds: semiWinnerIds });
+  renderTiers(rounds, scheduleMap, { champion: champion, semiWinnerIds: semiWinnerIds, totalRounds: rounds.length });
 
   if (lastBracketSize !== model.bracketSize) {
     lastBracketSize = model.bracketSize;
