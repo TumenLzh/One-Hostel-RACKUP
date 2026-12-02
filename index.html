@@ -22,10 +22,8 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 .font-display { font-family: 'Outfit', system-ui, sans-serif; }
 .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-/* ---- ANIMATED SPACE BACKGROUND (cues + billiard balls) ---- */
 #bg-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-/* ---- SPATIAL STAGE ---- */
 #stage { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: none; z-index: 1; }
 #stage.is-panning { cursor: grabbing; }
 
@@ -56,7 +54,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   align-items: center; gap: 56px; z-index: 1; padding: 20px 60px;
 }
 
-/* ---- FLOATING PANELS ---- */
 .floating-panel {
   position: absolute; width: 260px;
   background: rgba(16, 21, 34, 0.85);
@@ -77,13 +74,11 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 .floating-panel-body::-webkit-scrollbar { width: 4px; }
 .floating-panel-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
 
-/* Desktop Layout */
 @media (min-width: 1024px) {
   #team-panel { left: -300px; top: 20px; }
   #queue-panel { right: -300px; top: 20px; }
 }
 
-/* Mobile Layout - Stack them vertically */
 @media (max-width: 1023px) {
   #pyramid-stage { display: flex; flex-direction: column; align-items: center; }
   #team-panel, #queue-panel {
@@ -95,7 +90,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   #bracket-connectors { display: none; }
 }
 
-/* ---- GLASS CARDS & MATCH STATES ---- */
 .glass-card {
   background: rgba(16, 21, 34, 0.84);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -125,7 +119,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 }
 .team-champion .team-name { color: #FFD166 !important; }
 
-/* ---- TUBORG BEER BOTTLE GREEN : SEMI-FINAL WINNERS ---- */
 .team-semi-winner {
   background: linear-gradient(90deg, rgba(122,184,0,0.30), rgba(122,184,0,0.05)) !important;
   border-left-color: #7AB800 !important;
@@ -154,13 +147,11 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   50% { box-shadow: 0 0 0 14px rgba(0,245,212,0); }
 }
 
-/* ---- UTILITIES ---- */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
 #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
 
-/* ---- CHAT ---- */
 .chat-msg { word-break: break-word; }
 .chat-bubble { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.06); }
 .chat-bubble.me { background: rgba(0,245,212,0.10); border-color: rgba(0,245,212,0.28); }
@@ -170,13 +161,10 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 </head>
 <body class="antialiased">
 
-<!-- ANIMATED SPACE BACKGROUND -->
 <canvas id="bg-canvas"></canvas>
 
-<!-- Toast Notification Container -->
 <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
 
-<!-- CODE-BASED ENTRY OVERLAY -->
 <div id="entry-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07090F]/95 backdrop-blur-xl">
   <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_60px_rgba(0,245,212,0.16)]">
     <div class="flex flex-col items-center text-center mb-6">
@@ -229,7 +217,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- ACTION MODAL (Watch / Create / Join) -->
 <div id="action-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
     <h3 class="font-display font-extrabold text-xl text-white mb-2">Join the Action</h3>
@@ -249,7 +236,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- CREATE TEAM DRAWER -->
 <div id="create-team-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeCreateDrawer()"></div>
   <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
@@ -288,7 +274,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- JOIN TEAM DRAWER -->
 <div id="join-drawer" class="fixed inset-0 z-40 hidden">
   <div class="drawer-backdrop absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity duration-300 opacity-0" onclick="closeJoinDrawer()"></div>
   <div class="drawer-panel absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-[#101522] border-t border-l border-r border-white/15 rounded-t-3xl p-6 pb-8 transition-transform duration-300 translate-y-full max-h-[90vh] overflow-y-auto">
@@ -310,7 +295,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- MY TEAM MODAL -->
 <div id="my-team-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl text-center">
     <h3 class="font-display font-extrabold text-xl text-white mb-2" id="my-team-title">My Team</h3>
@@ -319,7 +303,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- REQUESTS MODAL -->
 <div id="requests-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
@@ -330,13 +313,11 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- FULL-BLEED 2D SPATIAL CANVAS -->
 <div id="stage">
   <div id="spatial-grid"></div>
   <div id="world">
     <div id="pyramid-stage">
 
-      <!-- Floating Panel: Teams (Left) -->
       <div id="team-panel" class="floating-panel">
         <div class="floating-panel-header text-[#00F5D4]">
           <span>Rostered Teams</span>
@@ -345,7 +326,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
         <div id="team-panel-body" class="floating-panel-body space-y-1.5"></div>
       </div>
 
-      <!-- Floating Panel: Viewer Queue (Right) -->
       <div id="queue-panel" class="floating-panel">
         <div class="floating-panel-header text-[#FFD166]">
           <span>On Deck</span>
@@ -361,7 +341,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
 </div>
 <canvas id="confetti-canvas"></canvas>
 
-<!-- LOADING OVERLAY -->
 <div id="loading-state" class="fixed inset-0 flex flex-col items-center justify-center z-30 bg-[#07090F]/85 backdrop-blur-sm pointer-events-none hidden">
   <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#00F5D4] to-purple-500 p-0.5 animate-spin mb-3">
     <div class="w-full h-full bg-[#07090F] rounded-full flex items-center justify-center">
@@ -371,7 +350,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   <p class="font-display text-sm text-slate-300 tracking-wide">Syncing Live Bracket...</p>
 </div>
 
-<!-- EMPTY STATE OVERLAY -->
 <div id="empty-state" class="hidden fixed inset-0 flex flex-col items-center justify-center p-6 text-center z-20 pointer-events-none">
   <div class="pointer-events-auto max-w-md flex flex-col items-center bg-[#101522]/85 backdrop-blur-xl border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl">
     <div class="mb-4 hostel-logo-glow">
@@ -395,7 +373,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- FLOATING TOP HEADER BAR -->
 <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-3 sm:px-5 py-2 bg-[#07090F]/88 backdrop-blur-xl border-b border-white/10">
   <div class="flex items-center gap-2 sm:gap-3 min-w-0">
     <div class="shrink-0 hostel-logo-glow flex items-center">
@@ -415,7 +392,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
         <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-tight text-white leading-none whitespace-nowrap">
           RACK<span class="text-[#00F5D4]">//</span>UP
         </span>
-        <!-- HANOI CLOCK -->
         <span class="inline-flex items-center gap-1 font-mono text-[9px] sm:text-[10px] text-[#00F5D4] bg-[#00F5D4]/10 px-1.5 sm:px-2 py-0.5 rounded border border-[#00F5D4]/20 whitespace-nowrap" title="Hanoi time (GMT+7)">
           <span class="hidden sm:inline text-[8px] uppercase tracking-wider text-slate-400">HANOI</span>
           <span id="real-time-clock">--:--:--</span>
@@ -429,7 +405,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 
   <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-    <!-- Host Requests Bell -->
     <button id="requests-btn" onclick="openRequestsModal()" class="hidden relative items-center justify-center w-8 h-8 rounded-xl bg-[#FFD166]/15 border border-[#FFD166]/45 text-[#FFD166] transition active:scale-95">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
       <span id="requests-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
@@ -456,7 +431,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </header>
 
-<!-- COLLAPSIBLE LIVE TABLES & QUEUE HUD BAR -->
 <div id="queue-hud" class="fixed top-[50px] sm:top-[58px] left-0 right-0 z-20 bg-[#0B0F1A]/90 backdrop-blur-xl border-b border-white/10 transition-all">
   <div class="px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs">
     <button onclick="toggleQueueExpanded()" class="flex items-center gap-2 min-w-0 text-left group">
@@ -468,7 +442,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       <span id="queue-chevron" class="text-slate-400 text-[10px] font-mono shrink-0 group-hover:text-white">▼</span>
     </button>
 
-    <!-- REAL-TIME STATS CHIPS -->
     <div class="flex items-center gap-1.5 shrink-0">
       <span id="stat-players" title="Unique players who have ever played (per device)" class="px-1.5 py-0.5 rounded-md bg-[#00F5D4]/10 border border-[#00F5D4]/30 text-[#00F5D4] font-mono font-bold text-[10px] whitespace-nowrap">👥 0</span>
       <span id="stat-games" title="Games played — cocktails served" class="px-1.5 py-0.5 rounded-md bg-[#FFD166]/10 border border-[#FFD166]/30 text-[#FFD166] font-mono font-bold text-[10px] whitespace-nowrap">🍸 0</span>
@@ -524,7 +497,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- FLOATING HUD NAVIGATION & ZOOM BAR -->
 <div id="zoom-hud-bar" class="fixed top-[92px] sm:top-[100px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#101522]/85 backdrop-blur-xl border border-white/15 shadow-[0_8px_28px_rgba(0,0,0,0.65)] max-w-[96vw]">
   <div id="tier-pills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
 
@@ -538,7 +510,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- BOTTOM FLOATING ACTION DOCK -->
 <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#101522]/90 backdrop-blur-xl border border-white/15 shadow-[0_12px_40px_rgba(0,0,0,0.85)] pb-[max(0.5rem,env(safe-area-inset-bottom))]">
   <button id="dock-play-btn" onclick="openActionModal()" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#07090F] font-display font-bold text-sm shadow-[0_0_22px_rgba(0,245,212,0.4)] hover:brightness-110 transition active:scale-95 whitespace-nowrap">
     <span>Play Tournament</span>
@@ -557,7 +528,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </button>
 </div>
 
-<!-- LIVE CHAT PANEL -->
 <div id="chat-panel" class="hidden fixed z-40 right-3 bottom-20 w-[320px] max-w-[calc(100vw-1.5rem)] h-[380px] max-h-[60vh] bg-[#101522]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-[0_12px_40px_rgba(0,0,0,0.8)] flex-col overflow-hidden">
   <div class="flex items-center justify-between px-3 py-2 border-b border-white/10 shrink-0 bg-white/[0.03]">
     <div class="flex items-center gap-2">
@@ -576,7 +546,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- HOST PIN MODAL -->
 <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#FFD166]/40 rounded-3xl p-6 shadow-2xl text-center">
     <div class="text-3xl mb-2">🔒</div>
@@ -592,7 +561,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- HOST EDIT MODAL -->
 <div id="edit-teams-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-2xl bg-[#101522] border border-[#FFD166]/35 rounded-3xl p-5 sm:p-6 shadow-[0_0_50px_rgba(255,209,102,0.15)] flex flex-col max-h-[90vh]">
     <div class="flex items-center justify-between mb-4">
@@ -611,7 +579,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       <button id="tab-matchups" onclick="switchEditTab('matchups')" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-bold text-xs transition whitespace-nowrap">Matchups &amp; Bench</button>
     </div>
 
-    <!-- Teams Tab -->
     <div id="edit-teams-content" class="flex-1 overflow-y-auto pr-1 space-y-2">
       <div id="edit-teams-list" class="space-y-2"></div>
 
@@ -645,13 +612,11 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
       </div>
     </div>
 
-    <!-- Matches Tab -->
     <div id="edit-matches-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
       <p class="text-xs text-slate-400 mb-2">Only matches currently <strong class="text-[#00F5D4]">on the table</strong> can be decided. Queued/upcoming matches cannot be declared.</p>
       <div id="edit-matches-list" class="space-y-3"></div>
     </div>
 
-    <!-- Matchups Tab -->
     <div id="edit-matchups-content" class="flex-1 overflow-y-auto pr-1 space-y-4 hidden">
       <div class="p-3 rounded-xl bg-[#FFD166]/10 border border-[#FFD166]/30 mb-2">
         <h4 class="text-xs font-bold text-[#FFD166] mb-1">🏋️ Bench / Reserve Teams</h4>
@@ -664,7 +629,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- ROOM CODE SWITCHER / NEW HOST MODAL -->
 <div id="room-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
   <div class="w-full max-w-md bg-[#101522] border border-white/15 rounded-3xl p-6 shadow-2xl">
     <div class="flex items-center justify-between mb-4">
@@ -707,7 +671,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- PERMANENT WEBSITE QR CODE MODAL -->
 <div id="qr-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-[#00F5D4]/35 rounded-3xl p-6 shadow-[0_0_50px_rgba(0,245,212,0.2)] text-center relative">
     <button onclick="closeQrModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition">✕</button>
@@ -752,7 +715,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- RESET CONFIRMATION MODAL -->
 <div id="reset-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
   <div class="w-full max-w-sm bg-[#101522] border border-rose-500/40 rounded-3xl p-6 shadow-2xl text-center">
     <div class="text-3xl mb-2">⚠️</div>
@@ -769,9 +731,6 @@ body { font-family: 'Outfit', system-ui, -apple-system, sans-serif; }
   </div>
 </div>
 
-<!-- ============================================================
-     APPLICATION LOGIC
-============================================================ -->
 <script>
 (function () {
 'use strict';
@@ -828,12 +787,18 @@ let celebratedChampionId = null;
 let lastBracketSize = 0;
 let hasEnteredRoom = false;
 let actionPromptShown = false;
+let createDrawerCloseTimer = null;
+let joinDrawerCloseTimer = null;
 
 /* ---------- tiny helpers ---------- */
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
     return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
   });
+}
+
+function uid(prefix) {
+  return (prefix || 't_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
 function getMyTeamId() { return localStorage.getItem('rackup_myteam_' + state.roomCode); }
@@ -851,10 +816,6 @@ function deviceHasTeam() {
   const myId = getMyTeamId();
   if (myId && state.teams.some(t => t.id === myId)) return true;
   return state.teams.some(t => t.deviceId === clientInstanceId || t.p2DeviceId === clientInstanceId);
-}
-
-function uid(prefix) {
-  return (prefix || 't_') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
 /* ==========================================================
@@ -1234,7 +1195,7 @@ function normalizeState(src, code) {
     roomCode: (code || src.roomCode || 'POOL').toUpperCase(),
     title: src.title || base.title,
     tableCount: src.tableCount === 2 ? 2 : 1,
-    teams: Array.isArray(src.teams) ? src.teams.map(function (t) {
+    teams: Array.isArray(src.teams) ? src.teams.filter(Boolean).map(function (t) {
       return {
         id: t.id || uid(),
         name: t.name || 'Team',
@@ -1250,11 +1211,11 @@ function normalizeState(src, code) {
         createdAt: t.createdAt || 0
       };
     }) : [],
-    results: src.results || {},
+    results: (src.results && typeof src.results === 'object') ? src.results : {},
     history: Array.isArray(src.history) ? src.history : [],
-    matchTimers: src.matchTimers || {},
+    matchTimers: (src.matchTimers && typeof src.matchTimers === 'object') ? src.matchTimers : {},
     hostPin: src.hostPin || '1234',
-    matchups: src.matchups || {},
+    matchups: (src.matchups && typeof src.matchups === 'object') ? src.matchups : {},
     bracketSize: src.bracketSize || 8,
     stats: {
       games: (src.stats && src.stats.games) || 0,
@@ -1319,7 +1280,6 @@ function initMqttClient() {
     });
 
     mqttClient.on('message', function (topic, payloadBuffer) {
-      /* ---- LIVE CHAT ---- */
       if (chatTopic && topic === chatTopic) {
         handleIncomingChat(payloadBuffer);
         return;
@@ -1350,8 +1310,10 @@ function connectToRoom(code, isFreshHost) {
   activeTopic = TOPIC_PREFIX + code;
   chatTopic = activeTopic + '/chat';
 
+  /* Always clear the "watching" flag on entry — the user is now active. */
+  localStorage.removeItem('rackup_watch_' + code);
+
   if (prevTopic !== activeTopic) {
-    localStorage.removeItem('rackup_watch_' + code);
     chatMessages = [];
     renderChat();
   }
@@ -1376,11 +1338,14 @@ function connectToRoom(code, isFreshHost) {
     state = EMPTY_STATE(code);
     state.updatedAt = Date.now();
     saveCachedRoom(state);
+    awaitingRoomData = false;
+    if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
   } else if (cached && cached.updatedAt > 0) {
     awaitingRoomData = false;
+    if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
     state = normalizeState(cached, code);
   } else {
-    /* Not a host, and no cache — wait for the retained MQTT message to verify existence. */
+    /* Not a host and no cache — wait for the retained MQTT message to verify existence. */
     awaitingRoomData = true;
     state = EMPTY_STATE(code);
     state.updatedAt = 0;
@@ -1398,7 +1363,7 @@ function connectToRoom(code, isFreshHost) {
         }
         hasEnteredRoom = false;
       }
-    }, 2500);
+    }, 4000);
   }
 
   if (mqttClient && mqttClient.connected) {
@@ -1421,7 +1386,15 @@ function connectToRoom(code, isFreshHost) {
   renderApp();
 }
 
+/**
+ * Publish the authoritative state.
+ * IMPORTANT: Any write means the local user is now a full participant,
+ * so we immediately cancel the "room not found" grace period.
+ */
 function publishState(nextState) {
+  awaitingRoomData = false;
+  if (roomCheckTimeout) { clearTimeout(roomCheckTimeout); roomCheckTimeout = null; }
+
   state = Object.assign({}, nextState, { updatedAt: Date.now(), senderId: clientInstanceId });
   saveCachedRoom(state);
   renderApp();
@@ -1435,7 +1408,10 @@ function publishState(nextState) {
   if (mqttClient && mqttClient.connected && activeTopic) {
     try {
       mqttClient.publish(activeTopic, JSON.stringify(state), { qos: 1, retain: true });
-    } catch (e) {}
+    } catch (e) { pendingInitialPublish = true; }
+  } else {
+    /* Queue a publish as soon as MQTT is up. */
+    pendingInitialPublish = true;
   }
 }
 
@@ -1492,10 +1468,10 @@ function getForcedIds() {
 }
 
 /**
- * Active teams = the teams that occupy bracket slots.
- * Order: forced (manual matchups) -> core roster -> BENCH.
- * Because bench teams are appended (up to bracketSize), disqualifying or
- * removing an active team AUTOMATICALLY promotes the next bench team.
+ * Active teams = the teams occupying bracket slots.
+ * Order: forced (manual matchups) → core roster → BENCH.
+ * Bench teams are appended (up to bracketSize), so DQ'ing or removing an
+ * active team AUTOMATICALLY promotes the next bench team.
  */
 function getActiveTeams() {
   const maxSize = state.bracketSize || 8;
@@ -1645,8 +1621,8 @@ function pruneResults() {
 
 /**
  * Match scheduling.
- * A match is "playing" (i.e. ON THE TABLE) only while there is a free table
- * and both teams are known. Only "playing" matches may be decided.
+ * A match is "playing" (ON THE TABLE) only while a free table exists and
+ * both teams are known. Only "playing" matches may be decided.
  */
 function computeMatchSchedule(rounds) {
   const scheduleMap = {};
@@ -1698,7 +1674,7 @@ function computeMatchSchedule(rounds) {
 }
 
 /* ==========================================================
-   8. STATS  (players ever played / cocktail winners)
+   8. STATS
 ========================================================== */
 function ensureStats() {
   if (!state.stats) state.stats = { games: 0, wins: {}, players: {} };
@@ -1712,7 +1688,6 @@ function applyWinStats(match, winnerTeam) {
   state.stats.games = (state.stats.games || 0) + 1;
   state.stats.wins[winnerTeam.id] = (state.stats.wins[winnerTeam.id] || 0) + 1;
 
-  /* Every device that stepped on a table is counted once, forever. */
   [match.teamA, match.teamB].forEach(function (t) {
     if (!t) return;
     if (t.deviceId) state.stats.players[t.deviceId] = t.p1 || 'Player';
@@ -1739,7 +1714,7 @@ function getGameCount() {
 }
 
 /* ==========================================================
-   9. DECLARING WINNERS  (table-only enforcement)
+   9. DECLARING WINNERS (table-only enforcement)
 ========================================================== */
 window.declareWinner = function (matchId, teamId) {
   if (!hasEnteredRoom) return;
@@ -2163,12 +2138,18 @@ function maybeShowActionModal() {
   const modal = document.getElementById('action-modal');
   if (!modal) return;
 
-  if (!hasEnteredRoom || isAdminMode || getMyTeamId() || getPendingTeamId() ||
-      localStorage.getItem('rackup_watch_' + state.roomCode) === 'true' || actionPromptShown) {
+  const shouldBeHidden = !hasEnteredRoom || isAdminMode || getMyTeamId() || getPendingTeamId() ||
+                         localStorage.getItem('rackup_watch_' + state.roomCode) === 'true';
+
+  if (shouldBeHidden) {
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     return;
   }
+
+  /* Only auto-show the prompt once per session; don't fight a manually-opened modal. */
+  if (actionPromptShown) return;
+
   actionPromptShown = true;
   modal.classList.remove('hidden');
   modal.classList.add('flex');
@@ -2177,6 +2158,7 @@ function maybeShowActionModal() {
 function renderApp() {
   if (!state.history) state.history = [];
   if (!state.matchTimers) state.matchTimers = {};
+  if (!Array.isArray(state.teams)) state.teams = [];
   ensureStats();
 
   /* --- my team resolution --- */
@@ -2283,12 +2265,24 @@ function renderApp() {
 
   if (model.activeTeams.length === 0) {
     renderTierPills([]);
-    tiersContainer.innerHTML =
-      '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/35">' +
-        '<div class="text-3xl mb-2">🏋️</div>' +
-        '<h3 class="font-display font-bold text-lg text-white mb-1">No teams on the bracket yet</h3>' +
-        '<p class="text-xs text-slate-400">Every rostered team is on the bench. Activate one from the Host panel to start playing.</p>' +
-      '</div>';
+
+    /* Helpful message when the user's solo team is waiting for a teammate. */
+    const myTeamForMsg = state.teams.find(function (t) { return t.id === getMyTeamId(); });
+    if (myTeamForMsg && !myTeamForMsg.dq && (!myTeamForMsg.p2 || myTeamForMsg.p2.trim() === '')) {
+      tiersContainer.innerHTML =
+        '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-emerald-400/35">' +
+          '<div class="text-3xl mb-2">✅</div>' +
+          '<h3 class="font-display font-bold text-lg text-white mb-1">Team "' + escapeHtml(myTeamForMsg.name) + '" created!</h3>' +
+          '<p class="text-xs text-slate-400 leading-relaxed">Your duo needs a teammate before it can enter the bracket. Share the room code <span class="font-mono font-bold text-[#00F5D4]">' + escapeHtml(state.roomCode) + '</span> so a friend can join via "Join a Team", or add a teammate from the Host panel.</p>' +
+        '</div>';
+    } else {
+      tiersContainer.innerHTML =
+        '<div class="max-w-md mx-auto text-center px-6 py-10 rounded-2xl bg-[#101522]/80 border border-amber-400/35">' +
+          '<div class="text-3xl mb-2">🏋️</div>' +
+          '<h3 class="font-display font-bold text-lg text-white mb-1">No teams on the bracket yet</h3>' +
+          '<p class="text-xs text-slate-400">Every rostered team is on the bench. Activate one from the Host panel to start playing.</p>' +
+        '</div>';
+    }
     lastBracketSize = 0;
     requestAnimationFrame(function () { getTopHudOffset(); });
     return;
@@ -2333,6 +2327,9 @@ window.showToast = showToast;
    13. ACTION MODAL / TEAM CREATION / JOINING
 ========================================================== */
 window.openActionModal = function () {
+  /* Opening the action modal means the user wants to participate. Clear watch flag. */
+  localStorage.removeItem('rackup_watch_' + state.roomCode);
+  actionPromptShown = true;
   const m = document.getElementById('action-modal');
   m.classList.remove('hidden');
   m.classList.add('flex');
@@ -2354,6 +2351,7 @@ window.chooseAction = function (which) {
 };
 
 function openCreateDrawer() {
+  if (createDrawerCloseTimer) { clearTimeout(createDrawerCloseTimer); createDrawerCloseTimer = null; }
   const d = document.getElementById('create-team-drawer');
   d.classList.remove('hidden');
   const panel = d.querySelector('.drawer-panel');
@@ -2371,7 +2369,11 @@ window.closeCreateDrawer = function () {
   const backdrop = d.querySelector('.drawer-backdrop');
   backdrop.classList.add('opacity-0');
   panel.classList.add('translate-y-full');
-  setTimeout(function () { d.classList.add('hidden'); }, 300);
+  if (createDrawerCloseTimer) clearTimeout(createDrawerCloseTimer);
+  createDrawerCloseTimer = setTimeout(function () {
+    d.classList.add('hidden');
+    createDrawerCloseTimer = null;
+  }, 300);
 };
 
 window.cycleEmblem = function () {
@@ -2380,15 +2382,25 @@ window.cycleEmblem = function () {
 };
 
 window.handleCreateTeam = function (event) {
-  event.preventDefault();
-  const name = document.getElementById('create-team-name').value.trim();
-  const p1 = document.getElementById('create-p1').value.trim();
-  if (!name || !p1) return;
+  if (event) event.preventDefault();
+
+  const nameEl = document.getElementById('create-team-name');
+  const p1El = document.getElementById('create-p1');
+  if (!nameEl || !p1El) return;
+
+  const name = nameEl.value.trim();
+  const p1 = p1El.value.trim();
+  if (!name || !p1) {
+    showToast('Team name and your name are required', 'error');
+    return;
+  }
 
   if (deviceHasTeam()) {
     showToast('This device already has a team.', 'error');
     return;
   }
+
+  if (!Array.isArray(state.teams)) state.teams = [];
 
   const team = {
     id: uid('t_'),
@@ -2410,11 +2422,13 @@ window.handleCreateTeam = function (event) {
   closeCreateDrawer();
   publishState(next);
   showToast('Team "' + team.name + '" created — waiting for a teammate', 'success');
-  document.getElementById('create-team-name').value = '';
-  document.getElementById('create-p1').value = '';
+
+  nameEl.value = '';
+  p1El.value = '';
 };
 
 function openJoinDrawer() {
+  if (joinDrawerCloseTimer) { clearTimeout(joinDrawerCloseTimer); joinDrawerCloseTimer = null; }
   const d = document.getElementById('join-drawer');
   d.classList.remove('hidden');
   const panel = d.querySelector('.drawer-panel');
@@ -2433,7 +2447,11 @@ window.closeJoinDrawer = function () {
   const backdrop = d.querySelector('.drawer-backdrop');
   backdrop.classList.add('opacity-0');
   panel.classList.add('translate-y-full');
-  setTimeout(function () { d.classList.add('hidden'); }, 300);
+  if (joinDrawerCloseTimer) clearTimeout(joinDrawerCloseTimer);
+  joinDrawerCloseTimer = setTimeout(function () {
+    d.classList.add('hidden');
+    joinDrawerCloseTimer = null;
+  }, 300);
 };
 
 function renderJoinTeamList() {
@@ -2844,7 +2862,6 @@ window.toggleTeamDq = function (teamId) {
   const before = buildPyramidModel();
   const beforeIds = new Set(before.activeTeams.map(function (t) { return t.id; }));
 
-  /* Clear every result involving this team before flipping the flag. */
   const affected = [];
   before.rounds.forEach(function (round) {
     round.forEach(function (m) {
@@ -2884,7 +2901,6 @@ window.toggleTeamDq = function (teamId) {
     matchups: matchups
   });
 
-  /* Work out who got auto-promoted from the bench. */
   const prevStateRef = state;
   state = nextState;
   const after = buildPyramidModel();
@@ -3449,7 +3465,6 @@ function tickMatchTimers() {
   function draw() {
     ctx.clearRect(0, 0, W, H);
 
-    /* cues */
     cues.forEach(function (c) {
       c.ang += c.spin;
       const x2 = c.x + Math.cos(c.ang) * c.len;
@@ -3466,7 +3481,6 @@ function tickMatchTimers() {
       ctx.stroke();
     });
 
-    /* balls */
     balls.forEach(function (b) {
       b.x += b.vx;
       b.y += b.vy;
@@ -3505,7 +3519,6 @@ function boot() {
   updateWorldTransform();
   initMqttClient();
 
-  /* Auto-join from ?room=CODE */
   try {
     const params = new URLSearchParams(window.location.search);
     const room = (params.get('room') || '').toUpperCase();
@@ -3524,7 +3537,6 @@ if (document.readyState === 'loading') {
   boot();
 }
 
-/* expose for debugging */
 window.__rackup = { getState: function () { return state; } };
 
 })();
